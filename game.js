@@ -258,38 +258,75 @@ function loadGame() {
 window.addEventListener('beforeunload', saveGame);
 function getDreamVisualSvg(storyId, stage) {
   if (storyId === 'car') {
-    const bodyColor = stage >= 10 ? '#EF4444' : (stage >= 2 ? '#94A3B8' : '#475569');
-    return `<svg viewBox="0 0 240 120" fill="none">
-      <rect x="10" y="96" width="220" height="8" rx="4" fill="#1E293B"/>
-      ${stage >= 8 ? '<rect x="18" y="80" width="16" height="5" rx="2" fill="#CBD5E1"/>' : ''}
-      <path d="M35 76L55 44H155L185 64H210V84H30V76H35Z" fill="${bodyColor}" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
-      ${stage >= 11 ? '<path d="M62 49H110V64H54L62 49Z" fill="#38BDF8"/><path d="M118 49H150L170 64H118V49Z" fill="#38BDF8"/>' : '<path d="M62 49H150L170 64H54L62 49Z" fill="#0F172A"/>'}
-      ${stage >= 6 ? '<rect x="170" y="68" width="30" height="10" rx="2" fill="#FBBF24"/>' : ''}
-      ${stage >= 9 ? '<circle cx="68" cy="86" r="16" fill="#0F172A" stroke="#E2E8F0" stroke-width="4"/><circle cx="68" cy="86" r="6" fill="#94A3B8"/><circle cx="174" cy="86" r="16" fill="#0F172A" stroke="#E2E8F0" stroke-width="4"/><circle cx="174" cy="86" r="6" fill="#94A3B8"/>' : '<rect x="56" y="84" width="24" height="12" rx="2" fill="#334155"/><rect x="162" y="84" width="24" height="12" rx="2" fill="#334155"/>'}
+    const bodyGrad = stage >= 10 ? 'url(#carRed)' : (stage >= 2 ? 'url(#carPrimer)' : 'url(#carRust)');
+    return `<svg viewBox="0 0 260 130" fill="none">
+      <defs>
+        <linearGradient id="garageBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E1B4B"/><stop offset="100%" stop-color="#0F172A"/></linearGradient>
+        <linearGradient id="carRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF5A5F"/><stop offset="50%" stop-color="#DC2626"/><stop offset="100%" stop-color="#7F1D1D"/></linearGradient>
+        <linearGradient id="carPrimer" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#CBD5E1"/><stop offset="100%" stop-color="#64748B"/></linearGradient>
+        <linearGradient id="carRust" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#78350F"/><stop offset="100%" stop-color="#451A03"/></linearGradient>
+        <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7DD3FC"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
+      </defs>
+      <rect width="260" height="130" rx="10" fill="url(#garageBg)"/>
+      <rect x="20" y="14" width="220" height="4" rx="2" fill="#8B5CF6" opacity="0.6"/>
+      <ellipse cx="130" cy="108" rx="105" ry="10" fill="#020617" opacity="0.8"/>
+      <rect x="14" y="102" width="232" height="10" rx="5" fill="#1E293B" stroke="#334155" stroke-width="1.5"/>
+      ${stage >= 8 ? '<path d="M24 88H42V94H24L20 91L24 88Z" fill="#E2E8F0"/><circle cx="14" cy="91" r="3" fill="#94A3B8" opacity="0.6"/>' : ''}
+      <path d="M36 84L58 46H156L190 66H222C226 66 228 70 228 74V90H32V84H36Z" fill="${bodyGrad}" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>
+      ${stage >= 10 ? '<path d="M62 50H152L180 66H54L62 50Z" fill="white" opacity="0.15"/>' : ''}
+      ${stage >= 11 ? '<path d="M64 51H112V66H54L64 51Z" fill="url(#glassGrad)" stroke="#0F172A" stroke-width="2"/><path d="M120 51H152L174 66H120V51Z" fill="url(#glassGrad)" stroke="#0F172A" stroke-width="2"/>' : '<path d="M64 51H152L174 66H54L64 51Z" fill="#0F172A"/>'}
+      ${stage >= 6 ? '<rect x="176" y="69" width="34" height="13" rx="3" fill="#FBBF24" stroke="#78350F" stroke-width="1.5"/><line x1="182" y1="73" x2="204" y2="73" stroke="#78350F" stroke-width="2"/>' : ''}
+      ${stage >= 12 ? '<rect x="28" y="83" width="12" height="7" rx="2" fill="#EF4444"/><rect x="222" y="74" width="8" height="9" rx="2" fill="#FEF08A"/><path d="M38 76H224" stroke="#F8FAFC" stroke-width="2"/>' : ''}
+      ${stage >= 9
+        ? '<circle cx="72" cy="92" r="18" fill="#0F172A" stroke="#334155" stroke-width="2"/><circle cx="72" cy="92" r="11" fill="#E2E8F0"/><circle cx="72" cy="92" r="4" fill="#EF4444"/><circle cx="186" cy="92" r="18" fill="#0F172A" stroke="#334155" stroke-width="2"/><circle cx="186" cy="92" r="11" fill="#E2E8F0"/><circle cx="186" cy="92" r="4" fill="#EF4444"/>'
+        : (stage >= 5
+            ? '<circle cx="72" cy="92" r="12" fill="#334155" stroke="#EF4444" stroke-width="3"/><circle cx="186" cy="92" r="12" fill="#334155" stroke="#EF4444" stroke-width="3"/>'
+            : '<rect x="58" y="88" width="28" height="14" rx="3" fill="#334155"/><rect x="172" y="88" width="28" height="14" rx="3" fill="#334155"/>')}
     </svg>`;
   }
-  if (storyId === 'flat') {
-    const wallColor = stage >= 6 ? '#F1F5F9' : (stage >= 2 ? '#94A3B8' : '#334155');
-    return `<svg viewBox="0 0 240 120" fill="none">
-      <rect x="24" y="14" width="192" height="92" rx="6" fill="${wallColor}" stroke="#0F172A" stroke-width="3"/>
-      ${stage >= 7 ? '<rect x="26" y="94" width="188" height="10" fill="#B45309"/>' : ''}
-      <rect x="38" y="26" width="58" height="40" rx="3" fill="${stage >= 6 ? '#38BDF8' : '#1E293B'}" stroke="#0F172A" stroke-width="2.5"/>
-      <line x1="67" y1="26" x2="67" y2="66" stroke="#0F172A" stroke-width="2"/>
-      ${stage >= 12 ? '<circle cx="120" cy="22" r="5" fill="#FDE047"/><path d="M100 38L120 24L140 38" stroke="#FDE047" stroke-width="2"/>' : ''}
-      ${stage >= 9 ? '<rect x="148" y="54" width="56" height="40" rx="3" fill="#0EA5E9" stroke="#0369a1" stroke-width="2"/>' : ''}
-      ${stage >= 8 ? '<rect x="152" y="24" width="48" height="24" rx="2" fill="#A7F3D0" stroke="#059669" stroke-width="2"/>' : ''}
-      ${stage >= 11 ? '<rect x="36" y="74" width="76" height="20" rx="4" fill="#7C3AED"/>' : '<rect x="42" y="86" width="36" height="8" fill="#64748B"/>'}
+
+    if (storyId === 'flat') {
+    const wallGrad = stage >= 6 ? 'url(#wallClean)' : (stage >= 2 ? 'url(#wallPlaster)' : 'url(#wallRaw)');
+    return `<svg viewBox="0 0 260 130" fill="none">
+      <defs>
+        <linearGradient id="wallClean" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#CBD5E1"/></linearGradient>
+        <linearGradient id="wallPlaster" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#475569"/></linearGradient>
+        <linearGradient id="wallRaw" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#1E293B"/></linearGradient>
+        <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0F172A"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient>
+      </defs>
+      <rect width="260" height="130" rx="10" fill="#0B0F19"/>
+      <rect x="20" y="12" width="220" height="106" rx="8" fill="${wallGrad}" stroke="#1E293B" stroke-width="3"/>
+      ${stage >= 7 ? '<rect x="22" y="102" width="216" height="14" rx="2" fill="#B45309"/><line x1="22" y1="108" x2="238" y2="108" stroke="#78350F" stroke-width="1.5"/>' : '<rect x="22" y="102" width="216" height="14" fill="#475569"/>'}
+      <rect x="34" y="24" width="72" height="48" rx="4" fill="${stage >= 6 ? 'url(#nightSky)' : '#0F172A'}" stroke="#1E293B" stroke-width="2.5"/>
+      ${stage >= 6 ? '<circle cx="88" cy="34" r="4" fill="#FEF08A"/><rect x="42" y="48" width="12" height="22" fill="#1E293B"/><rect x="58" y="40" width="14" height="30" fill="#334155"/><rect x="76" y="52" width="16" height="18" fill="#1E293B"/>' : ''}
+      <line x1="70" y1="24" x2="70" y2="72" stroke="#1E293B" stroke-width="2"/>
+      ${stage >= 12 ? '<rect x="90" y="15" width="80" height="4" rx="2" fill="#F59E0B"/><polygon points="100,19 80,65 120,65" fill="#FEF08A" opacity="0.22"/><polygon points="160,19 140,65 180,65" fill="#FEF08A" opacity="0.22"/>' : ''}
+      ${stage >= 8 ? '<rect x="178" y="24" width="50" height="32" rx="4" fill="#A7F3D0" stroke="#059669" stroke-width="2"/><circle cx="203" cy="34" r="5" fill="#38BDF8"/>' : ''}
+      ${stage >= 9 ? '<rect x="162" y="62" width="68" height="40" rx="4" fill="#0284C7" stroke="#0F172A" stroke-width="2"/><rect x="168" y="68" width="24" height="12" rx="2" fill="#E0F2FE"/>' : ''}
+      ${stage >= 11 ? '<rect x="34" y="78" width="92" height="24" rx="6" fill="#7C3AED" stroke="#4C1D95" stroke-width="2"/><rect x="42" y="72" width="22" height="10" rx="3" fill="#A78BFA"/><rect x="96" y="72" width="22" height="10" rx="3" fill="#A78BFA"/>' : '<rect x="38" y="90" width="44" height="12" rx="2" fill="#64748B"/>'}
     </svg>`;
   }
-  return `<svg viewBox="0 0 240 120" fill="none">
-    <rect x="10" y="94" width="220" height="14" rx="5" fill="${stage >= 10 ? '#10B981' : '#78350F'}"/>
-    ${stage >= 3 ? '<rect x="18" y="78" width="12" height="16" fill="#38BDF8"/>' : ''}
-    ${stage >= 5 ? '<rect x="65" y="48" width="84" height="46" fill="#D97706" stroke="#451A03" stroke-width="3"/><rect x="96" y="64" width="20" height="30" fill="#451A03"/><rect x="74" y="60" width="15" height="15" fill="#FEF08A"/>' : '<rect x="70" y="84" width="80" height="10" fill="#64748B"/>'}
-    ${stage >= 6 ? '<polygon points="55,48 107,16 159,48" fill="#DC2626" stroke="#451A03" stroke-width="3"/>' : ''}
-    ${stage >= 9 ? '<rect x="149" y="72" width="22" height="22" fill="#B45309" stroke="#451A03" stroke-width="2"/>' : ''}
-    ${stage >= 8 ? '<rect x="174" y="62" width="40" height="32" fill="#92400E" stroke="#451A03" stroke-width="2.5"/><polygon points="170,62 194,44 218,62" fill="#991B1B"/>' : ''}
-    ${stage >= 10 ? '<circle cx="42" cy="68" r="15" fill="#059669"/><rect x="39" y="80" width="6" height="14" fill="#78350F"/>' : ''}
-    ${stage >= 12 ? '<rect x="218" y="70" width="8" height="24" fill="#FBBF24"/>' : ''}
+
+    return `<svg viewBox="0 0 260 130" fill="none">
+    <defs>
+      <linearGradient id="skyDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#BAE6FD"/></linearGradient>
+      <linearGradient id="lawnGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#047857"/></linearGradient>
+      <linearGradient id="woodWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/></linearGradient>
+    </defs>
+    <rect width="260" height="130" rx="10" fill="${stage >= 1 ? 'url(#skyDay)' : '#1E293B'}"/>
+    <circle cx="222" cy="26" r="12" fill="#FDE047" opacity="0.9"/>
+    <path d="M40 28C40 24 44 21 48 22C50 18 56 18 59 22C63 21 67 24 67 28H40Z" fill="white" opacity="0.85"/>
+    <rect x="0" y="96" width="260" height="34" fill="${stage >= 10 ? 'url(#lawnGrad)' : '#78350F'}"/>
+    ${stage >= 10 ? '<polygon points="24,96 36,56 48,96" fill="#065F46"/><polygon points="27,76 36,46 45,76" fill="#047857"/>' : ''}
+    ${stage >= 3 ? '<rect x="14" y="82" width="12" height="16" rx="2" fill="#38BDF8" stroke="#0369a1" stroke-width="1.5"/>' : ''}
+    ${stage >= 5
+      ? '<rect x="64" y="50" width="90" height="48" rx="2" fill="url(#woodWall)" stroke="#451A03" stroke-width="2.5"/><rect x="98" y="66" width="20" height="32" rx="2" fill="#451A03"/><rect x="74" y="62" width="16" height="16" rx="2" fill="#FEF08A" stroke="#451A03" stroke-width="1.5"/><rect x="128" y="62" width="16" height="16" rx="2" fill="#FEF08A" stroke="#451A03" stroke-width="1.5"/>'
+      : '<rect x="68" y="88" width="82" height="10" rx="2" fill="#64748B"/>'}
+    ${stage >= 6 ? '<polygon points="52,50 109,16 166,50" fill="#DC2626" stroke="#7F1D1D" stroke-width="2.5"/><rect x="132" y="22" width="10" height="16" fill="#7F1D1D"/>' : ''}
+    ${stage >= 9 ? '<rect x="154" y="76" width="24" height="22" fill="#92400E" stroke="#451A03" stroke-width="2"/>' : ''}
+    ${stage >= 8 ? '<rect x="182" y="64" width="44" height="34" rx="2" fill="url(#woodWall)" stroke="#451A03" stroke-width="2"/><polygon points="178,64 204,45 230,64" fill="#991B1B"/>' : ''}
+    ${stage >= 11 ? '<ellipse cx="115" cy="112" rx="34" ry="8" fill="#38BDF8" stroke="#E0F2FE" stroke-width="2"/>' : ''}
+    ${stage >= 12 ? '<rect x="234" y="74" width="10" height="26" rx="2" fill="#FBBF24" stroke="#78350F" stroke-width="1.5"/>' : ''}
   </svg>`;
 }
 
