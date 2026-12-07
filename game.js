@@ -1,8 +1,9 @@
 document.addEventListener('contextmenu', e => e.preventDefault());
 // Блокировка случайного масштабирования (зума) в iOS Safari
+// Защита от масштабирования щипком в iOS Safari (не ломает клики)
 document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
 document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
-document.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
+
 
 let lastTouchEnd = 0;
 document.addEventListener('touchend', e => {
