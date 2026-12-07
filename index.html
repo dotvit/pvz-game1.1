@@ -9,8 +9,8 @@
 <body>
   <div id="toast"></div>
 
-  <!-- Главная страница -->
-  <div class="modal-overlay" id="home-screen">
+  <!-- Главная страница (сразу открыта без мигания) -->
+  <div class="modal-overlay open" id="home-screen">
     <div class="modal-box start-box">
       <div class="home-top-bar">
         <span class="start-badge">СИМУЛЯТОР ПВЗ</span>
@@ -62,7 +62,7 @@
     </div>
   </div>
 
-  <!-- Отдельное окно визуальной прогрессии Мечты -->
+  <!-- Окно визуальной прогрессии Мечты -->
   <div class="modal-overlay" id="dream-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -133,7 +133,6 @@
       <button class="btn-reset" id="btn-reset-save">Сбросить прогресс</button>
     </div>
   </div>
-
   <div id="app">
     <div class="col-main">
       <!-- Шапка -->
@@ -163,7 +162,7 @@
       </div>
 
       <!-- Плашка Мечты -->
-      <div class="dream-banner" id="dream-banner" style="cursor:pointer;">
+      <div class="dream-banner" id="dream-banner" style="cursor:pointer;" title="Нажми, чтобы открыть окно Мечты">
         <div class="dream-icon" id="dream-icon">🚗</div>
         <div class="dream-info">
           <div class="dream-title" id="dream-title">🎯 Выкупить кузов классики</div>
@@ -181,15 +180,15 @@
       <!-- Плашка Контракта смены -->
       <div class="quest-banner" id="quest-banner">
         <div class="quest-info">
-          <div class="quest-title" id="quest-title">📋 Контракт: Выдать 3 Конверта</div>
+          <div class="quest-title" id="quest-title">📋 Контракт #1: Выдать любых заказов: 4</div>
           <div class="quest-progress-wrap">
             <div class="quest-progress-bar">
               <div class="quest-progress-fill" id="quest-progress-fill"></div>
             </div>
-            <span class="quest-count" id="quest-count">0 / 3</span>
+            <span class="quest-count" id="quest-count">0 / 4</span>
           </div>
         </div>
-        <button class="btn-quest-claim" id="btn-quest-claim" disabled>+55 💰</button>
+        <button class="btn-quest-claim" id="btn-quest-claim" disabled>+60 💰</button>
       </div>
 
       <!-- Комбо-шкала -->
