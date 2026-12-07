@@ -689,12 +689,14 @@ html, body {
 .client-card.catch-pop { animation: clientCatch 0.3s ease-out; }
 
 /* Адаптация под смартфоны и складные экраны (до 760px) */
+/* Адаптация под смартфоны и iPhone (до 760px) */
 @media (max-width: 760px) {
   html, body {
     height: auto;
     min-height: 100dvh;
     overflow-y: auto;
     align-items: flex-start;
+    touch-action: pan-y;
   }
   #app {
     height: auto;
@@ -703,9 +705,10 @@ html, body {
     margin: 0 auto;
     grid-template-columns: 1fr;
     grid-template-rows: auto auto;
-    padding: 6px;
+    padding: 6px 6px calc(110px + env(safe-area-inset-bottom, 20px)) 6px;
     gap: 6px;
   }
+
   .col-main, .col-side { gap: 5px; }
   .side-block { padding: 7px; border-radius: 13px; }
   .header { padding: 6px 8px; gap: 5px; }
