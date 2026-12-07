@@ -979,7 +979,13 @@ function startStoryGame(storyId, customNick = null) {
   renderAll();
   showToast('🎯 ' + nickToUse + ' — ' + storyName(STORIES[storyId]));
 }
+function bindClick(id, handler) {
+  const el = document.getElementById(id);
+  if (el) el.onclick = handler;
+}
+
 ['car', 'flat', 'estate'].forEach(id => {
+
   bindClick('pick-story-' + id, () => {
     selectedStoryOnHome = id;
     document.querySelectorAll('.story-card').forEach(c => c.classList.remove('selected-story'));
