@@ -318,3 +318,86 @@ html, body {
 .stat-item-row { background: var(--card); padding: 6px 8px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 600; }
 .stat-item-row.me-row { border: 1px solid var(--gold); background: rgba(251, 191, 36, 0.12); }
 .btn-reset { width: 100%; background: transparent; border: 1px solid var(--red); color: var(--red); font-size: 11px; font-weight: 700; padding: 8px; border-radius: 10px; cursor: pointer; }
+/* Исправление мобильной адаптации (iPhone / Android) */
+@media (max-width: 760px) {
+  html, body {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+    align-items: flex-start;
+  }
+
+  #app {
+    height: auto;
+    min-height: 100dvh;
+    max-width: 100%;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    padding: 6px;
+    gap: 6px;
+  }
+
+  .header {
+    padding: 6px 8px;
+    gap: 5px;
+  }
+
+  .stat-val {
+    font-size: 13px;
+  }
+
+  .pvz-upgrade-box {
+    padding: 4px 6px;
+    gap: 5px;
+  }
+
+  .pvz-info .stat-label {
+    font-size: 8px;
+    max-width: 95px;
+  }
+
+  .btn-pvz-upgrade {
+    font-size: 9px;
+    padding: 5px 6px;
+  }
+
+  .icon-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .clients-row {
+    min-height: 78px;
+    gap: 6px;
+  }
+
+  .warehouse-wrap {
+    flex: none;
+    padding: 7px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, minmax(64px, 18vw));
+    gap: 6px;
+  }
+
+  .item {
+    width: 90%;
+    height: 90%;
+    padding: 2px;
+  }
+
+  .svg-item-wrap {
+    width: 30px;
+    height: 30px;
+  }
+
+  .item-lvl {
+    font-size: 8px;
+    padding: 1px 4px;
+    margin-top: 1px;
+  }
+}
