@@ -1,4 +1,14 @@
 document.addEventListener('contextmenu', e => e.preventDefault());
+
+const SAVE_KEY = 'pvz_merge_save_v7';
+let currentLang = localStorage.getItem('pvz_lang') || ((navigator.language || '').startsWith('en') ? 'en' : 'ru');
+
+function t(ru, en) { return currentLang === 'en' ? en : ru; }
+function itemName(cfg) { return currentLang === 'en' && cfg.nameEn ? cfg.nameEn : cfg.name; }
+function tierName(tier) { return currentLang === 'en' && tier.nameEn ? tier.nameEn : tier.name; }
+function storyName(story) { return currentLang === 'en' && story.nameEn ? story.nameEn : story.name; }
+function stageTitle(stage) { return currentLang === 'en' && stage.titleEn ? stage.titleEn : stage.title; }
+
 function showToast(msg) {
   const el = document.getElementById('toast');
   if (!el) return;
@@ -13,31 +23,74 @@ function bindClick(id, handler) {
   if (el) el.onclick = handler;
 }
 
-const SAVE_KEY = 'pvz_merge_save_v7';
-let currentLang = localStorage.getItem('pvz_lang') || ((navigator.language || '').startsWith('en') ? 'en' : 'ru');
-
-function t(ru, en) { return currentLang === 'en' ? en : ru; }
-function itemName(cfg) { return currentLang === 'en' && cfg.nameEn ? cfg.nameEn : cfg.name; }
-function tierName(tier) { return currentLang === 'en' && tier.nameEn ? tier.nameEn : tier.name; }
-function storyName(story) { return currentLang === 'en' && story.nameEn ? story.nameEn : story.name; }
-function stageTitle(stage) { return currentLang === 'en' && stage.titleEn ? stage.titleEn : stage.title; }
-
 const SVG_ICONS = {
-  1: `<svg viewBox="0 0 64 64" fill="none"><rect x="6" y="14" width="52" height="36" rx="6" fill="#FDE68A" stroke="#92400E" stroke-width="3"/><path d="M8 16L32 35L56 16" stroke="#92400E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="34" r="6" fill="#EF4444" stroke="#7F1D1D" stroke-width="2"/><rect x="13" y="40" width="14" height="4" rx="2" fill="#D97706"/></svg>`,
-  2: `<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="20" width="48" height="32" rx="5" fill="#60A5FA" stroke="#1E3A8A" stroke-width="3"/><rect x="6" y="14" width="52" height="10" rx="3" fill="#93C5FD" stroke="#1E3A8A" stroke-width="3"/><rect x="27" y="14" width="10" height="38" fill="#FBBF24" stroke="#92400E" stroke-width="2"/><rect x="13" y="34" width="10" height="8" rx="1.5" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.5"/></svg>`,
-  3: `<svg viewBox="0 0 64 64" fill="none"><path d="M18 22H44L48 50H14L18 22Z" fill="#34D399" stroke="#064E3B" stroke-width="3" stroke-linejoin="round"/><path d="M44 26C52 26 54 32 54 37C54 42 50 45 46 45" stroke="#064E3B" stroke-width="4" stroke-linecap="round"/><path d="M16 28L8 24L15 35" fill="#A7F3D0" stroke="#064E3B" stroke-width="3" stroke-linejoin="round"/><rect x="22" y="15" width="18" height="7" rx="3" fill="#059669" stroke="#064E3B" stroke-width="3"/><circle cx="31" cy="36" r="5" fill="#FEF08A"/></svg>`,
-  4: `<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="10" width="48" height="34" rx="5" fill="#1F2937" stroke="#111827" stroke-width="3"/><rect x="13" y="15" width="38" height="24" rx="2" fill="#A78BFA"/><path d="M15 35L25 24L33 31L41 21L49 35H15Z" fill="#DDD6FE"/><rect x="27" y="44" width="10" height="8" fill="#4B5563" stroke="#111827" stroke-width="2"/><rect x="19" y="51" width="26" height="5" rx="2.5" fill="#6B7280" stroke="#111827" stroke-width="2"/></svg>`,
-  5: `<svg viewBox="0 0 64 64" fill="none"><rect x="17" y="6" width="30" height="52" rx="6" fill="#F59E0B" stroke="#78350F" stroke-width="3"/><rect x="21" y="12" width="22" height="38" rx="2" fill="#1E293B"/><circle cx="32" cy="28" r="7" fill="#38BDF8"/><path d="M29 28L31 30L35 26" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="28" y="8" width="8" height="2" rx="1" fill="#78350F"/></svg>`,
-  6: `<svg viewBox="0 0 64 64" fill="none"><path d="M36 12H44L48 46" stroke="#FBBF24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 47H48" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/><path d="M18 45H44" stroke="#F87171" stroke-width="3" stroke-linecap="round"/><circle cx="15" cy="49" r="6" fill="#334155" stroke="#0F172A" stroke-width="2.5"/><circle cx="15" cy="49" r="2" fill="#94A3B8"/><circle cx="49" cy="49" r="6" fill="#334155" stroke="#0F172A" stroke-width="2.5"/><circle cx="49" cy="49" r="2" fill="#94A3B8"/></svg>`,
-  7: `<svg viewBox="0 0 64 64" fill="none"><rect x="14" y="8" width="36" height="48" rx="5" fill="#1E293B" stroke="#0F172A" stroke-width="3"/><rect x="19" y="13" width="26" height="32" rx="3" fill="#0F172A" stroke="#F472B6" stroke-width="2"/><circle cx="32" cy="23" r="6" fill="#EC4899" stroke="#FBCFE8" stroke-width="2"/><circle cx="32" cy="37" r="5" fill="#8B5CF6" stroke="#DDD6FE" stroke-width="2"/><rect x="22" y="49" width="12" height="3" rx="1.5" fill="#38BDF8"/><circle cx="42" cy="50.5" r="2" fill="#10B981"/></svg>`,
-  8: `<svg viewBox="0 0 64 64" fill="none"><rect x="12" y="10" width="40" height="24" rx="3" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/><path d="M16 29L24 19L31 25L39 16L48 29H16Z" fill="#7DD3FC"/><rect x="6" y="22" width="6" height="24" rx="2" fill="#334155" stroke="#0F172A" stroke-width="2"/><circle cx="9" cy="29" r="1.5" fill="#38BDF8"/><circle cx="9" cy="39" r="2" fill="#38BDF8"/><rect x="52" y="22" width="6" height="24" rx="2" fill="#334155" stroke="#0F172A" stroke-width="2"/><circle cx="55" cy="29" r="1.5" fill="#38BDF8"/><circle cx="55" cy="39" r="2" fill="#38BDF8"/><rect x="16" y="40" width="32" height="6" rx="2" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/></svg>`
+  1: `<svg viewBox="0 0 64 64" fill="none">
+        <rect x="6" y="14" width="52" height="36" rx="6" fill="#FDE68A" stroke="#92400E" stroke-width="3"/>
+        <path d="M8 16L32 35L56 16" stroke="#92400E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="32" cy="34" r="6" fill="#EF4444" stroke="#7F1D1D" stroke-width="2"/>
+        <rect x="13" y="40" width="14" height="4" rx="2" fill="#D97706"/>
+      </svg>`,
+  2: `<svg viewBox="0 0 64 64" fill="none">
+        <rect x="8" y="20" width="48" height="32" rx="5" fill="#60A5FA" stroke="#1E3A8A" stroke-width="3"/>
+        <rect x="6" y="14" width="52" height="10" rx="3" fill="#93C5FD" stroke="#1E3A8A" stroke-width="3"/>
+        <rect x="27" y="14" width="10" height="38" fill="#FBBF24" stroke="#92400E" stroke-width="2"/>
+        <rect x="13" y="34" width="10" height="8" rx="1.5" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.5"/>
+      </svg>`,
+  3: `<svg viewBox="0 0 64 64" fill="none">
+        <path d="M18 22H44L48 50H14L18 22Z" fill="#34D399" stroke="#064E3B" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M44 26C52 26 54 32 54 37C54 42 50 45 46 45" stroke="#064E3B" stroke-width="4" stroke-linecap="round"/>
+        <path d="M16 28L8 24L15 35" fill="#A7F3D0" stroke="#064E3B" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="22" y="15" width="18" height="7" rx="3" fill="#059669" stroke="#064E3B" stroke-width="3"/>
+        <circle cx="31" cy="36" r="5" fill="#FEF08A"/>
+      </svg>`,
+  4: `<svg viewBox="0 0 64 64" fill="none">
+        <rect x="8" y="10" width="48" height="34" rx="5" fill="#1F2937" stroke="#111827" stroke-width="3"/>
+        <rect x="13" y="15" width="38" height="24" rx="2" fill="#A78BFA"/>
+        <path d="M15 35L25 24L33 31L41 21L49 35H15Z" fill="#DDD6FE"/>
+        <rect x="27" y="44" width="10" height="8" fill="#4B5563" stroke="#111827" stroke-width="2"/>
+        <rect x="19" y="51" width="26" height="5" rx="2.5" fill="#6B7280" stroke="#111827" stroke-width="2"/>
+      </svg>`,
+  5: `<svg viewBox="0 0 64 64" fill="none">
+        <rect x="17" y="6" width="30" height="52" rx="6" fill="#F59E0B" stroke="#78350F" stroke-width="3"/>
+        <rect x="21" y="12" width="22" height="38" rx="2" fill="#1E293B"/>
+        <circle cx="32" cy="28" r="7" fill="#38BDF8"/>
+        <path d="M29 28L31 30L35 26" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="28" y="8" width="8" height="2" rx="1" fill="#78350F"/>
+      </svg>`,
+  6: `<svg viewBox="0 0 64 64" fill="none">
+        <path d="M36 12H44L48 46" stroke="#FBBF24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16 47H48" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+        <path d="M18 45H44" stroke="#F87171" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="15" cy="49" r="6" fill="#334155" stroke="#0F172A" stroke-width="2.5"/>
+        <circle cx="15" cy="49" r="2" fill="#94A3B8"/>
+        <circle cx="49" cy="49" r="6" fill="#334155" stroke="#0F172A" stroke-width="2.5"/>
+        <circle cx="49" cy="49" r="2" fill="#94A3B8"/>
+      </svg>`,
+  7: `<svg viewBox="0 0 64 64" fill="none">
+        <rect x="14" y="8" width="36" height="48" rx="5" fill="#1E293B" stroke="#0F172A" stroke-width="3"/>
+        <rect x="19" y="13" width="26" height="32" rx="3" fill="#0F172A" stroke="#F472B6" stroke-width="2"/>
+        <circle cx="32" cy="23" r="6" fill="#EC4899" stroke="#FBCFE8" stroke-width="2"/>
+        <circle cx="32" cy="37" r="5" fill="#8B5CF6" stroke="#DDD6FE" stroke-width="2"/>
+        <rect x="22" y="49" width="12" height="3" rx="1.5" fill="#38BDF8"/>
+        <circle cx="42" cy="50.5" r="2" fill="#10B981"/>
+      </svg>`,
+  8: `<svg viewBox="0 0 64 64" fill="none">
+        <rect x="12" y="10" width="40" height="24" rx="3" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/>
+        <path d="M16 29L24 19L31 25L39 16L48 29H16Z" fill="#7DD3FC"/>
+        <rect x="6" y="22" width="6" height="24" rx="2" fill="#334155" stroke="#0F172A" stroke-width="2"/>
+        <circle cx="9" cy="29" r="1.5" fill="#38BDF8"/>
+        <circle cx="9" cy="39" r="2" fill="#38BDF8"/>
+        <rect x="52" y="22" width="6" height="24" rx="2" fill="#334155" stroke="#0F172A" stroke-width="2"/>
+        <circle cx="55" cy="29" r="1.5" fill="#38BDF8"/>
+        <circle cx="55" cy="39" r="2" fill="#38BDF8"/>
+        <rect x="16" y="40" width="32" height="6" rx="2" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+      </svg>`
 };
 
 function getItemSvgHtml(lvl, isMini = false) {
   const cls = isMini ? 'svg-mini-wrap' : 'svg-item-wrap';
   return '<span class="' + cls + '">' + (SVG_ICONS[lvl] || '') + '</span>';
 }
-
 const ITEMS_CONFIG = [
   null,
   { lvl: 1, name: 'Конверт', nameEn: 'Envelope', basePrice: 8, xp: 2, patience: 30 },
@@ -49,6 +102,7 @@ const ITEMS_CONFIG = [
   { lvl: 7, name: 'Игровой ПК', nameEn: 'Gaming PC', basePrice: 1100, xp: 260, patience: 150 },
   { lvl: 8, name: 'Кинотеатр', nameEn: 'Home Cinema', basePrice: 2800, xp: 620, patience: 210 }
 ];
+
 const PVZ_TIERS = [
   null,
   { lvl: 1, name: 'Гараж', nameEn: 'Garage', maxItemLvl: 2, bonus: 0, reqRep: 0, costCoins: 0 },
@@ -61,7 +115,10 @@ const PVZ_TIERS = [
 
 const STORIES = {
   car: {
-    id: 'car', name: 'Ретро-машина мечты', nameEn: 'Dream Retro Car', icon: '🚗',
+    id: 'car',
+    name: 'Ретро-машина мечты',
+    nameEn: 'Dream Retro Car',
+    icon: '🚗',
     stages: [
       { title: 'Выкупить кузов классики', titleEn: 'Buy classic car body', cost: 1500, waitSec: 90, bonus: 0.12 },
       { title: 'Заказать контрактный мотор', titleEn: 'Order V8 engine', cost: 8500, waitSec: 180, bonus: 0.25 },
@@ -70,7 +127,10 @@ const STORIES = {
     ]
   },
   flat: {
-    id: 'flat', name: 'Квартира мечты', nameEn: 'Dream Apartment', icon: '🏢',
+    id: 'flat',
+    name: 'Квартира мечты',
+    nameEn: 'Dream Apartment',
+    icon: '🏢',
     stages: [
       { title: 'Первый взнос за студию', titleEn: 'Studio down payment', cost: 1500, waitSec: 90, bonus: 0.12 },
       { title: 'Черновая отделка и проводка', titleEn: 'Rough finish & wiring', cost: 8500, waitSec: 180, bonus: 0.25 },
@@ -79,7 +139,10 @@ const STORIES = {
     ]
   },
   estate: {
-    id: 'estate', name: 'Загородная усадьба', nameEn: 'Country Estate', icon: '🏡',
+    id: 'estate',
+    name: 'Загородная усадьба',
+    nameEn: 'Country Estate',
+    icon: '🏡',
     stages: [
       { title: 'Купить участок у соснового леса', titleEn: 'Buy pine forest land', cost: 1500, waitSec: 90, bonus: 0.12 },
       { title: 'Построить сруб и крышу', titleEn: 'Build timber house & roof', cost: 8500, waitSec: 180, bonus: 0.25 },
@@ -87,6 +150,13 @@ const STORIES = {
       { title: 'Ландшафт, сад и терраса', titleEn: 'Landscape garden & terrace', cost: 220000, waitSec: 480, bonus: 0.70 }
     ]
   }
+};
+
+const UPG_I18N = {
+  speed: { ru: 'Скорость ленты', en: 'Conveyor Speed', dRu: '-0.25с к доставке', dEn: '-0.25s spawn time' },
+  cells: { ru: 'Расширить склад', en: 'Expand Storage', dRu: '+1 ячейка хранения', dEn: '+1 storage slot' },
+  margin: { ru: 'Чаевые', en: 'Tips Bonus', dRu: '+15% к доходу', dEn: '+15% income' },
+  scanner: { ru: 'Авто-сканер', en: 'Auto-Scanner', dRu: 'Сам отдаёт 1-2 ур.', dEn: 'Auto-serves Lv.1-2' }
 };
 
 const AVATARS = ['🧑', '👩', '🧔', '👵', '👱‍♀️', '🧑‍💻', '👷'];
@@ -105,20 +175,44 @@ function generateQuest(questNumber = 1, pvzLvl = 1) {
 
   if (type === 'merge') {
     const target = Math.min(30, Math.max(4, Math.round(4 + questNumber * 1.3)));
-    return { num: questNumber, type, titleRu: 'Сделать слияний: ' + target, titleEn: 'Make merges: ' + target, progress: 0, target, rewardCoins: Math.round(55 * scale), rewardXp: Math.round(12 * scale) };
+    return {
+      num: questNumber, type, target, progress: 0,
+      titleRu: 'Сделать слияний: ' + target,
+      titleEn: 'Make merges: ' + target,
+      rewardCoins: Math.round(55 * scale),
+      rewardXp: Math.round(12 * scale)
+    };
   }
   if (type === 'vip') {
     const target = Math.min(6, Math.max(1, Math.floor(questNumber / 3)));
-    return { num: questNumber, type, titleRu: 'Обслужить VIP-клиентов: ' + target, titleEn: 'Serve VIP clients: ' + target, progress: 0, target, rewardCoins: Math.round(110 * scale), rewardXp: Math.round(24 * scale) };
+    return {
+      num: questNumber, type, target, progress: 0,
+      titleRu: 'Обслужить VIP-клиентов: ' + target,
+      titleEn: 'Serve VIP clients: ' + target,
+      rewardCoins: Math.round(115 * scale),
+      rewardXp: Math.round(24 * scale)
+    };
   }
   if (type === 'serve_item') {
     const reqLvl = Math.min(maxAllowed, Math.max(1, 1 + (questNumber % maxAllowed)));
     const cfg = ITEMS_CONFIG[reqLvl];
     const target = Math.max(2, Math.round(4 - reqLvl * 0.25 + questNumber * 0.3));
-    return { num: questNumber, type, reqLvl, titleRu: 'Выдать ' + cfg.name + ': ' + target + ' шт.', titleEn: 'Deliver ' + cfg.nameEn + ': ' + target, progress: 0, target, rewardCoins: Math.round(65 * scale), rewardXp: Math.round(15 * scale) };
+    return {
+      num: questNumber, type, reqLvl, target, progress: 0,
+      titleRu: 'Выдать ' + cfg.name + ': ' + target + ' шт.',
+      titleEn: 'Deliver ' + cfg.nameEn + ': ' + target,
+      rewardCoins: Math.round(68 * scale),
+      rewardXp: Math.round(15 * scale)
+    };
   }
   const target = Math.min(25, Math.max(3, Math.round(3 + questNumber * 1.1)));
-  return { num: questNumber, type: 'serve_any', titleRu: 'Выдать любых заказов: ' + target, titleEn: 'Complete orders: ' + target, progress: 0, target, rewardCoins: Math.round(60 * scale), rewardXp: Math.round(14 * scale) };
+  return {
+    num: questNumber, type: 'serve_any', target, progress: 0,
+    titleRu: 'Выдать любых заказов: ' + target,
+    titleEn: 'Complete orders: ' + target,
+    rewardCoins: Math.round(60 * scale),
+    rewardXp: Math.round(14 * scale)
+  };
 }
 const audioEngine = {
   ctx: null, bgmTimer: null, step: 0,
@@ -134,8 +228,7 @@ const audioEngine = {
     this.init();
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
+    const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
     if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
@@ -145,9 +238,13 @@ const audioEngine = {
     osc.connect(gain); gain.connect(this.ctx.destination);
     osc.start(now); osc.stop(now + duration);
   },
-  sfxMerge(lvl) { const base = 280 + lvl * 55; this.playTone(base, 0.14, 'triangle', 0.22, base * 1.45); },
+  sfxMerge(lvl) { const b = 280 + lvl * 55; this.playTone(b, 0.14, 'triangle', 0.22, b * 1.45); },
   sfxCoin() { this.playTone(880, 0.08, 'sine', 0.18); setTimeout(() => this.playTone(1320, 0.14, 'sine', 0.18), 65); },
-  sfxVip() { this.playTone(523, 0.1, 'triangle', 0.2); setTimeout(() => this.playTone(659, 0.1, 'triangle', 0.2), 90); setTimeout(() => this.playTone(784, 0.18, 'triangle', 0.22), 180); },
+  sfxVip() {
+    this.playTone(523, 0.1, 'triangle', 0.2);
+    setTimeout(() => this.playTone(659, 0.1, 'triangle', 0.2), 90);
+    setTimeout(() => this.playTone(784, 0.18, 'triangle', 0.22), 180);
+  },
   sfxClick() { this.playTone(420, 0.05, 'sine', 0.1); },
   startMusic() {
     if (this.bgmTimer) return;
@@ -159,11 +256,10 @@ const audioEngine = {
       const freq = notes[this.step % notes.length];
       this.step++;
       const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
-      const vol = 0.06 * (state.settings.musicVolume / 100);
-      gain.gain.setValueAtTime(vol, now);
+      const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.06 * (state.settings.musicVolume / 100), now);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.42);
       osc.connect(gain); gain.connect(this.ctx.destination);
       osc.start(now); osc.stop(now + 0.44);
@@ -171,16 +267,34 @@ const audioEngine = {
   }
 };
 
-const BAD_WORDS = ['хуй', 'пизд', 'ебат', 'ебан', 'бля', 'сук', 'муда', 'гандон', 'пидор', 'педик', 'шлюх', 'залуп', 'дроч', 'fuck', 'shit', 'bitch', 'dick', 'cock', 'pussy', 'nigger', 'nazi', 'hitler', 'гитлер', 'admin', 'moder', 'админ'];
-const RESERVED_NICKS = ['ЛогистПро', 'КорольПВЗ', 'МастерСклада', 'ЭкспрессБосс', 'Сортировщик77', 'ПВЗ_Магнат'];
+const BAD_WORDS = [
+  'хуй', 'пизд', 'ебат', 'ебан', 'бля', 'сук', 'муда', 'гандон', 'пидор', 'педик',
+  'шлюх', 'залуп', 'дроч', 'fuck', 'shit', 'bitch', 'dick', 'cock', 'pussy', 'nigger',
+  'nazi', 'hitler', 'гитлер', 'игил', 'terror', 'admin', 'moder', 'админ'
+];
+
+const RESERVED_NICKS = [
+  'ЛогистПро', 'КорольПВЗ', 'МастерСклада', 'ЭкспрессБосс', 'Сортировщик77', 'ПВЗ_Магнат',
+  'PVZ_Magnate', 'StorageMaster', 'DeliveryKing', 'ExpressBoss', 'Sorter77'
+];
 
 function validateNickname(rawNick) {
   const nick = (rawNick || '').trim();
-  if (nick.length < 3 || nick.length > 16) return { ok: false, msg: t('Ник должен быть от 3 до 16 символов', 'Nickname must be 3-16 chars') };
-  if (!/^[a-zA-Zа-яА-ЯёЁ0-9_-]+$/.test(nick)) return { ok: false, msg: t('Разрешены только буквы, цифры, _ и -', 'Only letters, digits, _ and - allowed') };
+  if (nick.length < 3 || nick.length > 16) {
+    return { ok: false, msg: t('Ник должен быть от 3 до 16 символов', 'Nickname must be 3-16 characters') };
+  }
+  if (!/^[a-zA-Zа-яА-ЯёЁ0-9_-]+$/.test(nick)) {
+    return { ok: false, msg: t('Разрешены только буквы, цифры, _ и -', 'Only letters, numbers, _ and - allowed') };
+  }
   const lower = nick.toLowerCase();
-  for (const bad of BAD_WORDS) if (lower.includes(bad)) return { ok: false, msg: t('Ник содержит недопустимые слова', 'Nickname contains inappropriate words') };
-  if (RESERVED_NICKS.some(n => n.toLowerCase() === lower)) return { ok: false, msg: t('Этот никнейм уже занят другим игроком', 'This nickname is already taken') };
+  for (const bad of BAD_WORDS) {
+    if (lower.includes(bad)) {
+      return { ok: false, msg: t('Ник содержит недопустимые слова', 'Nickname contains inappropriate words') };
+    }
+  }
+  if (RESERVED_NICKS.some(n => n.toLowerCase() === lower)) {
+    return { ok: false, msg: t('Этот никнейм уже занят другим игроком', 'This nickname is already taken') };
+  }
   return { ok: true, nick };
 }
 
@@ -193,10 +307,10 @@ const defaultState = (storyId = null, nickname = '') => ({
   quest: generateQuest(1, 1),
   settings: { musicEnabled: true, musicVolume: 50, sfxEnabled: true, sfxVolume: 80 },
   upgrades: {
-    speed: { lvl: 1, max: 10, baseCost: 75 },
-    cells: { lvl: 1, max: 8, baseCost: 220 },
-    margin: { lvl: 1, max: 20, baseCost: 150 },
-    scanner: { lvl: 0, max: 6, baseCost: 500 }
+    speed: { lvl: 1, max: 10, baseCost: 75, name: 'Скорость ленты', desc: '-0.25с к доставке' },
+    cells: { lvl: 1, max: 8, baseCost: 220, name: 'Расширить склад', desc: '+1 ячейка хранения' },
+    margin: { lvl: 1, max: 20, baseCost: 150, name: 'Чаевые', desc: '+15% к доходу' },
+    scanner: { lvl: 0, max: 6, baseCost: 500, name: 'Авто-сканер', desc: 'Сам отдаёт 1-2 ур.' }
   },
   stats: {
     playTimeSec: 0, totalServed: 0, vipServed: 0, totalMerges: 0, questsCompleted: 0, totalCoinsEarned: 50,
@@ -208,6 +322,7 @@ let state = defaultState(null, '');
 let isPaused = true;
 
 function saveGame() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+
 function loadGame() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
@@ -230,17 +345,40 @@ function loadGame() {
     return Boolean(state.storyId && state.nickname);
   } catch (e) { return false; }
 }
+
 window.addEventListener('beforeunload', saveGame);
 function getDreamVisualSvg(storyId, stage) {
   if (storyId === 'car') {
     const bodyColor = stage >= 4 ? '#EF4444' : '#64748B';
-    return `<svg viewBox="0 0 240 120" fill="none"><rect x="10" y="96" width="220" height="8" rx="4" fill="#1E293B"/><path d="M35 76L55 44H155L185 64H210V84H30V76H35Z" fill="${bodyColor}" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>${stage >= 4 ? '<path d="M62 49H110V64H54L62 49Z" fill="#38BDF8"/><path d="M118 49H150L170 64H118V49Z" fill="#38BDF8"/>' : '<path d="M62 49H150L170 64H54L62 49Z" fill="#0F172A"/>'}${stage >= 2 ? '<rect x="172" y="68" width="28" height="10" rx="2" fill="#FBBF24"/>' : ''}${stage >= 3 ? '<circle cx="68" cy="86" r="16" fill="#0F172A" stroke="#E2E8F0" stroke-width="4"/><circle cx="68" cy="86" r="6" fill="#94A3B8"/><circle cx="174" cy="86" r="16" fill="#0F172A" stroke="#E2E8F0" stroke-width="4"/><circle cx="174" cy="86" r="6" fill="#94A3B8"/>' : '<rect x="56" y="84" width="24" height="12" rx="2" fill="#475569"/><rect x="162" y="84" width="24" height="12" rx="2" fill="#475569"/>'}</svg>`;
+    const hasEngine = stage >= 2, hasWheels = stage >= 3, hasInterior = stage >= 4;
+    return `<svg viewBox="0 0 240 120" fill="none">
+      <rect x="10" y="96" width="220" height="8" rx="4" fill="#1E293B"/>
+      <path d="M35 76L55 44H155L185 64H210V84H30V76H35Z" fill="${bodyColor}" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
+      ${hasInterior ? '<path d="M62 49H110V64H54L62 49Z" fill="#38BDF8"/><path d="M118 49H150L170 64H118V49Z" fill="#38BDF8"/>' : '<path d="M62 49H150L170 64H54L62 49Z" fill="#0F172A"/>'}
+      ${hasEngine ? '<rect x="172" y="68" width="28" height="10" rx="2" fill="#FBBF24"/>' : ''}
+      ${hasWheels
+        ? '<circle cx="68" cy="86" r="16" fill="#0F172A" stroke="#E2E8F0" stroke-width="4"/><circle cx="68" cy="86" r="6" fill="#94A3B8"/><circle cx="174" cy="86" r="16" fill="#0F172A" stroke="#E2E8F0" stroke-width="4"/><circle cx="174" cy="86" r="6" fill="#94A3B8"/>'
+        : '<rect x="56" y="84" width="24" height="12" rx="2" fill="#475569"/><rect x="162" y="84" width="24" height="12" rx="2" fill="#475569"/>'}
+    </svg>`;
   }
   if (storyId === 'flat') {
     const wallColor = stage >= 2 ? '#E2E8F0' : '#475569';
-    return `<svg viewBox="0 0 240 120" fill="none"><rect x="24" y="14" width="192" height="92" rx="6" fill="${wallColor}" stroke="#0F172A" stroke-width="3"/><rect x="40" y="26" width="64" height="44" rx="3" fill="${stage >= 3 ? '#38BDF8' : '#1E293B'}" stroke="#0F172A" stroke-width="2.5"/><line x1="72" y1="26" x2="72" y2="70" stroke="#0F172A" stroke-width="2"/>${stage >= 3 ? '<rect x="135" y="24" width="44" height="26" rx="2" fill="#F59E0B" stroke="#78350F" stroke-width="2"/>' : ''}${stage >= 4 ? '<rect x="38" y="78" width="76" height="22" rx="4" fill="#7C3AED"/><rect x="132" y="64" width="66" height="36" rx="3" fill="#10B981"/>' : '<rect x="42" y="92" width="40" height="10" fill="#64748B"/>'}</svg>`;
+    const hasDesign = stage >= 3, hasFurniture = stage >= 4;
+    return `<svg viewBox="0 0 240 120" fill="none">
+      <rect x="24" y="14" width="192" height="92" rx="6" fill="${wallColor}" stroke="#0F172A" stroke-width="3"/>
+      <rect x="40" y="26" width="64" height="44" rx="3" fill="${hasDesign ? '#38BDF8' : '#1E293B'}" stroke="#0F172A" stroke-width="2.5"/>
+      <line x1="72" y1="26" x2="72" y2="70" stroke="#0F172A" stroke-width="2"/>
+      ${hasDesign ? '<rect x="135" y="24" width="44" height="26" rx="2" fill="#F59E0B" stroke="#78350F" stroke-width="2"/>' : ''}
+      ${hasFurniture ? '<rect x="38" y="78" width="76" height="22" rx="4" fill="#7C3AED"/><rect x="132" y="64" width="66" height="36" rx="3" fill="#10B981"/>' : '<rect x="42" y="92" width="40" height="10" fill="#64748B"/>'}
+    </svg>`;
   }
-  return `<svg viewBox="0 0 240 120" fill="none"><rect x="10" y="94" width="220" height="14" rx="5" fill="${stage >= 4 ? '#10B981' : '#78350F'}"/>${stage >= 2 ? '<rect x="65" y="48" width="90" height="46" fill="#D97706" stroke="#451A03" stroke-width="3"/><polygon points="55,48 110,16 165,48" fill="#DC2626" stroke="#451A03" stroke-width="3"/><rect x="98" y="64" width="22" height="30" fill="#451A03"/><rect x="75" y="60" width="16" height="16" fill="#FEF08A"/>' : '<rect x="70" y="84" width="80" height="10" fill="#64748B"/>'}${stage >= 3 ? '<rect x="168" y="62" width="44" height="32" fill="#B45309" stroke="#451A03" stroke-width="2.5"/><polygon points="164,62 190,44 216,62" fill="#991B1B"/>' : ''}${stage >= 4 ? '<circle cx="34" cy="68" r="16" fill="#059669"/><rect x="31" y="80" width="6" height="14" fill="#78350F"/>' : ''}</svg>`;
+  const hasHouse = stage >= 2, hasBath = stage >= 3, hasGarden = stage >= 4;
+  return `<svg viewBox="0 0 240 120" fill="none">
+    <rect x="10" y="94" width="220" height="14" rx="5" fill="${hasGarden ? '#10B981' : '#78350F'}"/>
+    ${hasHouse ? '<rect x="65" y="48" width="90" height="46" fill="#D97706" stroke="#451A03" stroke-width="3"/><polygon points="55,48 110,16 165,48" fill="#DC2626" stroke="#451A03" stroke-width="3"/><rect x="98" y="64" width="22" height="30" fill="#451A03"/><rect x="75" y="60" width="16" height="16" fill="#FEF08A"/>' : '<rect x="70" y="84" width="80" height="10" fill="#64748B"/>'}
+    ${hasBath ? '<rect x="168" y="62" width="44" height="32" fill="#B45309" stroke="#451A03" stroke-width="2.5"/><polygon points="164,62 190,44 216,62" fill="#991B1B"/>' : ''}
+    ${hasGarden ? '<circle cx="34" cy="68" r="16" fill="#059669"/><rect x="31" y="80" width="6" height="14" fill="#78350F"/>' : ''}
+  </svg>`;
 }
 
 let ysdk = null, yandexLeaderboards = null;
@@ -251,6 +389,7 @@ if (window.YaGames && typeof window.YaGames.init === 'function') {
     if (ysdk.getLeaderboards) ysdk.getLeaderboards().then(lb => { yandexLeaderboards = lb; }).catch(() => {});
   }).catch(() => {});
 }
+
 function submitScoreToLeaderboard() {
   if (!yandexLeaderboards || !state.storyId) return;
   try { yandexLeaderboards.setLeaderboardScore('top_coins', Math.floor(state.stats.totalCoinsEarned)); } catch (e) {}
@@ -267,12 +406,10 @@ function getDreamBonus() {
 
 function advanceQuest(eventType, amount = 1, itemLvl = 0) {
   const q = state.quest;
-  if (!q || q.progress >= q.target) return;
-  if (q.type === eventType) {
-    if (q.type === 'serve_item' && q.reqLvl !== itemLvl) return;
-    q.progress = Math.min(q.target, q.progress + amount);
-    if (q.progress >= q.target) showToast(t('🎯 Контракт выполнен! Забери награду!', '🎯 Contract done! Claim reward!'));
-  }
+  if (!q || q.progress >= q.target || q.type !== eventType) return;
+  if (q.type === 'serve_item' && q.reqLvl !== itemLvl) return;
+  q.progress = Math.min(q.target, q.progress + amount);
+  if (q.progress >= q.target) showToast(t('🎯 Контракт выполнен! Забери награду!', '🎯 Contract complete! Claim reward!'));
 }
 
 function setPaused(paused, showModal = true) {
@@ -285,7 +422,10 @@ function setPaused(paused, showModal = true) {
   }
   saveGame();
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden && !isPaused && state.storyId) setPaused(true, true); });
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && !isPaused && state.storyId) setPaused(true, true);
+});
 
 function showRewardedAd(onReward) {
   if (ysdk && ysdk.adv) {
@@ -294,7 +434,7 @@ function showRewardedAd(onReward) {
       callbacks: {
         onRewarded: () => onReward(),
         onClose: () => setPaused(false, false),
-        onError: () => { setPaused(false, false); showToast(t('Реклама недоступна', 'Ad unavailable')); }
+        onError: () => { setPaused(false, false); showToast(t('Реклама временно недоступна', 'Ad unavailable')); }
       }
     });
   } else { onReward(); saveGame(); }
@@ -318,7 +458,7 @@ function buyNextPvzLevel() {
   audioEngine.sfxCoin();
   state.coins -= nextTier.costCoins;
   state.pvzLevel = nextTier.lvl;
-  showToast('🏢 ' + tierName(nextTier) + ' — ' + t('открыты товары до Ур.', 'unlocked items up to Lv.') + nextTier.maxItemLvl);
+  showToast('🏢 ' + tierName(nextTier) + ' — ' + t('открыты товары до Ур.', 'unlocked up to Lv.') + nextTier.maxItemLvl);
   tryShowInterstitial(); saveGame(); renderAll();
 }
 
@@ -338,10 +478,8 @@ function handleDreamButtonClick() {
   if (state.coins < stage.cost) { showToast(t('Нужно монет: ', 'Need coins: ') + stage.cost + ' 💰'); return; }
   audioEngine.sfxCoin();
   state.coins -= stage.cost;
-  state.dreamDelivering = true;
-  state.dreamTotalTime = stage.waitSec;
-  state.dreamTimeLeft = stage.waitSec;
-  showToast(t('🚚 Этап оплачен! Ждём доставку', '🚚 Stage ordered! Delivering...'));
+  state.dreamDelivering = true; state.dreamTotalTime = stage.waitSec; state.dreamTimeLeft = stage.waitSec;
+  showToast(t('🚚 Этап оплачен! Доставка ', '🚚 Ordered! Delivery ') + stage.waitSec + 's');
   saveGame(); renderDreamModal(); renderAll();
 }
 
@@ -350,8 +488,22 @@ function completeDreamDelivery() {
   const stage = story.stages[state.dreamStage];
   state.dreamDelivering = false; state.dreamTimeLeft = 0; state.dreamStage++;
   audioEngine.sfxVip();
-  showToast('🎉 ' + stageTitle(stage) + ' (+' + Math.round(stage.bonus * 100) + '%)');
+  showToast(state.dreamStage >= story.stages.length ? '🏆 ' + storyName(story) + '!' : '🎉 ' + stageTitle(stage));
   tryShowInterstitial(); saveGame(); renderDreamModal(); renderAll();
+}
+
+function getComboMultiplier() { return 1 + Math.floor(state.comboEnergy / 25) * 0.5; }
+function getUpgradeCost(key) {
+  const u = state.upgrades[key];
+  return Math.floor(u.baseCost * Math.pow(1.48, (key === 'scanner' ? u.lvl + 1 : u.lvl) - 1));
+}
+function getSpawnInterval() { return Math.max(1.3, 4.0 - (state.upgrades.speed.lvl - 1) * 0.25); }
+function getScannerInterval() { return Math.max(1.4, 6.0 - state.upgrades.scanner.lvl * 0.8); }
+function getItemReward(lvl, isVip = false) {
+  const base = ITEMS_CONFIG[lvl].basePrice;
+  const mult = (1 + getCurrentPvzTier().bonus) * (1 + getDreamBonus()) * (1 + (state.upgrades.margin.lvl - 1) * 0.15)
+    * (Date.now() < state.boosts.x2Until ? 2 : 1) * getComboMultiplier() * (isVip ? 2.5 : 1);
+  return Math.round(base * mult);
 }
 let dragState = { active: false, fromIdx: null, startX: 0, startY: 0, moved: false };
 
@@ -366,8 +518,7 @@ function claimQuestReward() {
   submitScoreToLeaderboard();
   showToast(t('💰 Контракт сдан: +', '💰 Contract done: +') + q.rewardCoins + ' 💰');
   state.quest = generateQuest(q.num + 1, state.pvzLevel);
-  saveGame();
-  renderAll();
+  saveGame(); renderAll();
 }
 
 function spawnBox() {
@@ -376,16 +527,12 @@ function spawnBox() {
     if (state.grid[i] === null) emptyIndices.push(i);
   }
   if (emptyIndices.length === 0) return false;
-
   const targetIdx = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
   const maxAllowed = getMaxAllowedItemLvl(state.pvzLevel);
-  let spawnLvl = 1;
-  if (state.pvzLevel >= 3 && maxAllowed >= 2 && Math.random() < 0.25) spawnLvl = 2;
-
+  const spawnLvl = (state.pvzLevel >= 3 && maxAllowed >= 2 && Math.random() < 0.25) ? 2 : 1;
   const isGolden = Math.random() < 0.18;
   state.grid[targetIdx] = { lvl: spawnLvl, goldenUntil: isGolden ? Date.now() + 10000 : 0 };
   if (isGolden) showToast(t('🎁 Золотая посылка! Объедини за 10с', '🎁 Golden box! Merge within 10s'));
-
   if (!dragState.active) { renderGrid(); renderClients(); }
   return true;
 }
@@ -393,7 +540,6 @@ function spawnBox() {
 function spawnClient() {
   const slot = state.clients.findIndex(c => c === null);
   if (slot === -1) return;
-
   const maxAllowed = getMaxAllowedItemLvl(state.pvzLevel);
   const isVip = state.pvzLevel >= 2 && Math.random() < 0.22;
   const reqLvl = isVip ? maxAllowed : Math.floor(Math.random() * maxAllowed) + 1;
@@ -420,22 +566,18 @@ function animateItemFlight(fromCellIdx, toClientIdx, itemLvl, rewardAmount) {
 
   const sRect = fromCell.getBoundingClientRect();
   const eRect = toCard.getBoundingClientRect();
-  const startX = sRect.left + sRect.width / 2;
-  const startY = sRect.top + sRect.height / 2;
-  const endX = eRect.left + eRect.width / 2;
-  const endY = eRect.top + eRect.height / 2;
+  const startX = sRect.left + sRect.width / 2, startY = sRect.top + sRect.height / 2;
+  const endX = eRect.left + eRect.width / 2, endY = eRect.top + eRect.height / 2;
 
   const flyer = document.createElement('div');
   flyer.className = 'flying-item lvl-' + itemLvl;
-  flyer.style.left = startX + 'px';
-  flyer.style.top = startY + 'px';
+  flyer.style.left = startX + 'px'; flyer.style.top = startY + 'px';
   flyer.innerHTML = getItemSvgHtml(itemLvl, false) + '<span class="item-lvl">' + t('Ур.', 'Lv.') + itemLvl + '</span>';
   document.body.appendChild(flyer);
 
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
-      flyer.style.left = endX + 'px';
-      flyer.style.top = endY + 'px';
+      flyer.style.left = endX + 'px'; flyer.style.top = endY + 'px';
       flyer.style.transform = 'translate(-50%, -50%) scale(0.55) rotate(12deg)';
       flyer.style.opacity = '0.25';
     });
@@ -451,8 +593,7 @@ function animateItemFlight(fromCellIdx, toClientIdx, itemLvl, rewardAmount) {
     }
     const coinPop = document.createElement('div');
     coinPop.className = 'floating-coin';
-    coinPop.style.left = endX + 'px';
-    coinPop.style.top = endY + 'px';
+    coinPop.style.left = endX + 'px'; coinPop.style.top = endY + 'px';
     coinPop.textContent = '+' + rewardAmount + ' 💰';
     document.body.appendChild(coinPop);
     setTimeout(() => coinPop.remove(), 750);
@@ -462,17 +603,13 @@ function animateItemFlight(fromCellIdx, toClientIdx, itemLvl, rewardAmount) {
 function fulfillClient(slotIdx, preferredItemIdx = null) {
   const client = state.clients[slotIdx];
   if (!client) return false;
-
   let itemIdx = -1;
   if (preferredItemIdx !== null && preferredItemIdx < state.unlockedCells && state.grid[preferredItemIdx] && state.grid[preferredItemIdx].lvl === client.reqLvl) {
     itemIdx = preferredItemIdx;
   } else {
     itemIdx = state.grid.findIndex((cellObj, i) => i < state.unlockedCells && cellObj && cellObj.lvl === client.reqLvl);
   }
-  if (itemIdx === -1) {
-    showToast(t('Нужен товар: ', 'Need item: ') + itemName(ITEMS_CONFIG[client.reqLvl]));
-    return false;
-  }
+  if (itemIdx === -1) { showToast(t('Нужен товар: ', 'Need item: ') + itemName(ITEMS_CONFIG[client.reqLvl])); return false; }
 
   const reward = getItemReward(client.reqLvl, client.isVip);
   const xp = ITEMS_CONFIG[client.reqLvl].xp * (client.isVip ? 2 : 1);
@@ -483,10 +620,8 @@ function fulfillClient(slotIdx, preferredItemIdx = null) {
   state.grid[itemIdx] = null;
   state.comboEnergy = Math.min(100, state.comboEnergy + 28);
 
-  state.coins += reward;
-  state.rep += xp;
-  state.stats.totalServed++;
-  state.stats.totalCoinsEarned += reward;
+  state.coins += reward; state.rep += xp;
+  state.stats.totalServed++; state.stats.totalCoinsEarned += reward;
   state.stats.itemsDelivered[client.reqLvl] = (state.stats.itemsDelivered[client.reqLvl] || 0) + 1;
 
   advanceQuest('serve_any', 1);
@@ -498,9 +633,7 @@ function fulfillClient(slotIdx, preferredItemIdx = null) {
   }
 
   state.clients[slotIdx] = null;
-  submitScoreToLeaderboard();
-  saveGame();
-  renderAll();
+  submitScoreToLeaderboard(); saveGame(); renderAll();
   return true;
 }
 function tryAutoDeliverItem(cellIdx) {
@@ -726,7 +859,7 @@ function renderHeader() {
   const q = state.quest;
   if (q && document.getElementById('quest-banner')) {
     const isDone = q.progress >= q.target;
-    const qText = currentLang === 'en' ? (q.titleEn || q.title) : (q.titleRu || q.title);
+    const qText = currentLang === 'en' ? (q.titleEn || q.titleRu) : q.titleRu;
     document.getElementById('quest-banner').className = 'quest-banner' + (isDone ? ' completed' : '');
     document.getElementById('quest-title').textContent = t('📋 Контракт #', '📋 Contract #') + q.num + ': ' + qText;
     document.getElementById('quest-count').textContent = q.progress + ' / ' + q.target;
@@ -881,7 +1014,6 @@ function gameLoop(now) {
       }
     });
     if (needClientRender && !dragState.active) renderClients();
-
     if (state.upgrades.scanner.lvl > 0 && !dragState.active) {
       if (state.scannerCooldown > 0) state.scannerCooldown -= dt;
       if (state.scannerCooldown <= 0) {
@@ -918,11 +1050,7 @@ function applyLanguage(lang) {
   const btnLang = document.getElementById('btn-lang-toggle');
   if (btnLang) btnLang.textContent = isEn ? 'EN' : 'RU';
 
-  const setText = (sel, ru, en) => {
-    const el = document.querySelector(sel);
-    if (el) el.textContent = isEn ? en : ru;
-  };
-
+  const setText = (sel, ru, en) => { const el = document.querySelector(sel); if (el) el.textContent = isEn ? en : ru; };
   setText('#home-screen .start-badge', 'СИМУЛЯТОР ПВЗ', 'PICKUP TYCOON');
   setText('#home-screen h1', 'Твой путь к мечте', 'Your Path to the Dream');
   setText('#home-screen .start-box > p', 'Введи никнейм, выбери главную цель и развивай свой пункт выдачи заказов!', 'Enter your nickname, pick your ultimate goal and grow your pickup point!');
@@ -980,25 +1108,14 @@ function startStoryGame(storyId, customNick = null) {
   localStorage.removeItem(SAVE_KEY);
   state = defaultState(storyId, nickToUse);
   state.settings = savedSettings;
-  spawnBox();
-  spawnBox();
-  spawnClient();
+  spawnBox(); spawnBox(); spawnClient();
   document.getElementById('home-screen').classList.remove('open');
   document.getElementById('stats-modal').classList.remove('open');
-  audioEngine.init();
-  audioEngine.startMusic();
-  setPaused(false, false);
-  saveGame();
-  renderAll();
+  audioEngine.init(); audioEngine.startMusic();
+  setPaused(false, false); saveGame(); renderAll();
   showToast('🎯 ' + nickToUse + ' — ' + storyName(STORIES[storyId]));
 }
-function bindClick(id, handler) {
-  const el = document.getElementById(id);
-  if (el) el.onclick = handler;
-}
-
 ['car', 'flat', 'estate'].forEach(id => {
-
   bindClick('pick-story-' + id, () => {
     selectedStoryOnHome = id;
     document.querySelectorAll('.story-card').forEach(c => c.classList.remove('selected-story'));
@@ -1013,22 +1130,14 @@ bindClick('btn-start-game', () => {
   const nickInput = document.getElementById('input-nickname');
   const res = validateNickname(nickInput ? nickInput.value : '');
   const errEl = document.getElementById('nick-error');
-  if (!res.ok) {
-    if (errEl) {
-      errEl.textContent = res.msg;
-      errEl.style.display = 'block';
-    }
-    return;
-  }
+  if (!res.ok) { if (errEl) { errEl.textContent = res.msg; errEl.style.display = 'block'; } return; }
   if (errEl) errEl.style.display = 'none';
   startStoryGame(selectedStoryOnHome, res.nick);
 });
 
 bindClick('btn-continue-saved', () => {
   document.getElementById('home-screen').classList.remove('open');
-  audioEngine.init();
-  audioEngine.startMusic();
-  setPaused(false, false);
+  audioEngine.init(); audioEngine.startMusic(); setPaused(false, false);
 });
 
 bindClick('btn-open-settings', () => {
@@ -1039,11 +1148,7 @@ bindClick('btn-open-settings', () => {
   document.getElementById('settings-modal').classList.add('open');
 });
 
-bindClick('btn-close-settings', () => {
-  document.getElementById('settings-modal').classList.remove('open');
-  saveGame();
-});
-
+bindClick('btn-close-settings', () => { document.getElementById('settings-modal').classList.remove('open'); saveGame(); });
 document.getElementById('chk-music').onchange = e => { state.settings.musicEnabled = e.target.checked; saveGame(); };
 document.getElementById('rng-music').oninput = e => { state.settings.musicVolume = Number(e.target.value); saveGame(); };
 document.getElementById('chk-sfx').onchange = e => { state.settings.sfxEnabled = e.target.checked; saveGame(); };
