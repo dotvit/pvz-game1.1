@@ -134,10 +134,18 @@ const STORIES = {
     nameEn: 'Dream Retro Car',
     icon: '🚗',
     stages: [
-      { title: 'Выкупить кузов классики', titleEn: 'Buy classic car body', cost: 1500, waitSec: 90, bonus: 0.12 },
-      { title: 'Заказать контрактный мотор', titleEn: 'Order V8 engine', cost: 8500, waitSec: 180, bonus: 0.25 },
-      { title: 'Подвеска и кованые диски', titleEn: 'Suspension & forged wheels', cost: 42000, waitSec: 300, bonus: 0.42 },
-      { title: 'Покраска и кожаный салон', titleEn: 'Metallic paint & leather', cost: 220000, waitSec: 480, bonus: 0.70 }
+      { title: '1. Выкупить кузов классики', titleEn: '1. Buy classic car body', cost: 800, waitSec: 45, bonus: 0.08 },
+      { title: '2. Пескоструй и грунтовка', titleEn: '2. Sandblasting & primer', cost: 2200, waitSec: 60, bonus: 0.16 },
+      { title: '3. Сварка порогов и днища', titleEn: '3. Frame & floor welding', cost: 5500, waitSec: 80, bonus: 0.25 },
+      { title: '4. Спортивная подвеска', titleEn: '4. Sport coilover suspension', cost: 13000, waitSec: 100, bonus: 0.35 },
+      { title: '5. Дисковые тормоза в круг', titleEn: '5. Performance disc brakes', cost: 29000, waitSec: 130, bonus: 0.46 },
+      { title: '6. Контрактный мотор V8', titleEn: '6. Contract V8 engine', cost: 64000, waitSec: 160, bonus: 0.58 },
+      { title: '7. Коробка передач и кардан', titleEn: '7. Gearbox & driveshaft', cost: 135000, waitSec: 190, bonus: 0.72 },
+      { title: '8. Титановый выхлоп', titleEn: '8. Titanium exhaust system', cost: 280000, waitSec: 230, bonus: 0.88 },
+      { title: '9. Кованые диски и слики', titleEn: '9. Forged wheels & tires', cost: 560000, waitSec: 270, bonus: 1.08 },
+      { title: '10. Покраска в красный металлик', titleEn: '10. Metallic red paintjob', cost: 1100000, waitSec: 320, bonus: 1.32 },
+      { title: '11. Кожаный салон и руль', titleEn: '11. Leather interior & wheel', cost: 2100000, waitSec: 380, bonus: 1.65 },
+      { title: '12. Хром-декор и ретро-аудио', titleEn: '12. Chrome trim & retro audio', cost: 4000000, waitSec: 450, bonus: 2.20 }
     ]
   },
   flat: {
@@ -146,10 +154,18 @@ const STORIES = {
     nameEn: 'Dream Apartment',
     icon: '🏢',
     stages: [
-      { title: 'Первый взнос за студию', titleEn: 'Studio down payment', cost: 1500, waitSec: 90, bonus: 0.12 },
-      { title: 'Черновая отделка и проводка', titleEn: 'Rough finish & wiring', cost: 8500, waitSec: 180, bonus: 0.25 },
-      { title: 'Дизайнерский ремонт', titleEn: 'Designer renovation', cost: 42000, waitSec: 300, bonus: 0.42 },
-      { title: 'Мебель и умный дом', titleEn: 'Furniture & smart home', cost: 220000, waitSec: 480, bonus: 0.70 }
+      { title: '1. Первый взнос за студию', titleEn: '1. Studio down payment', cost: 800, waitSec: 45, bonus: 0.08 },
+      { title: '2. Демонтаж и перегородки', titleEn: '2. Layout & partitions', cost: 2200, waitSec: 60, bonus: 0.16 },
+      { title: '3. Черновая стяжка пола', titleEn: '3. Concrete floor screed', cost: 5500, waitSec: 80, bonus: 0.25 },
+      { title: '4. Медная электропроводка', titleEn: '4. Copper electrical wiring', cost: 13000, waitSec: 100, bonus: 0.35 },
+      { title: '5. Шумоизоляция и тёплый пол', titleEn: '5. Soundproofing & heated floor', cost: 29000, waitSec: 130, bonus: 0.46 },
+      { title: '6. Выравнивание и покраска стен', titleEn: '6. Wall plaster & painting', cost: 64000, waitSec: 160, bonus: 0.58 },
+      { title: '7. Дубовый паркет и двери', titleEn: '7. Oak parquet & doors', cost: 135000, waitSec: 190, bonus: 0.72 },
+      { title: '8. Ванная и тропический душ', titleEn: '8. Bathroom & rain shower', cost: 280000, waitSec: 230, bonus: 0.88 },
+      { title: '9. Дизайнерская кухня', titleEn: '9. Designer kitchen set', cost: 560000, waitSec: 270, bonus: 1.08 },
+      { title: '10. Встроенная техника', titleEn: '10. Built-in appliances', cost: 1100000, waitSec: 320, bonus: 1.32 },
+      { title: '11. Мебель в гостиную и спальню', titleEn: '11. Living & bedroom furniture', cost: 2100000, waitSec: 380, bonus: 1.65 },
+      { title: '12. Умный дом и трековый свет', titleEn: '12. Smart home & track lights', cost: 4000000, waitSec: 450, bonus: 2.20 }
     ]
   },
   estate: {
@@ -158,19 +174,28 @@ const STORIES = {
     nameEn: 'Country Estate',
     icon: '🏡',
     stages: [
-      { title: 'Купить участок у соснового леса', titleEn: 'Buy pine forest land', cost: 1500, waitSec: 90, bonus: 0.12 },
-      { title: 'Построить сруб и крышу', titleEn: 'Build timber house & roof', cost: 8500, waitSec: 180, bonus: 0.25 },
-      { title: 'Баня, скважина и отопление', titleEn: 'Sauna, well & heating', cost: 42000, waitSec: 300, bonus: 0.42 },
-      { title: 'Ландшафт, сад и терраса', titleEn: 'Landscape garden & terrace', cost: 220000, waitSec: 480, bonus: 0.70 }
+      { title: '1. Участок у соснового леса', titleEn: '1. Pine forest land plot', cost: 800, waitSec: 45, bonus: 0.08 },
+      { title: '2. Расчистка и геодезия', titleEn: '2. Land clearing & survey', cost: 2200, waitSec: 60, bonus: 0.16 },
+      { title: '3. Скважина, септик и свет', titleEn: '3. Well, septic & power grid', cost: 5500, waitSec: 80, bonus: 0.25 },
+      { title: '4. Монолитный фундамент', titleEn: '4. Monolithic foundation', cost: 13000, waitSec: 100, bonus: 0.35 },
+      { title: '5. Сруб из клееного бруса', titleEn: '5. Glulam timber walls', cost: 29000, waitSec: 130, bonus: 0.46 },
+      { title: '6. Кровля и панорамные окна', titleEn: '6. Roof & panoramic windows', cost: 64000, waitSec: 160, bonus: 0.58 },
+      { title: '7. Котельная и тёплый контур', titleEn: '7. Heating & insulation', cost: 135000, waitSec: 190, bonus: 0.72 },
+      { title: '8. Русская баня на дровах', titleEn: '8. Wood-fired sauna house', cost: 280000, waitSec: 230, bonus: 0.88 },
+      { title: '9. Летняя терраса и барбекю', titleEn: '9. Summer terrace & BBQ', cost: 560000, waitSec: 270, bonus: 1.08 },
+      { title: '10. Ландшафтный дизайн и сад', titleEn: '10. Landscape garden & lawn', cost: 1100000, waitSec: 320, bonus: 1.32 },
+      { title: '11. Подогреваемый бассейн', titleEn: '11. Heated outdoor pool', cost: 2100000, waitSec: 380, bonus: 1.65 },
+      { title: '12. Умные ворота и автополив', titleEn: '12. Smart gates & irrigation', cost: 4000000, waitSec: 450, bonus: 2.20 }
     ]
   }
 };
 
 const UPG_I18N = {
-  speed: { ru: 'Скорость ленты', en: 'Conveyor Speed', dRu: '-0.25с к доставке', dEn: '-0.25s spawn time' },
+  speed: { ru: 'Скорость ленты', en: 'Conveyor Speed', dRu: 'Ускоряет подачу коробок', dEn: 'Faster box delivery' },
   cells: { ru: 'Расширить склад', en: 'Expand Storage', dRu: '+1 ячейка хранения', dEn: '+1 storage slot' },
-  margin: { ru: 'Чаевые', en: 'Tips Bonus', dRu: '+15% к доходу', dEn: '+15% income' },
-  scanner: { ru: 'Авто-сканер', en: 'Auto-Scanner', dRu: 'Сам отдаёт 1-2 ур.', dEn: 'Auto-serves Lv.1-2' }
+  margin: { ru: 'Чаевые', en: 'Tips Bonus', dRu: 'Растит ценность заказов', dEn: 'Increases order value' },
+  scanner: { ru: 'Авто-сканер', en: 'Auto-Scanner', dRu: 'Автовыдача ур. 1-4', dEn: 'Auto-serves Lv.1-4' },
+  offline: { ru: 'Оффлайн-доход', en: 'Offline Income', dRu: 'Прибыль пока игра закрыта', dEn: 'Earns coins while away' }
 };
 
 const AVATARS = ['🧑', '👩', '🧔', '👵', '👱‍♀️', '🧑‍💻', '👷'];
@@ -1039,7 +1064,7 @@ function gameLoop(now) {
     if (state.upgrades.scanner.lvl > 0 && !dragState.active) {
       if (state.scannerCooldown > 0) state.scannerCooldown -= dt;
       if (state.scannerCooldown <= 0) {
-        const readyIdx = state.clients.findIndex(c => c && c.reqLvl <= 2 && state.grid.slice(0, state.unlockedCells).some(obj => obj && obj.lvl === c.reqLvl));
+        const readyIdx = state.clients.findIndex(c => c && c.reqLvl <= getScannerMaxItemLvl() && state.grid.slice(0, state.unlockedCells).some(obj => obj && obj.lvl === c.reqLvl));
         if (readyIdx !== -1 && fulfillClient(readyIdx)) state.scannerCooldown = getScannerInterval();
       }
     }
@@ -1217,3 +1242,142 @@ bindClick('btn-reset-save', askNewGame);
 applyLanguage(currentLang);
 if (loadGame()) { renderAll(); openHomeScreen(true); } else { openHomeScreen(false); }
 requestAnimationFrame(gameLoop);
+
+
+// --- Расширение кликер-прогрессии (50 ур.) и оффлайн-дохода ---
+if (!state.upgrades.offline) {
+  state.upgrades.offline = { lvl: 0, max: 50, baseCost: 300, name: 'Оффлайн-доход', desc: 'Доход вне игры' };
+}
+['speed', 'margin', 'scanner', 'offline'].forEach(k => {
+  if (state.upgrades[k]) state.upgrades[k].max = 50;
+});
+
+const _origDefaultState = defaultState;
+defaultState = function(storyId = null, nickname = '') {
+  const s = _origDefaultState(storyId, nickname);
+  s.lastSeenTime = Date.now();
+  s.upgrades.speed.max = 50;
+  s.upgrades.margin.max = 50;
+  s.upgrades.scanner.max = 50;
+  s.upgrades.offline = { lvl: 0, max: 50, baseCost: 300, name: 'Оффлайн-доход', desc: 'Доход вне игры' };
+  return s;
+};
+
+const _origSaveGame = saveGame;
+saveGame = function() {
+  state.lastSeenTime = Date.now();
+  _origSaveGame();
+};
+
+const _origLoadGame = loadGame;
+loadGame = function() {
+  const ok = _origLoadGame();
+  if (!state.upgrades.offline) {
+    state.upgrades.offline = { lvl: 0, max: 50, baseCost: 300, name: 'Оффлайн-доход', desc: 'Доход вне игры' };
+  }
+  ['speed', 'margin', 'scanner', 'offline'].forEach(k => {
+    if (state.upgrades[k]) state.upgrades[k].max = 50;
+  });
+  return ok;
+};
+
+getUpgradeCost = function(key) {
+  const u = state.upgrades[key];
+  const lvl = (key === 'scanner' || key === 'offline') ? u.lvl + 1 : u.lvl;
+  return Math.floor(u.baseCost * Math.pow(1.26, lvl - 1));
+};
+
+getSpawnInterval = function() {
+  return Math.max(0.35, 4.0 * Math.pow(0.952, state.upgrades.speed.lvl - 1));
+};
+
+getScannerInterval = function() {
+  return Math.max(0.4, 6.0 * Math.pow(0.945, Math.max(0, state.upgrades.scanner.lvl - 1)));
+};
+
+function getScannerMaxItemLvl() {
+  const lvl = state.upgrades.scanner.lvl;
+  if (lvl >= 36) return 4;
+  if (lvl >= 20) return 3;
+  return 2;
+}
+
+function getMarginMultiplier() {
+  const lvl = state.upgrades.margin.lvl;
+  const rankBonus = Math.pow(1.45, Math.floor((lvl - 1) / 10));
+  return (1 + (lvl - 1) * 0.18) * rankBonus;
+}
+
+function getOfflineCoinsPerMin() {
+  const offLvl = state.upgrades.offline ? state.upgrades.offline.lvl : 0;
+  if (offLvl <= 0) return 0;
+  const basePerMin = offLvl * 18 * Math.pow(1.06, offLvl - 1);
+  return Math.round(basePerMin * (1 + getCurrentPvzTier().bonus) * (1 + getDreamBonus()));
+}
+
+function collectOfflineEarnings() {
+  if (!state.storyId || !state.lastSeenTime) return;
+  const perMin = getOfflineCoinsPerMin();
+  if (perMin <= 0) return;
+  const awaySec = Math.min(8 * 3600, Math.max(0, (Date.now() - state.lastSeenTime) / 1000));
+  if (awaySec < 30) return;
+  const earned = Math.floor((awaySec / 60) * perMin);
+  if (earned > 0) {
+    state.coins += earned;
+    state.stats.totalCoinsEarned += earned;
+    state.lastSeenTime = Date.now();
+    submitScoreToLeaderboard();
+    saveGame();
+    showToast(t('💤 Оффлайн-доход ПВЗ: +', '💤 Offline PVZ income: +') + earned.toLocaleString() + ' 💰');
+  }
+}
+
+getItemReward = function(lvl, isVip = false) {
+  const base = ITEMS_CONFIG[lvl].basePrice;
+  const mult = (1 + getCurrentPvzTier().bonus) * (1 + getDreamBonus()) * getMarginMultiplier()
+    * (Date.now() < state.boosts.x2Until ? 2 : 1) * getComboMultiplier() * (isVip ? 2.5 : 1);
+  return Math.round(base * mult);
+};
+
+function getUpgradeStatLabel(key, u) {
+  if (key === 'speed') return getSpawnInterval().toFixed(2) + 's';
+  if (key === 'cells') return state.unlockedCells + '/16';
+  if (key === 'margin') return 'x' + getMarginMultiplier().toFixed(1);
+  if (key === 'scanner') return u.lvl === 0 ? 'OFF' : getScannerInterval().toFixed(1) + 's (≤' + getScannerMaxItemLvl() + ')';
+  if (key === 'offline') return u.lvl === 0 ? 'OFF' : getOfflineCoinsPerMin() + '/m';
+  return '';
+}
+
+renderUpgrades = function() {
+  const list = document.getElementById('upgrades-list');
+  list.innerHTML = '';
+  Object.keys(state.upgrades).forEach(key => {
+    const u = state.upgrades[key];
+    const tr = UPG_I18N[key] || { ru: u.name, en: u.name, dRu: u.desc, dEn: u.desc };
+    const isMax = u.lvl >= u.max, cost = getUpgradeCost(key);
+    const btn = document.createElement('button');
+    btn.className = 'upg-btn'; btn.disabled = isMax || state.coins < cost;
+    btn.innerHTML =
+      '<div class="upg-title">' + t(tr.ru, tr.en) + ' <span style="color:#93c5fd;">[' + u.lvl + '/' + u.max + ']</span></div>' +
+      '<div class="upg-desc">' + t(tr.dRu, tr.dEn) + ' • <b style="color:#34d399;">' + getUpgradeStatLabel(key, u) + '</b></div>' +
+      '<div class="upg-cost">' + (isMax ? t('МАКС.', 'MAX') : cost.toLocaleString() + ' 💰') + '</div>';
+    btn.onclick = () => {
+      if (state.coins < cost || isMax) return;
+      audioEngine.sfxCoin(); state.coins -= cost; u.lvl++;
+      if (key === 'cells') state.unlockedCells = Math.min(16, 8 + u.lvl);
+      if (key === 'scanner') state.scannerCooldown = 0;
+      saveGame(); renderAll();
+    };
+    list.appendChild(btn);
+  });
+};
+
+js_cont_hook = document.getElementById('btn-continue-saved');
+if (js_cont_hook) {
+  const prevOnClick = js_cont_hook.onclick;
+  js_cont_hook.onclick = function() {
+    if (prevOnClick) prevOnClick();
+    collectOfflineEarnings();
+    renderAll();
+  };
+}

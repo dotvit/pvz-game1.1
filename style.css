@@ -794,3 +794,48 @@ html, body {
   .upg-desc { display: none; }
   .upg-cost { font-size: 10px; }
 }
+
+
+/* Анимированная бегущая конвейерная лента и стеклянные блики клавиш */
+@keyframes conveyorMove {
+  0% { background-position: 0 0; }
+  100% { background-position: 24px 0; }
+}
+.conveyor-fill {
+  background: repeating-linear-gradient(
+    -45deg,
+    #8b5cf6,
+    #8b5cf6 6px,
+    #a78bfa 6px,
+    #a78bfa 12px
+  ) !important;
+  background-size: 24px 24px !important;
+  animation: conveyorMove 0.7s linear infinite;
+}
+
+@keyframes readyPulse {
+  0%, 100% { box-shadow: 0 0 12px rgba(16, 185, 129, 0.35); }
+  50% { box-shadow: 0 0 22px rgba(52, 211, 153, 0.75); }
+}
+.client-card.ready {
+  animation: readyPulse 1.5s ease-in-out infinite;
+}
+
+.btn-pvz-upgrade, .btn-dream, .btn-spawn, .btn-ad, .btn-modal-primary, .upg-btn {
+  position: relative;
+  overflow: hidden;
+}
+.btn-pvz-upgrade::after, .btn-dream::after, .btn-spawn::after, .btn-ad::after, .btn-modal-primary::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 45%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0));
+  pointer-events: none;
+}
+
+.dream-stages-list {
+  max-height: 215px;
+  overflow-y: auto;
+  padding-right: 3px;
+}
