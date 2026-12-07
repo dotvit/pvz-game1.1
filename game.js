@@ -420,8 +420,16 @@ function setPaused(paused, showModal = true) {
     if (paused && showModal) modal.classList.add('open');
     else modal.classList.remove('open');
   }
+  if (ysdk && ysdk.features && ysdk.features.GameplayAPI) {
+    if (paused || !state.storyId) {
+      ysdk.features.GameplayAPI.stop();
+    } else {
+      ysdk.features.GameplayAPI.start();
+    }
+  }
   saveGame();
 }
+
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && !isPaused && state.storyId) setPaused(true, true);
@@ -1065,6 +1073,7 @@ function applyLanguage(lang) {
   setText('#btn-continue-saved', '▶ Продолжить текущую смену', '▶ Continue Shift');
   setText('#btn-fast-box', '+1 Коробка', '+1 Box');
   setText('#btn-resume', 'Продолжить игру', 'Resume Game');
+  setText('#btn-pause-settings', '⚙️ Настройки звука', '⚙️ Sound Settings');
   setText('#btn-new-game', '🏠 На главную / Сменить мечту', '🏠 Home / Change Goal');
   setText('#btn-reset-save', 'Сбросить прогресс', 'Reset Progress');
   setText('#settings-modal h2', '⚙️ Настройки звука', '⚙️ Sound Settings');
@@ -1077,6 +1086,14 @@ function applyLanguage(lang) {
   setText('#btn-ad-x2 small', 'Смотреть рекламу', 'Watch Ad');
   setText('#btn-ad-drone span', '🤖 Дрон-сборщик (30с)', '🤖 Auto-Merger (30s)');
   setText('#btn-ad-drone small', 'Авто-слияние склада', 'Auto-merge storage');
+
+  const settingLabels = document.querySelectorAll('#settings-modal .setting-row label');
+  if (settingLabels[0] && settingLabels[0].lastChild) {
+    settingLabels[0].lastChild.textContent = isEn ? ' 🎵 Background Music' : ' 🎵 Фоновая музыка';
+  }
+  if (settingLabels[1] && settingLabels[1].lastChild) {
+    settingLabels[1].lastChild.textContent = isEn ? ' 🔊 Sound Effects' : ' 🔊 Звуковые эффекты';
+  }
 
   const nickIn = document.getElementById('input-nickname');
   if (nickIn) nickIn.placeholder = isEn ? 'Enter nickname (3-16 chars)' : 'Придумай никнейм (3-16 симв.)';
@@ -1091,6 +1108,7 @@ function applyLanguage(lang) {
 
   if (state && state.storyId) renderAll();
 }
+
 
 function openHomeScreen(allowContinue = false) {
   setPaused(true, false);
