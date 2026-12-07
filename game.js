@@ -1372,7 +1372,7 @@ renderUpgrades = function() {
   });
 };
 
-js_cont_hook = document.getElementById('btn-continue-saved');
+const js_cont_hook = document.getElementById('btn-continue-saved');
 if (js_cont_hook) {
   const prevOnClick = js_cont_hook.onclick;
   js_cont_hook.onclick = function() {
