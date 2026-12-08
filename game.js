@@ -192,7 +192,6 @@ const audioEngine = {
     }, 480);
   }
 };
-
 const BAD_WORDS = ['хуй', 'пизд', 'ебат', 'ебан', 'бля', 'сук', 'муда', 'гандон', 'пидор', 'педик', 'шлюх', 'залуп', 'дроч', 'fuck', 'shit', 'bitch', 'dick', 'cock', 'pussy', 'nigger', 'nazi', 'hitler', 'гитлер', 'игил', 'terror', 'admin', 'moder', 'админ'];
 const RESERVED_NICKS = ['ЛогистПро', 'КорольПВЗ', 'МастерСклада', 'ЭкспрессБосс', 'Сортировщик77', 'ПВЗ_Магнат', 'PVZ_Magnate', 'StorageMaster', 'DeliveryKing', 'ExpressBoss', 'Sorter77'];
 
@@ -205,6 +204,7 @@ function validateNickname(rawNick) {
   if (RESERVED_NICKS.some(n => n.toLowerCase() === lower)) return { ok: false, msg: t('Этот никнейм уже занят другим игроком', 'This nickname is already taken') };
   return { ok: true, nick };
 }
+
 const defaultState = (storyId = null, nickname = '') => ({
   nickname, storyId, dreamStage: 0, dreamDelivering: false, dreamTimeLeft: 0, dreamTotalTime: 0,
   coins: 50, rep: 0, pvzLevel: 1, unlockedCells: 9, selectedIdx: null,
@@ -252,12 +252,10 @@ function loadGame() {
   } catch (e) { return false; }
 }
 window.addEventListener('beforeunload', saveGame);
-
 function getDreamVisualSvg(storyId, stage) {
   const story = STORIES[storyId] || STORIES.car;
   const totalStages = story.stages.length || 12;
   const safeStage = Math.min(totalStages, Math.max(0, stage));
-  const isDone = safeStage >= totalStages;
 
   const baseSrc = storyId + '_base.webp';
   const currentSrc = safeStage === 0 ? baseSrc : storyId + '_' + safeStage + '.webp';
@@ -267,13 +265,17 @@ function getDreamVisualSvg(storyId, stage) {
     preloadImg.src = storyId + '_' + (safeStage + 1) + '.webp';
   }
 
+  let dotsHtml = '';
+  for (let i = 0; i < totalStages; i++) {
+    const cls = i < safeStage ? 'done' : (i === safeStage ? 'current' : '');
+    dotsHtml += '<div class="dream-dot ' + cls + '"></div>';
+  }
+
   return (
     '<div class="dream-layered-scene">' +
       '<img src="' + baseSrc + '" alt="" class="dream-layer-img" style="z-index:1;" onerror="this.style.display=\'none\'" />' +
       '<img src="' + currentSrc + '" alt="" class="dream-layer-img newest-layer" style="z-index:2;" onerror="this.style.display=\'none\'" />' +
-      '<div class="dream-progress-badge">' +
-        (isDone ? '🏆 12 / 12' : '🛠️ ' + safeStage + ' / ' + totalStages) +
-      '</div>' +
+      '<div class="dream-dots-bar">' + dotsHtml + '</div>' +
     '</div>'
   );
 }
@@ -633,30 +635,43 @@ function formatPlayTime(sec) {
 
 function renderDreamModal() {
   const story = getStoryConfig();
-  const titleEl = document.getElementById('dream-modal-title'), visualEl = document.getElementById('dream-visual-box');
-  const stagesEl = document.getElementById('dream-stages-list'), btnAction = document.getElementById('btn-dream-modal-action');
+  const titleEl = document.getElementById('dream-modal-title');
+  const visualEl = document.getElementById('dream-visual-box');
+  const btnAction = document.getElementById('btn-dream-modal-action');
   const coinsEl = document.getElementById('dream-modal-coins');
+  const badgeEl = document.getElementById('dream-step-badge');
+  const nameEl = document.getElementById('dream-step-name');
+  const bonusEl = document.getElementById('dream-step-bonus');
+
   if (coinsEl) coinsEl.textContent = state.coins.toLocaleString() + ' 💰';
-  if (!titleEl || !visualEl || !stagesEl || !btnAction) return;
+  if (!titleEl || !visualEl || !btnAction) return;
 
   titleEl.textContent = story.icon + ' ' + storyName(story);
   visualEl.innerHTML = getDreamVisualSvg(story.id, state.dreamStage);
-  stagesEl.innerHTML = story.stages.map((st, idx) => {
-    const done = idx < state.dreamStage, current = idx === state.dreamStage;
-    const status = done ? t('✅ Готово', '✅ Done') : (current ? (state.dreamDelivering ? t('🚚 В пути', '🚚 Delivering') : t('⏳ Текущий', '⏳ Current')) : '🔒');
-    return '<div class="dream-stage-row ' + (done ? 'done' : (current ? 'active' : '')) + '"><span>' + stageTitle(st) + ' (+' + Math.round(st.bonus * 100) + '%)</span><span>' + status + '</span></div>';
-  }).join('');
+  const curBonusPct = Math.round(getDreamBonus() * 100);
 
   if (state.dreamStage >= story.stages.length) {
-    btnAction.disabled = true; btnAction.className = 'btn-modal-primary'; btnAction.textContent = t('🏆 Мечта исполнена!', '🏆 Dream Completed!');
+    if (badgeEl) badgeEl.textContent = t('ЭТАП 12 ИЗ 12 • ЗАВЕРШЕНО', 'STAGE 12 OF 12 • COMPLETED');
+    if (nameEl) nameEl.textContent = t('🏆 Мечта полностью исполнена!', '🏆 Dream Fully Completed!');
+    if (bonusEl) bonusEl.textContent = t('Постоянный бонус к выручке ПВЗ: +', 'Permanent PVZ income bonus: +') + curBonusPct + '%';
+    btnAction.disabled = true;
+    btnAction.className = 'btn-modal-primary';
+    btnAction.textContent = t('Готово ✓', 'Done ✓');
   } else {
     const stage = story.stages[state.dreamStage];
+    const nextBonusPct = Math.round(stage.bonus * 100);
+    if (badgeEl) badgeEl.textContent = t('ЭТАП ', 'STAGE ') + (state.dreamStage + 1) + t(' ИЗ ', ' OF ') + story.stages.length;
+    if (nameEl) nameEl.textContent = stageTitle(stage);
+    if (bonusEl) bonusEl.textContent = t('Бонус выручки: +', 'Income bonus: +') + curBonusPct + '% → +' + nextBonusPct + '%';
+
     if (state.dreamDelivering) {
-      btnAction.disabled = false; btnAction.className = 'btn-modal-primary speedup';
+      btnAction.disabled = false;
+      btnAction.className = 'btn-modal-primary speedup';
       btnAction.textContent = t('📺 Ускорить -60с (', '📺 Speed up -60s (') + Math.ceil(state.dreamTimeLeft) + 's)';
     } else {
-      btnAction.disabled = state.coins < stage.cost; btnAction.className = 'btn-modal-primary';
-      btnAction.textContent = t('Заказать: ', 'Order: ') + stageTitle(stage) + ' (' + stage.cost.toLocaleString() + ' 💰)';
+      btnAction.disabled = state.coins < stage.cost;
+      btnAction.className = 'btn-modal-primary';
+      btnAction.textContent = t('Заказать ', 'Order ') + stage.cost.toLocaleString() + ' 💰';
     }
   }
 }
@@ -667,7 +682,6 @@ function openDreamModal() {
   const m = document.getElementById('dream-modal');
   if (m) m.classList.add('open');
 }
-
 function openLeaderboardModal() {
   const listEl = document.getElementById('leaderboard-list');
   if (!listEl) return;
@@ -708,7 +722,6 @@ function getUpgradeStatLabel(key, u) {
   if (key === 'offline') return u.lvl === 0 ? 'OFF' : getOfflineCoinsPerMin() + '/m';
   return '';
 }
-
 function renderHeader() {
   document.getElementById('coins-val').textContent = state.coins.toLocaleString() + ' 💰';
   const curTier = getCurrentPvzTier(), nextTier = getNextPvzTier();
@@ -830,7 +843,6 @@ function renderGrid() {
     gridEl.appendChild(cell);
   }
 }
-
 function renderUpgrades() {
   const list = document.getElementById('upgrades-list');
   list.innerHTML = '';
@@ -938,7 +950,6 @@ function gameLoop(now) {
   }
   requestAnimationFrame(gameLoop);
 }
-
 let selectedStoryOnHome = 'car';
 
 function applyLanguage(lang) {
@@ -1051,7 +1062,6 @@ document.getElementById('chk-music').onchange = e => { state.settings.musicEnabl
 document.getElementById('rng-music').oninput = e => { state.settings.musicVolume = Number(e.target.value); saveGame(); };
 document.getElementById('chk-sfx').onchange = e => { state.settings.sfxEnabled = e.target.checked; saveGame(); };
 document.getElementById('rng-sfx').oninput = e => { state.settings.sfxVolume = Number(e.target.value); audioEngine.sfxClick(); saveGame(); };
-
 bindClick('btn-open-leaderboard', openLeaderboardModal);
 bindClick('btn-close-leaderboard', () => document.getElementById('leaderboard-modal').classList.remove('open'));
 bindClick('dream-banner', e => { if (!e.target || e.target.id !== 'btn-dream-action') openDreamModal(); });
