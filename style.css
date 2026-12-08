@@ -410,3 +410,104 @@ html, body {
   .upg-title, .upg-cost { font-size: 9px; }
   .upg-desc { display: none; }
 }
+/* === ПОЛНЫЙ ЭКРАН И УКРУПНЁННЫЙ UI === */
+#app {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: 100dvh !important;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
+  grid-template-columns: 1.55fr 1fr !important;
+  gap: 12px !important;
+}
+
+/* Укрупнённая шапка и шрифты */
+.stat-label { font-size: 11px !important; }
+.stat-val { font-size: 20px !important; }
+.rep-text { font-size: 11px !important; }
+.btn-pvz-upgrade { font-size: 12px !important; padding: 8px 12px !important; }
+.icon-btn { width: 38px !important; height: 38px !important; font-size: 17px !important; }
+.ui-inline-icon { width: 20px !important; height: 20px !important; }
+
+/* Контракт */
+.quest-banner { padding: 8px 12px !important; }
+.quest-title { font-size: 13px !important; }
+.quest-count { font-size: 12px !important; }
+.btn-quest-claim { font-size: 12px !important; padding: 7px 12px !important; }
+
+/* Крупные клиенты и запрашиваемые 3D-товары */
+.clients-row {
+  min-height: 126px !important;
+  gap: 10px !important;
+}
+.client-card {
+  padding: 8px 10px !important;
+  border-radius: 16px !important;
+}
+.vip-badge { font-size: 11px !important; padding: 2px 8px !important; }
+.client-avatar {
+  height: 44px !important;
+  font-size: 32px !important;
+}
+.client-avatar-img {
+  width: 44px !important;
+  height: 44px !important;
+  border-width: 2px !important;
+}
+.client-want {
+  font-size: 13px !important;
+  padding: 4px 10px !important;
+  border-radius: 9px !important;
+  gap: 5px;
+}
+.svg-mini-wrap {
+  width: 26px !important;
+  height: 26px !important;
+  margin-right: 5px !important;
+}
+.client-reward {
+  font-size: 14px !important;
+}
+.patience-bar { height: 6px !important; }
+
+/* Крупные товары на складе */
+.svg-item-wrap { width: 52px !important; height: 52px !important; }
+.item-lvl { font-size: 11px !important; padding: 2px 8px !important; }
+.conveyor-bar { padding: 7px 12px !important; }
+.btn-spawn { font-size: 13px !important; padding: 7px 13px !important; }
+.combo-pill { font-size: 12px !important; padding: 4px 9px !important; }
+
+/* Правая колонка: витрина Мечты, бусты и улучшения */
+.dream-showcase-preview { max-height: 210px !important; }
+.dream-title { font-size: 13px !important; }
+.dream-sub { font-size: 11px !important; }
+.btn-dream { font-size: 12px !important; padding: 8px 12px !important; }
+.section-title { font-size: 12px !important; }
+.btn-ad { font-size: 12px !important; padding: 9px 8px !important; }
+.btn-ad small { font-size: 10px !important; }
+.upg-title { font-size: 12px !important; }
+.upg-desc { font-size: 10px !important; }
+.upg-cost { font-size: 12px !important; }
+
+/* Мобильный альбомный режим (полный экран с крупными клиентами) */
+@media (max-height: 540px) and (orientation: landscape) {
+  #app {
+    padding: 4px max(8px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important;
+    gap: 8px !important;
+  }
+  .stat-label { font-size: 9px !important; }
+  .stat-val { font-size: 15px !important; }
+  .icon-btn { width: 30px !important; height: 30px !important; font-size: 14px !important; }
+  .quest-banner { padding: 4px 8px !important; }
+  .quest-title { font-size: 11px !important; }
+  .clients-row { min-height: 82px !important; max-height: 86px !important; gap: 6px !important; }
+  .client-card { padding: 4px 6px !important; }
+  .client-avatar { height: 28px !important; font-size: 22px !important; }
+  .client-avatar-img { width: 28px !important; height: 28px !important; }
+  .client-want { font-size: 11px !important; padding: 2px 7px !important; }
+  .svg-mini-wrap { width: 20px !important; height: 20px !important; }
+  .client-reward { font-size: 11px !important; }
+  .svg-item-wrap { width: 30px !important; height: 30px !important; }
+  .item-lvl { font-size: 9px !important; padding: 1px 5px !important; }
+  .dream-showcase-preview { max-height: 110px !important; }
+  .upg-title, .upg-cost { font-size: 10.5px !important; }
+}
