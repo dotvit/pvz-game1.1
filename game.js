@@ -2,7 +2,7 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
 document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
 
-const SAVE_KEY = 'pvz_merge_save_v8';
+const SAVE_KEY = 'pvz_merge_save_v7';
 let currentLang = localStorage.getItem('pvz_lang') || ((navigator.language || '').startsWith('en') ? 'en' : 'ru');
 
 function t(ru, en) { return currentLang === 'en' ? en : ru; }
@@ -26,14 +26,14 @@ function bindClick(id, handler) {
 }
 
 const SVG_ICONS = {
-  1: `<svg viewBox="0 0 64 64" fill="none"><rect x="6" y="14" width="52" height="36" rx="6" fill="#FDE68A" stroke="#92400E" stroke-width="3"/><path d="M8 16L32 35L56 16" stroke="#92400E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="34" r="6" fill="#EF4444" stroke="#7F1D1D" stroke-width="2"/><rect x="13" y="40" width="14" height="4" rx="2" fill="#D97706"/></svg>`,
+  1: `<svg viewBox="0 0 64 64" fill="none"><rect x="6" y="14" width="52" height="36" rx="6" fill="#FDE68A" stroke="#92400E" stroke-width="3"/><path d="M8 16L32 35L56 16" stroke="#92400E" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="34" r="6" fill="#EF4444" stroke="#7F1D1D" stroke-width="2"/><rect x="13" y="40" width="14" height="4" rx="2" fill="#D97706"/></svg>`,
   2: `<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="20" width="48" height="32" rx="5" fill="#60A5FA" stroke="#1E3A8A" stroke-width="3"/><rect x="6" y="14" width="52" height="10" rx="3" fill="#93C5FD" stroke="#1E3A8A" stroke-width="3"/><rect x="27" y="14" width="10" height="38" fill="#FBBF24" stroke="#92400E" stroke-width="2"/><rect x="13" y="34" width="10" height="8" rx="1.5" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.5"/></svg>`,
-  3: `<svg viewBox="0 0 64 64" fill="none"><path d="M18 22H44L48 50H14L18 22Z" fill="#34D399" stroke="#064E3B" stroke-width="3" stroke-linejoin="round"/><path d="M44 26C52 26 54 32 54 37C54 42 50 45 46 45" stroke="#064E3B" stroke-width="4" stroke-linecap="round"/><path d="M16 28L8 24L15 35" fill="#A7F3D0" stroke="#064E3B" stroke-width="3" stroke-linejoin="round"/><rect x="22" y="15" width="18" height="7" rx="3" fill="#059669" stroke="#064E3B" stroke-width="3"/><circle cx="31" cy="36" r="5" fill="#FEF08A"/></svg>`,
+  3: `<svg viewBox="0 0 64 64" fill="none"><path d="M18 22H44L48 50H14L18 22Z" fill="#34D399" stroke="#064E3B" stroke-width="3"/><path d="M44 26C52 26 54 32 54 37C54 42 50 45 46 45" stroke="#064E3B" stroke-width="4" stroke-linecap="round"/><path d="M16 28L8 24L15 35" fill="#A7F3D0" stroke="#064E3B" stroke-width="3"/><rect x="22" y="15" width="18" height="7" rx="3" fill="#059669" stroke="#064E3B" stroke-width="3"/><circle cx="31" cy="36" r="5" fill="#FEF08A"/></svg>`,
   4: `<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="10" width="48" height="34" rx="5" fill="#1F2937" stroke="#111827" stroke-width="3"/><rect x="13" y="15" width="38" height="24" rx="2" fill="#A78BFA"/><path d="M15 35L25 24L33 31L41 21L49 35H15Z" fill="#DDD6FE"/><rect x="27" y="44" width="10" height="8" fill="#4B5563" stroke="#111827" stroke-width="2"/><rect x="19" y="51" width="26" height="5" rx="2.5" fill="#6B7280" stroke="#111827" stroke-width="2"/></svg>`,
-  5: `<svg viewBox="0 0 64 64" fill="none"><rect x="17" y="6" width="30" height="52" rx="6" fill="#F59E0B" stroke="#78350F" stroke-width="3"/><rect x="21" y="12" width="22" height="38" rx="2" fill="#1E293B"/><circle cx="32" cy="28" r="7" fill="#38BDF8"/><path d="M29 28L31 30L35 26" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="28" y="8" width="8" height="2" rx="1" fill="#78350F"/></svg>`,
-  6: `<svg viewBox="0 0 64 64" fill="none"><path d="M36 12H44L48 46" stroke="#FBBF24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 47H48" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/><path d="M18 45H44" stroke="#F87171" stroke-width="3" stroke-linecap="round"/><circle cx="15" cy="49" r="6" fill="#334155" stroke="#0F172A" stroke-width="2.5"/><circle cx="15" cy="49" r="2" fill="#94A3B8"/><circle cx="49" cy="49" r="6" fill="#334155" stroke="#0F172A" stroke-width="2.5"/><circle cx="49" cy="49" r="2" fill="#94A3B8"/></svg>`,
+  5: `<svg viewBox="0 0 64 64" fill="none"><rect x="17" y="6" width="30" height="52" rx="6" fill="#F59E0B" stroke="#78350F" stroke-width="3"/><rect x="21" y="12" width="22" height="38" rx="2" fill="#1E293B"/><circle cx="32" cy="28" r="7" fill="#38BDF8"/><path d="M29 28L31 30L35 26" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/><rect x="28" y="8" width="8" height="2" rx="1" fill="#78350F"/></svg>`,
+  6: `<svg viewBox="0 0 64 64" fill="none"><path d="M36 12H44L48 46" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/><path d="M16 47H48" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/><path d="M18 45H44" stroke="#F87171" stroke-width="3" stroke-linecap="round"/><circle cx="15" cy="49" r="6" fill="#334155" stroke="#0F172A" stroke-width="2.5"/><circle cx="49" cy="49" r="6" fill="#334155" stroke="#0F172A" stroke-width="2.5"/></svg>`,
   7: `<svg viewBox="0 0 64 64" fill="none"><rect x="14" y="8" width="36" height="48" rx="5" fill="#1E293B" stroke="#0F172A" stroke-width="3"/><rect x="19" y="13" width="26" height="32" rx="3" fill="#0F172A" stroke="#F472B6" stroke-width="2"/><circle cx="32" cy="23" r="6" fill="#EC4899" stroke="#FBCFE8" stroke-width="2"/><circle cx="32" cy="37" r="5" fill="#8B5CF6" stroke="#DDD6FE" stroke-width="2"/><rect x="22" y="49" width="12" height="3" rx="1.5" fill="#38BDF8"/><circle cx="42" cy="50.5" r="2" fill="#10B981"/></svg>`,
-  8: `<svg viewBox="0 0 64 64" fill="none"><rect x="12" y="10" width="40" height="24" rx="3" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/><path d="M16 29L24 19L31 25L39 16L48 29H16Z" fill="#7DD3FC"/><rect x="6" y="22" width="6" height="24" rx="2" fill="#334155" stroke="#0F172A" stroke-width="2"/><circle cx="9" cy="29" r="1.5" fill="#38BDF8"/><circle cx="9" cy="39" r="2" fill="#38BDF8"/><rect x="52" y="22" width="6" height="24" rx="2" fill="#334155" stroke="#0F172A" stroke-width="2"/><circle cx="55" cy="29" r="1.5" fill="#38BDF8"/><circle cx="55" cy="39" r="2" fill="#38BDF8"/><rect x="16" y="40" width="32" height="6" rx="2" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/></svg>`
+  8: `<svg viewBox="0 0 64 64" fill="none"><rect x="12" y="10" width="40" height="24" rx="3" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/><path d="M16 29L24 19L31 25L39 16L48 29H16Z" fill="#7DD3FC"/><rect x="6" y="22" width="6" height="24" rx="2" fill="#334155" stroke="#0F172A" stroke-width="2"/><rect x="52" y="22" width="6" height="24" rx="2" fill="#334155" stroke="#0F172A" stroke-width="2"/><rect x="16" y="40" width="32" height="6" rx="2" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/></svg>`
 };
 
 function getItemSvgHtml(lvl, isMini = false) {
@@ -116,19 +116,15 @@ const STORIES = {
 };
 
 const UPG_I18N = {
-  speed: { ru: 'Скорость ленты', en: 'Conveyor Speed', dRu: 'Подача', dEn: 'Spawn' },
-  cells: { ru: 'Расширить склад', en: 'Expand Storage', dRu: 'Слот', dEn: 'Slots' },
-  margin: { ru: 'Чаевые', en: 'Tips Bonus', dRu: 'Доход', dEn: 'Income' },
-  scanner: { ru: 'Авто-сканер', en: 'Auto-Scanner', dRu: 'Автовыдача', dEn: 'Auto-serve' },
-  offline: { ru: 'Оффлайн-доход', en: 'Offline Income', dRu: 'Вне игры', dEn: 'Away' }
+  speed: { ru: 'Скорость ленты', en: 'Conveyor Speed', dRu: 'Ускоряет подачу коробок', dEn: 'Faster box delivery' },
+  cells: { ru: 'Расширить склад', en: 'Expand Storage', dRu: '+1 ячейка хранения', dEn: '+1 storage slot' },
+  margin: { ru: 'Чаевые', en: 'Tips Bonus', dRu: 'Растит ценность заказов', dEn: 'Increases order value' },
+  scanner: { ru: 'Авто-сканер', en: 'Auto-Scanner', dRu: 'Автовыдача ур. 1-4', dEn: 'Auto-serves Lv.1-4' },
+  offline: { ru: 'Оффлайн-доход', en: 'Offline Income', dRu: 'Прибыль пока игра закрыта', dEn: 'Earns coins while away' }
 };
 
 const AVATARS = ['🧑', '👩', '🧔', '👵', '👱‍♀️', '🧑‍💻', '👷'];
-
-function getMaxAllowedItemLvl(pvzLvl = 1) {
-  const tier = PVZ_TIERS[Math.min(PVZ_TIERS.length - 1, pvzLvl)];
-  return tier ? tier.maxItemLvl : 2;
-}
+function getMaxAllowedItemLvl(pvzLvl = 1) { return (PVZ_TIERS[Math.min(PVZ_TIERS.length - 1, pvzLvl)] || {}).maxItemLvl || 2; }
 function generateQuest(questNumber = 1, pvzLvl = 1) {
   const maxAllowed = getMaxAllowedItemLvl(pvzLvl);
   const scale = Math.pow(1.24, questNumber - 1);
@@ -196,6 +192,7 @@ const audioEngine = {
     }, 480);
   }
 };
+
 const BAD_WORDS = ['хуй', 'пизд', 'ебат', 'ебан', 'бля', 'сук', 'муда', 'гандон', 'пидор', 'педик', 'шлюх', 'залуп', 'дроч', 'fuck', 'shit', 'bitch', 'dick', 'cock', 'pussy', 'nigger', 'nazi', 'hitler', 'гитлер', 'игил', 'terror', 'admin', 'moder', 'админ'];
 const RESERVED_NICKS = ['ЛогистПро', 'КорольПВЗ', 'МастерСклада', 'ЭкспрессБосс', 'Сортировщик77', 'ПВЗ_Магнат', 'PVZ_Magnate', 'StorageMaster', 'DeliveryKing', 'ExpressBoss', 'Sorter77'];
 
@@ -208,7 +205,6 @@ function validateNickname(rawNick) {
   if (RESERVED_NICKS.some(n => n.toLowerCase() === lower)) return { ok: false, msg: t('Этот никнейм уже занят другим игроком', 'This nickname is already taken') };
   return { ok: true, nick };
 }
-
 const defaultState = (storyId = null, nickname = '') => ({
   nickname, storyId, dreamStage: 0, dreamDelivering: false, dreamTimeLeft: 0, dreamTotalTime: 0,
   coins: 50, rep: 0, pvzLevel: 1, unlockedCells: 9, selectedIdx: null,
@@ -258,93 +254,28 @@ function loadGame() {
 window.addEventListener('beforeunload', saveGame);
 
 function getDreamVisualSvg(storyId, stage) {
-  if (storyId === 'car') {
-    const bodyGrad = stage >= 10 ? 'url(#carRed)' : (stage >= 2 ? 'url(#carPrimer)' : 'url(#carRust)');
-    return `<svg viewBox="0 0 260 130" fill="none">
-      <defs>
-        <linearGradient id="garageBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E1B4B"/><stop offset="100%" stop-color="#0F172A"/></linearGradient>
-        <linearGradient id="carRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF5A5F"/><stop offset="50%" stop-color="#DC2626"/><stop offset="100%" stop-color="#7F1D1D"/></linearGradient>
-        <linearGradient id="carPrimer" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#CBD5E1"/><stop offset="100%" stop-color="#64748B"/></linearGradient>
-        <linearGradient id="carRust" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#78350F"/><stop offset="100%" stop-color="#451A03"/></linearGradient>
-        <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7DD3FC"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
-      </defs>
-      <rect width="260" height="130" rx="10" fill="url(#garageBg)"/>
-      <rect x="20" y="14" width="220" height="4" rx="2" fill="#8B5CF6" opacity="0.6"/>
-      <rect x="14" y="102" width="232" height="10" rx="5" fill="#1E293B" stroke="#334155" stroke-width="1.5"/>
-      ${stage >= 8 ? '<path d="M24 88H42V94H24L20 91L24 88Z" fill="#E2E8F0"/>' : ''}
-      <path d="M36 84L58 46H156L190 66H222C226 66 228 70 228 74V90H32V84H36Z" fill="${bodyGrad}" stroke="#0F172A" stroke-width="2.5"/>
-      ${stage >= 3 ? '<path d="M42 86H218" stroke="#FBBF24" stroke-width="2"/>' : ''}
-      ${stage >= 11 ? '<path d="M64 51H112V66H54L64 51Z" fill="url(#glassGrad)"/><path d="M120 51H152L174 66H120V51Z" fill="url(#glassGrad)"/>' : '<path d="M64 51H152L174 66H54L64 51Z" fill="#0F172A"/>'}
-      ${stage >= 6 ? '<rect x="176" y="69" width="34" height="13" rx="3" fill="#FBBF24" stroke="#78350F" stroke-width="1.5"/>' : ''}
-      ${stage >= 7 ? '<rect x="142" y="72" width="28" height="10" rx="2" fill="#38BDF8"/>' : ''}
-      ${stage >= 12 ? '<rect x="28" y="83" width="12" height="7" rx="2" fill="#EF4444"/><rect x="222" y="74" width="8" height="9" rx="2" fill="#FEF08A"/>' : ''}
-      ${stage >= 9
-        ? '<circle cx="72" cy="92" r="18" fill="#0F172A" stroke="#E2E8F0" stroke-width="3"/><circle cx="72" cy="92" r="6" fill="#EF4444"/><circle cx="186" cy="92" r="18" fill="#0F172A" stroke="#E2E8F0" stroke-width="3"/><circle cx="186" cy="92" r="6" fill="#EF4444"/>'
-        : (stage >= 4
-            ? '<circle cx="72" cy="92" r="12" fill="#334155" stroke="' + (stage >= 5 ? '#EF4444' : '#94A3B8') + '" stroke-width="3"/><circle cx="186" cy="92" r="12" fill="#334155" stroke="' + (stage >= 5 ? '#EF4444' : '#94A3B8') + '" stroke-width="3"/>'
-            : '<rect x="58" y="88" width="28" height="14" rx="3" fill="#334155"/><rect x="172" y="88" width="28" height="14" rx="3" fill="#334155"/>')}
-    </svg>`;
+  const story = STORIES[storyId] || STORIES.car;
+  const totalStages = story.stages.length || 12;
+  const safeStage = Math.min(totalStages, Math.max(0, stage));
+  const isDone = safeStage >= totalStages;
+
+  const baseSrc = storyId + '_base.webp';
+  const currentSrc = safeStage === 0 ? baseSrc : storyId + '_' + safeStage + '.webp';
+
+  if (safeStage < totalStages) {
+    const preloadImg = new Image();
+    preloadImg.src = storyId + '_' + (safeStage + 1) + '.webp';
   }
 
-  if (storyId === 'flat') {
-    const wallGrad = stage >= 6 ? 'url(#wallClean)' : (stage >= 2 ? 'url(#wallPlaster)' : 'url(#wallRaw)');
-    return `<svg viewBox="0 0 260 130" fill="none">
-      <defs>
-        <linearGradient id="wallClean" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#CBD5E1"/></linearGradient>
-        <linearGradient id="wallPlaster" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#64748B"/><stop offset="100%" stop-color="#475569"/></linearGradient>
-        <linearGradient id="wallRaw" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#1E293B"/></linearGradient>
-        <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0F172A"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient>
-      </defs>
-      <rect width="260" height="130" rx="10" fill="#0B0F19"/>
-      <rect x="20" y="12" width="220" height="106" rx="8" fill="${wallGrad}" stroke="#1E293B" stroke-width="3"/>
-      <!-- Этап 1: Ключи и чертёж студии -->
-      ${stage >= 1 && stage < 7 ? '<rect x="30" y="82" width="28" height="18" rx="3" fill="#FBBF24" stroke="#78350F" stroke-width="1.5"/><circle cx="44" cy="91" r="4" fill="#78350F"/>' : ''}
-      <!-- Этап 2: Разметка и уровень -->
-      ${stage >= 2 && stage < 6 ? '<line x1="115" y1="14" x2="115" y2="102" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 3"/>' : ''}
-      <!-- Этап 3 и 7: Стяжка / Дубовый паркет -->
-      ${stage >= 7 ? '<rect x="22" y="102" width="216" height="14" rx="2" fill="#B45309"/><line x1="22" y1="108" x2="238" y2="108" stroke="#78350F" stroke-width="1.5"/>' : (stage >= 3 ? '<rect x="22" y="102" width="216" height="14" fill="#94A3B8"/>' : '<rect x="22" y="102" width="216" height="14" fill="#334155"/>')}
-      <!-- Этап 4: Медная проводка и щиток -->
-      ${stage >= 4 ? '<rect x="122" y="28" width="16" height="22" rx="2" fill="#EA580C" stroke="#7C2D12" stroke-width="1.5"/><path d="M130 28V18H180" stroke="#F97316" stroke-width="2"/>' : ''}
-      <!-- Этап 5: Тёплый пол -->
-      ${stage >= 5 && stage < 11 ? '<path d="M35 98H110" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>' : ''}
-      <!-- Этап 6: Панорамное окно -->
-      <rect x="34" y="24" width="72" height="48" rx="4" fill="${stage >= 6 ? 'url(#nightSky)' : '#0F172A'}" stroke="#1E293B" stroke-width="2.5"/>
-      ${stage >= 6 ? '<circle cx="88" cy="34" r="4" fill="#FEF08A"/><rect x="42" y="48" width="12" height="22" fill="#1E293B"/><rect x="58" y="40" width="14" height="30" fill="#334155"/><rect x="76" y="52" width="16" height="18" fill="#1E293B"/>' : ''}
-      <line x1="70" y1="24" x2="70" y2="72" stroke="#1E293B" stroke-width="2"/>
-      <!-- Этап 8: Ванная и душ -->
-      ${stage >= 8 ? '<rect x="182" y="22" width="48" height="34" rx="4" fill="#A7F3D0" stroke="#059669" stroke-width="2"/><circle cx="206" cy="32" r="5" fill="#38BDF8"/>' : ''}
-      <!-- Этап 9 и 10: Кухня и техника -->
-      ${stage >= 9 ? '<rect x="166" y="62" width="64" height="40" rx="4" fill="#0284C7" stroke="#0F172A" stroke-width="2"/>' : ''}
-      ${stage >= 10 ? '<rect x="142" y="54" width="22" height="48" rx="3" fill="#E2E8F0" stroke="#475569" stroke-width="2"/><line x1="142" y1="74" x2="164" y2="74" stroke="#475569" stroke-width="2"/>' : ''}
-      <!-- Этап 11: Диван с подушками -->
-      ${stage >= 11 ? '<rect x="34" y="78" width="96" height="24" rx="6" fill="#7C3AED" stroke="#4C1D95" stroke-width="2"/><rect x="42" y="72" width="22" height="10" rx="3" fill="#A78BFA"/><rect x="98" y="72" width="22" height="10" rx="3" fill="#A78BFA"/>' : ''}
-      <!-- Этап 12: Трековый свет -->
-      ${stage >= 12 ? '<rect x="85" y="15" width="90" height="4" rx="2" fill="#F59E0B"/><polygon points="98,19 76,68 120,68" fill="#FEF08A" opacity="0.25"/><polygon points="162,19 140,68 184,68" fill="#FEF08A" opacity="0.25"/>' : ''}
-    </svg>`;
-  }
-  return `<svg viewBox="0 0 260 130" fill="none">
-    <defs>
-      <linearGradient id="skyDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#BAE6FD"/></linearGradient>
-      <linearGradient id="lawnGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#047857"/></linearGradient>
-      <linearGradient id="woodWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/></linearGradient>
-    </defs>
-    <rect width="260" height="130" rx="10" fill="${stage >= 1 ? 'url(#skyDay)' : '#1E293B'}"/>
-    <circle cx="222" cy="26" r="12" fill="#FDE047" opacity="0.9"/>
-    <path d="M40 28C40 24 44 21 48 22C50 18 56 18 59 22C63 21 67 24 67 28H40Z" fill="white" opacity="0.85"/>
-    <rect x="0" y="96" width="260" height="34" fill="${stage >= 10 ? 'url(#lawnGrad)' : (stage >= 2 ? '#92400E' : '#78350F')}"/>
-    ${stage >= 10 ? '<polygon points="24,96 36,56 48,96" fill="#065F46"/><polygon points="27,76 36,46 45,76" fill="#047857"/>' : ''}
-    ${stage >= 3 ? '<rect x="14" y="82" width="12" height="16" rx="2" fill="#38BDF8" stroke="#0369a1" stroke-width="1.5"/>' : ''}
-    ${stage >= 4 ? '<rect x="62" y="90" width="94" height="8" rx="2" fill="#64748B" stroke="#334155" stroke-width="1.5"/>' : ''}
-    ${stage >= 5
-      ? '<rect x="64" y="50" width="90" height="42" rx="2" fill="url(#woodWall)" stroke="#451A03" stroke-width="2.5"/><rect x="98" y="64" width="20" height="28" rx="2" fill="#451A03"/><rect x="74" y="60" width="16" height="16" rx="2" fill="#FEF08A" stroke="#451A03" stroke-width="1.5"/><rect x="128" y="60" width="16" height="16" rx="2" fill="#FEF08A" stroke="#451A03" stroke-width="1.5"/>'
-      : ''}
-    ${stage >= 6 ? '<polygon points="52,50 109,16 166,50" fill="#DC2626" stroke="#7F1D1D" stroke-width="2.5"/>' : ''}
-    ${stage >= 7 ? '<rect x="132" y="22" width="10" height="16" fill="#7F1D1D"/><circle cx="137" cy="14" r="4" fill="white" opacity="0.7"/>' : ''}
-    ${stage >= 9 ? '<rect x="154" y="76" width="24" height="22" fill="#92400E" stroke="#451A03" stroke-width="2"/>' : ''}
-    ${stage >= 8 ? '<rect x="182" y="64" width="44" height="34" rx="2" fill="url(#woodWall)" stroke="#451A03" stroke-width="2"/><polygon points="178,64 204,45 230,64" fill="#991B1B"/>' : ''}
-    ${stage >= 11 ? '<ellipse cx="115" cy="112" rx="34" ry="8" fill="#38BDF8" stroke="#E0F2FE" stroke-width="2"/>' : ''}
-    ${stage >= 12 ? '<rect x="234" y="74" width="10" height="26" rx="2" fill="#FBBF24" stroke="#78350F" stroke-width="1.5"/>' : ''}
-  </svg>`;
+  return (
+    '<div class="dream-layered-scene">' +
+      '<img src="' + baseSrc + '" alt="" class="dream-layer-img" style="z-index:1;" onerror="this.style.display=\'none\'" />' +
+      '<img src="' + currentSrc + '" alt="" class="dream-layer-img newest-layer" style="z-index:2;" onerror="this.style.display=\'none\'" />' +
+      '<div class="dream-progress-badge">' +
+        (isDone ? '🏆 12 / 12' : '🛠️ ' + safeStage + ' / ' + totalStages) +
+      '</div>' +
+    '</div>'
+  );
 }
 
 let ysdk = null, yandexLeaderboards = null;
@@ -352,6 +283,7 @@ if (window.YaGames && typeof window.YaGames.init === 'function') {
   window.YaGames.init().then(_sdk => {
     ysdk = _sdk;
     if (ysdk.features && ysdk.features.LoadingAPI) ysdk.features.LoadingAPI.ready();
+    if (ysdk.screen && ysdk.screen.orientation) ysdk.screen.orientation.set('landscape').catch(() => {});
     if (ysdk.getLeaderboards) ysdk.getLeaderboards().then(lb => { yandexLeaderboards = lb; }).catch(() => {});
   }).catch(() => {});
 }
@@ -703,6 +635,8 @@ function renderDreamModal() {
   const story = getStoryConfig();
   const titleEl = document.getElementById('dream-modal-title'), visualEl = document.getElementById('dream-visual-box');
   const stagesEl = document.getElementById('dream-stages-list'), btnAction = document.getElementById('btn-dream-modal-action');
+  const coinsEl = document.getElementById('dream-modal-coins');
+  if (coinsEl) coinsEl.textContent = state.coins.toLocaleString() + ' 💰';
   if (!titleEl || !visualEl || !stagesEl || !btnAction) return;
 
   titleEl.textContent = story.icon + ' ' + storyName(story);
@@ -727,7 +661,12 @@ function renderDreamModal() {
   }
 }
 
-function openDreamModal() { renderDreamModal(); const m = document.getElementById('dream-modal'); if (m) m.classList.add('open'); }
+function openDreamModal() {
+  setPaused(true, false);
+  renderDreamModal();
+  const m = document.getElementById('dream-modal');
+  if (m) m.classList.add('open');
+}
 
 function openLeaderboardModal() {
   const listEl = document.getElementById('leaderboard-list');
@@ -971,6 +910,7 @@ function gameLoop(now) {
       }
     });
     if (needClientRender && !dragState.active) renderClients();
+
     if (state.upgrades.scanner.lvl > 0 && !dragState.active) {
       if (state.scannerCooldown > 0) state.scannerCooldown -= dt;
       if (state.scannerCooldown <= 0) {
@@ -998,6 +938,7 @@ function gameLoop(now) {
   }
   requestAnimationFrame(gameLoop);
 }
+
 let selectedStoryOnHome = 'car';
 
 function applyLanguage(lang) {
@@ -1020,6 +961,7 @@ function applyLanguage(lang) {
   setText('#btn-start-game', '🚀 Начать новую игру', '🚀 Start New Game');
   setText('#btn-continue-saved', '▶ Продолжить текущую смену', '▶ Continue Shift');
   setText('#btn-fast-box', '+1 Коробка', '+1 Box');
+  setText('#btn-close-dream', '← Назад к игре', '← Back to Game');
   setText('#btn-resume', 'Продолжить игру', 'Resume Game');
   setText('#btn-pause-settings', '⚙️ Настройки звука', '⚙️ Sound Settings');
   setText('#btn-new-game', '🏠 На главную / Сменить мечту', '🏠 Home / Change Goal');
@@ -1051,7 +993,6 @@ function applyLanguage(lang) {
   if (statLabels[2]) statLabels[2].textContent = isEn ? 'Reputation' : 'Репутация';
   if (state && state.storyId) renderAll();
 }
-
 function openHomeScreen(allowContinue = false) {
   setPaused(true, false);
   const home = document.getElementById('home-screen'), nickInput = document.getElementById('input-nickname'), btnCont = document.getElementById('btn-continue-saved');
@@ -1073,6 +1014,7 @@ function startStoryGame(storyId, customNick = null) {
   setPaused(false, false); saveGame(); renderAll();
   showToast('🎯 ' + nickToUse + ' — ' + storyName(STORIES[storyId]));
 }
+
 ['car', 'flat', 'estate'].forEach(id => {
   bindClick('pick-story-' + id, () => {
     selectedStoryOnHome = id;
@@ -1113,7 +1055,7 @@ document.getElementById('rng-sfx').oninput = e => { state.settings.sfxVolume = N
 bindClick('btn-open-leaderboard', openLeaderboardModal);
 bindClick('btn-close-leaderboard', () => document.getElementById('leaderboard-modal').classList.remove('open'));
 bindClick('dream-banner', e => { if (!e.target || e.target.id !== 'btn-dream-action') openDreamModal(); });
-bindClick('btn-close-dream', () => document.getElementById('dream-modal').classList.remove('open'));
+bindClick('btn-close-dream', () => { document.getElementById('dream-modal').classList.remove('open'); setPaused(false, false); });
 bindClick('btn-dream-modal-action', handleDreamButtonClick);
 
 bindClick('btn-pvz-upgrade', buyNextPvzLevel);

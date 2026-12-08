@@ -8,8 +8,8 @@
 </head>
 <body>
   <div id="toast"></div>
+  <div id="rotate-hint"><div style="font-size:44px;margin-bottom:10px;">📱🔄</div><strong>Поверните телефон горизонтально</strong><span style="font-size:12px;color:#94a3b8;margin-top:4px;">Rotate device to landscape mode</span></div>
 
-  <!-- Главная страница -->
   <div class="modal-overlay open" id="home-screen">
     <div class="modal-box start-box">
       <div class="home-top-bar">
@@ -34,23 +34,21 @@
           <div class="story-icon">🚗</div>
           <div class="story-content">
             <strong>Ретро-машина мечты</strong>
-            <span>Восстанови классическое авто по запчастям (12 этапов)</span>
+            <span>Восстанови классическое авто по запчастям</span>
           </div>
         </div>
-
         <div class="story-card" id="pick-story-flat">
           <div class="story-icon">🏢</div>
           <div class="story-content">
             <strong>Квартира мечты</strong>
-            <span>Накопи на студию и сделай дизайнерский ремонт (12 этапов)</span>
+            <span>Накопи на студию и сделай дизайнерский ремонт</span>
           </div>
         </div>
-
         <div class="story-card" id="pick-story-estate">
           <div class="story-icon">🏡</div>
           <div class="story-content">
             <strong>Загородная усадьба</strong>
-            <span>Купи участок у леса, построй сруб и баню (12 этапов)</span>
+            <span>Купи участок у леса, построй сруб и баню</span>
           </div>
         </div>
       </div>
@@ -62,19 +60,24 @@
     </div>
   </div>
 
-  <!-- Окно Мечты -->
   <div class="modal-overlay" id="dream-modal">
-    <div class="modal-box">
+    <div class="modal-box dream-fullscreen-box">
       <div class="modal-header">
+        <button class="btn-modal-secondary" id="btn-close-dream" style="width:auto; padding:6px 12px; font-size:12px;">← Назад к игре</button>
         <h2 id="dream-modal-title">🚗 Ретро-машина мечты</h2>
-        <button class="btn-close" id="btn-close-dream">✕</button>
+        <div style="width:95px; text-align:right; font-weight:900; color:var(--gold); font-size:13px;" id="dream-modal-coins">50 💰</div>
       </div>
-      <div class="dream-visual-box" id="dream-visual-box"></div>
-      <div class="dream-stages-list" id="dream-stages-list"></div>
-      <button class="btn-modal-primary" id="btn-dream-modal-action">Заказать этап</button>
+      <div class="dream-screen-grid">
+        <div class="dream-left-col">
+          <div class="dream-visual-box" id="dream-visual-box"></div>
+          <button class="btn-modal-primary" id="btn-dream-modal-action">Заказать этап</button>
+        </div>
+        <div class="dream-right-col">
+          <div class="dream-stages-list" id="dream-stages-list"></div>
+        </div>
+      </div>
     </div>
   </div>
-  <!-- Окно Настроек -->
   <div class="modal-overlay" id="settings-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -94,7 +97,6 @@
     </div>
   </div>
 
-  <!-- Окно Рейтинга -->
   <div class="modal-overlay" id="leaderboard-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -106,7 +108,6 @@
     </div>
   </div>
 
-  <!-- Окно Паузы -->
   <div class="modal-overlay" id="pause-modal">
     <div class="modal-box">
       <h2>⏸ Игра на паузе</h2>
@@ -119,7 +120,6 @@
     </div>
   </div>
 
-  <!-- Окно Статистики -->
   <div class="modal-overlay" id="stats-modal">
     <div class="modal-box stats-box-modal">
       <div class="modal-header">
@@ -133,7 +133,6 @@
     </div>
   </div>
 
-  <!-- Основной игровой экран -->
   <div id="app">
     <div class="col-main">
       <div class="header">
@@ -161,10 +160,10 @@
         <div class="dream-icon" id="dream-icon">🚗</div>
         <div class="dream-info">
           <div class="dream-title" id="dream-title">🎯 1. Выкупить кузов классики</div>
-          <div class="dream-sub" id="dream-sub">Этап 1/12 • Нажми для просмотра</div>
+          <div class="dream-sub" id="dream-sub">Нажми на баннер для просмотра</div>
           <div class="dream-bar-wrap" id="dream-bar-wrap" style="display:none;">
             <div class="dream-bar"><div class="dream-fill" id="dream-fill"></div></div>
-            <span class="dream-timer" id="dream-timer">45с</span>
+            <span class="dream-timer" id="dream-timer">45s</span>
           </div>
         </div>
         <button class="btn-dream" id="btn-dream-action">Купить 800 💰</button>
@@ -172,7 +171,7 @@
 
       <div class="quest-banner" id="quest-banner">
         <div class="quest-info">
-          <div class="quest-title" id="quest-title">📋 Контракт #1</div>
+          <div class="quest-title" id="quest-title">📋 Контракт #1: Выдать любых заказов: 4</div>
           <div class="quest-progress-wrap">
             <div class="quest-progress-bar"><div class="quest-progress-fill" id="quest-progress-fill"></div></div>
             <span class="quest-count" id="quest-count">0 / 4</span>
