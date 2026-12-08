@@ -24,7 +24,6 @@ function bindClick(id, handler) {
   const el = document.getElementById(id);
   if (el) el.onclick = handler;
 }
-
 const SVG_ICONS = {
   1: `<svg viewBox="0 0 64 64" fill="none"><rect x="6" y="14" width="52" height="36" rx="6" fill="#FDE68A" stroke="#92400E" stroke-width="3"/><path d="M8 16L32 35L56 16" stroke="#92400E" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="34" r="6" fill="#EF4444" stroke="#7F1D1D" stroke-width="2"/><rect x="13" y="40" width="14" height="4" rx="2" fill="#D97706"/></svg>`,
   2: `<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="20" width="48" height="32" rx="5" fill="#60A5FA" stroke="#1E3A8A" stroke-width="3"/><rect x="6" y="14" width="52" height="10" rx="3" fill="#93C5FD" stroke="#1E3A8A" stroke-width="3"/><rect x="27" y="14" width="10" height="38" fill="#FBBF24" stroke="#92400E" stroke-width="2"/><rect x="13" y="34" width="10" height="8" rx="1.5" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.5"/></svg>`,
@@ -69,6 +68,23 @@ const PVZ_TIERS = [
   { lvl: 6, name: 'Мега-хаб', nameEn: 'Mega Hub', maxItemLvl: 8, bonus: 0.90, reqRep: 15000, costCoins: 85000 }
 ];
 
+const AVATARS = [
+  { img: 'avatar_1.webp', emoji: '🧑' },
+  { img: 'avatar_2.webp', emoji: '👩' },
+  { img: 'avatar_3.webp', emoji: '🧔' },
+  { img: 'avatar_4.webp', emoji: '👵' },
+  { img: 'avatar_5.webp', emoji: '🧑‍💻' },
+  { img: 'avatar_6.webp', emoji: '👱‍♀️' }
+];
+const VIP_AVATAR = { img: 'avatar_vip.webp', emoji: '👑' };
+
+function renderAvatarHtml(avatarData) {
+  if (!avatarData) return '🧑';
+  if (typeof avatarData === 'string') return avatarData;
+  return '<img src="' + avatarData.img + '" alt="" class="client-avatar-img" onerror="this.outerHTML=\'' + avatarData.emoji + '\'" />';
+}
+
+function getMaxAllowedItemLvl(pvzLvl = 1) { return (PVZ_TIERS[Math.min(PVZ_TIERS.length - 1, pvzLvl)] || {}).maxItemLvl || 2; }
 const STORIES = {
   car: {
     id: 'car', name: 'Ретро-машина мечты', nameEn: 'Dream Retro Car', icon: '🚗',
@@ -130,24 +146,6 @@ const UPG_I18N = {
   scanner: { ru: 'Авто-сканер', en: 'Auto-Scanner', dRu: 'Автовыдача ур.1-4', dEn: 'Auto Lv.1-4' },
   offline: { ru: 'Оффлайн-доход', en: 'Offline Income', dRu: 'Прибыль пока игра закрыта', dEn: 'Earns while away' }
 };
-
-const AVATARS = [
-  { img: 'avatar_1.webp', emoji: '🧑' },
-  { img: 'avatar_2.webp', emoji: '👩' },
-  { img: 'avatar_3.webp', emoji: '🧔' },
-  { img: 'avatar_4.webp', emoji: '👵' },
-  { img: 'avatar_5.webp', emoji: '🧑‍💻' },
-  { img: 'avatar_6.webp', emoji: '👱‍♀️' }
-];
-const VIP_AVATAR = { img: 'avatar_vip.webp', emoji: '👑' };
-
-function renderAvatarHtml(avatarData) {
-  if (!avatarData) return '🧑';
-  if (typeof avatarData === 'string') return avatarData;
-  return '<img src="' + avatarData.img + '" alt="" class="client-avatar-img" onerror="this.outerHTML=\'' + avatarData.emoji + '\'" />';
-}
-
-function getMaxAllowedItemLvl(pvzLvl = 1) { return (PVZ_TIERS[Math.min(PVZ_TIERS.length - 1, pvzLvl)] || {}).maxItemLvl || 2; }
 function generateQuest(questNumber = 1, pvzLvl = 1) {
   const maxAllowed = getMaxAllowedItemLvl(pvzLvl);
   const scale = Math.pow(1.24, questNumber - 1);
@@ -374,7 +372,6 @@ function tryShowInterstitial() {
     ysdk.adv.showFullscreenAdv({ callbacks: { onClose: () => setPaused(false, false), onError: () => setPaused(false, false) } });
   }
 }
-
 function buyNextPvzLevel() {
   const nextTier = getNextPvzTier();
   if (!nextTier) return;
@@ -511,7 +508,7 @@ function animateItemFlight(fromCellIdx, toClientIdx, itemLvl, rewardAmount) {
   const flyer = document.createElement('div');
   flyer.className = 'flying-item lvl-' + itemLvl;
   flyer.style.left = startX + 'px'; flyer.style.top = startY + 'px';
-  flyer.innerHTML = getItemSvgHtml(itemLvl, false) + '<span class="item-lvl">' + t('Ур.', 'Lv.') + itemLvl + '</span>';
+  flyer.innerHTML = getItemSvgHtml(itemLvl, false);
   document.body.appendChild(flyer);
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
@@ -623,7 +620,7 @@ window.addEventListener('pointermove', e => {
     const cellObj = state.grid[dragState.fromIdx];
     if (!cellObj) return;
     ghostEl.className = 'lvl-' + cellObj.lvl;
-    ghostEl.innerHTML = getItemSvgHtml(cellObj.lvl, false) + '<span class="item-lvl">' + t('Ур.', 'Lv.') + cellObj.lvl + '</span>';
+    ghostEl.innerHTML = getItemSvgHtml(cellObj.lvl, false);
     ghostEl.style.display = 'flex';
     const src = document.querySelector('.cell[data-idx="' + dragState.fromIdx + '"]');
     if (src) src.classList.add('dragging-source');
@@ -831,7 +828,6 @@ function renderHeader() {
   if (now < state.boosts.droneUntil) ind.push('🤖 (' + Math.ceil((state.boosts.droneUntil - now) / 1000) + 's)');
   document.getElementById('boost-indicator').textContent = ind.join(' | ');
 }
-
 function renderClients() {
   const row = document.getElementById('clients-row');
   row.innerHTML = '';
@@ -847,13 +843,14 @@ function renderClients() {
     const hasItem = state.grid.some((cellObj, i) => i < state.unlockedCells && cellObj && cellObj.lvl === client.reqLvl);
     const pct = Math.max(0, (client.patience / client.maxPatience) * 100);
     card.className = 'client-card' + (client.isVip ? ' vip' : '') + (hasItem ? ' ready' : '');
+    card.title = itemName(cfg);
     card.onpointerdown = e => { e.preventDefault(); if (!isPaused) fulfillClient(idx); };
     card.innerHTML =
       (client.isVip ? '<span class="vip-badge">VIP x2.5</span>' : '') +
       '<div class="client-body">' +
         '<div class="client-avatar">' + renderAvatarHtml(client.avatar) + '</div>' +
         '<div class="client-details">' +
-          '<div class="client-want">' + getItemSvgHtml(client.reqLvl, true) + '<span>' + itemName(cfg) + '</span></div>' +
+          '<div class="client-bubble">' + getItemSvgHtml(client.reqLvl, true) + '</div>' +
           '<div class="client-reward">+' + getItemReward(client.reqLvl, client.isVip).toLocaleString() + ' ' + UI_ICONS.coin + '</div>' +
         '</div>' +
       '</div>' +
@@ -861,7 +858,6 @@ function renderClients() {
     row.appendChild(card);
   });
 }
-
 
 function renderGrid() {
   const gridEl = document.getElementById('warehouse-grid');
@@ -879,7 +875,7 @@ function renderGrid() {
 
     cell.className = 'cell' + (isLocked ? ' locked' : '') + (isSelected ? ' selected' : '') + (isMergeHint ? ' merge-hint' : '');
     cell.dataset.idx = i;
-    if (isLocked) { cell.innerHTML = '<span style="font-size:15px;">🔒</span>'; gridEl.appendChild(cell); continue; }
+    if (isLocked) { cell.innerHTML = '<span style="font-size:18px; opacity:0.65;">🔒</span>'; gridEl.appendChild(cell); continue; }
     cell.onpointerdown = e => {
       e.preventDefault(); if (isPaused) return;
       if (state.grid[i] !== null) {
@@ -892,12 +888,16 @@ function renderGrid() {
       if (cellObj.justMerged) cellObj.justMerged = false;
       const item = document.createElement('div');
       item.className = 'item lvl-' + cellObj.lvl + (isGolden ? ' golden' : '') + (isMerged ? ' just-merged' : '');
-      item.innerHTML = (isGolden ? '<span class="golden-tag">★💰</span>' : '') + getItemSvgHtml(cellObj.lvl, false) + '<span class="item-lvl">' + t('Ур.', 'Lv.') + cellObj.lvl + '</span>';
+      item.innerHTML =
+        (isGolden ? '<span class="golden-tag">★</span>' : '') +
+        getItemSvgHtml(cellObj.lvl, false) +
+        '<span class="item-lvl-badge">' + cellObj.lvl + '</span>';
       cell.appendChild(item);
     }
     gridEl.appendChild(cell);
   }
 }
+
 function renderUpgrades() {
   const list = document.getElementById('upgrades-list');
   list.innerHTML = '';
@@ -923,7 +923,6 @@ function renderUpgrades() {
 }
 
 function renderAll() { renderHeader(); renderClients(); renderGrid(); renderUpgrades(); }
-
 function updateSmoothBars() {
   const convEl = document.getElementById('conveyor-fill');
   if (convEl) convEl.style.width = Math.min(100, (state.conveyorTimer / getSpawnInterval()) * 100) + '%';
@@ -1059,7 +1058,6 @@ function applyLanguage(lang) {
   if (statLabels[0]) statLabels[0].textContent = isEn ? 'Balance' : 'Баланс ПВЗ';
   if (state && state.storyId) renderAll();
 }
-
 function openHomeScreen(allowContinue = false) {
   setPaused(true, false);
   const home = document.getElementById('home-screen'), nickInput = document.getElementById('input-nickname'), btnCont = document.getElementById('btn-continue-saved');
