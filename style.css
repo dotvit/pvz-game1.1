@@ -511,3 +511,60 @@ html, body {
   .dream-showcase-preview { max-height: 110px !important; }
   .upg-title, .upg-cost { font-size: 10.5px !important; }
 }
+/* Финальный полноэкранный масштаб и крупные клиенты */
+html, body {
+  width: 100vw !important;
+  height: 100dvh !important;
+  display: block !important;
+  overflow: hidden !important;
+}
+
+#app {
+  width: 100vw !important;
+  max-width: none !important;
+  height: 100dvh !important;
+  margin: 0 !important;
+  padding: 10px 14px !important;
+  display: grid !important;
+  grid-template-columns: 1.6fr 1fr !important;
+  gap: 14px !important;
+}
+
+.clients-row {
+  min-height: 138px !important;
+  height: 138px !important;
+  gap: 12px !important;
+}
+
+.client-card {
+  padding: 8px 10px !important;
+}
+
+.client-avatar {
+  height: 48px !important;
+  font-size: 34px !important;
+}
+
+.client-avatar-img {
+  width: 48px !important;
+  height: 48px !important;
+}
+
+.client-want {
+  font-size: 14px !important;
+  padding: 4px 10px !important;
+}
+
+.svg-mini-wrap {
+  width: 28px !important;
+  height: 28px !important;
+}
+
+.client-reward {
+  font-size: 15px !important;
+}
+
+.svg-item-wrap {
+  width: 56px !important;
+  height: 56px !important;
+}
