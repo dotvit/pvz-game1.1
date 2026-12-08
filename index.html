@@ -4,12 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Симулятор ПВЗ: Merge & Tycoon</title>
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <div id="toast"></div>
   <div id="rotate-hint"><div style="font-size:44px;margin-bottom:10px;">📱🔄</div><strong>Поверните телефон горизонтально</strong><span style="font-size:12px;color:#94a3b8;margin-top:4px;">Rotate device to landscape mode</span></div>
 
+  <!-- Главная страница -->
   <div class="modal-overlay open" id="home-screen">
     <div class="modal-box start-box">
       <div class="home-top-bar">
@@ -60,6 +61,7 @@
     </div>
   </div>
 
+  <!-- Полноэкранный Hero-экран Мечты -->
   <div class="modal-overlay" id="dream-modal">
     <div class="modal-box dream-fullscreen-box">
       <div class="modal-header">
@@ -67,17 +69,22 @@
         <h2 id="dream-modal-title">🚗 Ретро-машина мечты</h2>
         <div style="width:95px; text-align:right; font-weight:900; color:var(--gold); font-size:13px;" id="dream-modal-coins">50 💰</div>
       </div>
-      <div class="dream-screen-grid">
-        <div class="dream-left-col">
-          <div class="dream-visual-box" id="dream-visual-box"></div>
-          <button class="btn-modal-primary" id="btn-dream-modal-action">Заказать этап</button>
-        </div>
-        <div class="dream-right-col">
-          <div class="dream-stages-list" id="dream-stages-list"></div>
+
+      <div class="dream-hero-layout">
+        <div id="dream-visual-box" style="width:100%; display:flex; justify-content:center; min-height:0;"></div>
+
+        <div class="dream-action-dock">
+          <div class="dream-step-info">
+            <div class="dream-step-badge" id="dream-step-badge">ЭТАП 1 ИЗ 12</div>
+            <div class="dream-step-name" id="dream-step-name">1. Выкупить кузов классики</div>
+            <div class="dream-step-bonus" id="dream-step-bonus">Бонус выручки: +0% → +8%</div>
+          </div>
+          <button class="btn-modal-primary" id="btn-dream-modal-action" style="width:auto; min-width:140px; padding:10px 16px;">Заказать 800 💰</button>
         </div>
       </div>
     </div>
   </div>
+  <!-- Настройки звука -->
   <div class="modal-overlay" id="settings-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -97,6 +104,7 @@
     </div>
   </div>
 
+  <!-- Рейтинг игроков -->
   <div class="modal-overlay" id="leaderboard-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -108,6 +116,7 @@
     </div>
   </div>
 
+  <!-- Пауза -->
   <div class="modal-overlay" id="pause-modal">
     <div class="modal-box">
       <h2>⏸ Игра на паузе</h2>
@@ -120,6 +129,7 @@
     </div>
   </div>
 
+  <!-- Статистика ПВЗ -->
   <div class="modal-overlay" id="stats-modal">
     <div class="modal-box stats-box-modal">
       <div class="modal-header">
@@ -133,6 +143,7 @@
     </div>
   </div>
 
+  <!-- Основной игровой экран -->
   <div id="app">
     <div class="col-main">
       <div class="header">
@@ -216,6 +227,6 @@
   </div>
 
   <script src="https://yandex.ru"></script>
-  <script src="game.js?v=3"></script>
+  <script src="game.js?v=4"></script>
 </body>
 </html>
