@@ -840,7 +840,7 @@ function renderClients() {
     card.dataset.clientIdx = idx;
     if (!client) {
       card.className = 'client-card';
-      card.innerHTML = '<span style="color:var(--muted); font-size:11px; margin:auto;">' + t('Ожидание...', 'Waiting...') + '</span>';
+      card.innerHTML = '<span style="color:var(--muted); font-size:13px; font-weight:700; margin:auto;">' + t('Ожидание...', 'Waiting...') + '</span>';
       row.appendChild(card); return;
     }
     const cfg = ITEMS_CONFIG[client.reqLvl];
@@ -850,13 +850,18 @@ function renderClients() {
     card.onpointerdown = e => { e.preventDefault(); if (!isPaused) fulfillClient(idx); };
     card.innerHTML =
       (client.isVip ? '<span class="vip-badge">VIP x2.5</span>' : '') +
-      '<div class="client-avatar">' + renderAvatarHtml(client.avatar) + '</div>' +
-      '<div class="client-want">' + getItemSvgHtml(client.reqLvl, true) + itemName(cfg) + '</div>' +
-      '<div class="client-reward">+' + getItemReward(client.reqLvl, client.isVip).toLocaleString() + ' ' + UI_ICONS.coin + '</div>' +
+      '<div class="client-body">' +
+        '<div class="client-avatar">' + renderAvatarHtml(client.avatar) + '</div>' +
+        '<div class="client-details">' +
+          '<div class="client-want">' + getItemSvgHtml(client.reqLvl, true) + '<span>' + itemName(cfg) + '</span></div>' +
+          '<div class="client-reward">+' + getItemReward(client.reqLvl, client.isVip).toLocaleString() + ' ' + UI_ICONS.coin + '</div>' +
+        '</div>' +
+      '</div>' +
       '<div class="patience-bar"><div class="patience-fill" id="patience-' + idx + '" style="width:' + pct + '%; background:' + (pct < 30 ? 'var(--red)' : 'var(--green)') + '"></div></div>';
     row.appendChild(card);
   });
 }
+
 
 function renderGrid() {
   const gridEl = document.getElementById('warehouse-grid');
