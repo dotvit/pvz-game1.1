@@ -644,19 +644,22 @@ function renderDreamModal() {
   const bonusEl = document.getElementById('dream-step-bonus');
 
   if (coinsEl) coinsEl.textContent = state.coins.toLocaleString() + ' 💰';
-  if (!titleEl || !visualEl || !btnAction) return;
+  if (!visualEl) return;
 
-  titleEl.textContent = story.icon + ' ' + storyName(story);
+  if (titleEl) titleEl.textContent = story.icon + ' ' + storyName(story);
   visualEl.innerHTML = getDreamVisualSvg(story.id, state.dreamStage);
+
   const curBonusPct = Math.round(getDreamBonus() * 100);
 
   if (state.dreamStage >= story.stages.length) {
     if (badgeEl) badgeEl.textContent = t('ЭТАП 12 ИЗ 12 • ЗАВЕРШЕНО', 'STAGE 12 OF 12 • COMPLETED');
     if (nameEl) nameEl.textContent = t('🏆 Мечта полностью исполнена!', '🏆 Dream Fully Completed!');
     if (bonusEl) bonusEl.textContent = t('Постоянный бонус к выручке ПВЗ: +', 'Permanent PVZ income bonus: +') + curBonusPct + '%';
-    btnAction.disabled = true;
-    btnAction.className = 'btn-modal-primary';
-    btnAction.textContent = t('Готово ✓', 'Done ✓');
+    if (btnAction) {
+      btnAction.disabled = true;
+      btnAction.className = 'btn-modal-primary';
+      btnAction.textContent = t('Готово ✓', 'Done ✓');
+    }
   } else {
     const stage = story.stages[state.dreamStage];
     const nextBonusPct = Math.round(stage.bonus * 100);
@@ -664,17 +667,20 @@ function renderDreamModal() {
     if (nameEl) nameEl.textContent = stageTitle(stage);
     if (bonusEl) bonusEl.textContent = t('Бонус выручки: +', 'Income bonus: +') + curBonusPct + '% → +' + nextBonusPct + '%';
 
-    if (state.dreamDelivering) {
-      btnAction.disabled = false;
-      btnAction.className = 'btn-modal-primary speedup';
-      btnAction.textContent = t('📺 Ускорить -60с (', '📺 Speed up -60s (') + Math.ceil(state.dreamTimeLeft) + 's)';
-    } else {
-      btnAction.disabled = state.coins < stage.cost;
-      btnAction.className = 'btn-modal-primary';
-      btnAction.textContent = t('Заказать ', 'Order ') + stage.cost.toLocaleString() + ' 💰';
+    if (btnAction) {
+      if (state.dreamDelivering) {
+        btnAction.disabled = false;
+        btnAction.className = 'btn-modal-primary speedup';
+        btnAction.textContent = t('📺 Ускорить -60с (', '📺 Speed up -60s (') + Math.ceil(state.dreamTimeLeft) + 's)';
+      } else {
+        btnAction.disabled = state.coins < stage.cost;
+        btnAction.className = 'btn-modal-primary';
+        btnAction.textContent = t('Заказать ', 'Order ') + stage.cost.toLocaleString() + ' 💰';
+      }
     }
   }
 }
+
 
 function openDreamModal() {
   setPaused(true, false);
