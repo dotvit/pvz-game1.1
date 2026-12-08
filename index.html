@@ -4,13 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Симулятор ПВЗ: Merge & Tycoon</title>
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
   <div id="toast"></div>
   <div id="rotate-hint"><div style="font-size:44px;margin-bottom:10px;">📱🔄</div><strong>Поверните телефон горизонтально</strong><span style="font-size:12px;color:#94a3b8;margin-top:4px;">Rotate device to landscape mode</span></div>
 
-  <!-- Главная страница -->
   <div class="modal-overlay open" id="home-screen">
     <div class="modal-box start-box">
       <div class="home-top-bar">
@@ -61,17 +60,16 @@
     </div>
   </div>
 
-  <!-- Полноэкранный Hero-экран Мечты -->
   <div class="modal-overlay" id="dream-modal">
     <div class="modal-box dream-fullscreen-box">
       <div class="modal-header">
         <button class="btn-modal-secondary" id="btn-close-dream" style="width:auto; padding:6px 12px; font-size:12px;">← Назад к игре</button>
         <h2 id="dream-modal-title">🚗 Ретро-машина мечты</h2>
-        <div style="width:95px; text-align:right; font-weight:900; color:var(--gold); font-size:13px;" id="dream-modal-coins">50 💰</div>
+        <div style="width:105px; text-align:right; font-weight:900; color:var(--gold); font-size:13px;" id="dream-modal-coins">50 💰</div>
       </div>
 
       <div class="dream-hero-layout">
-        <div id="dream-visual-box" style="width:100%; display:flex; justify-content:center; align-items:center; min-height:0;"></div>
+        <div id="dream-visual-box"></div>
 
         <div class="dream-action-dock">
           <div class="dream-step-info">
@@ -84,7 +82,6 @@
       </div>
     </div>
   </div>
-  <!-- Настройки звука -->
   <div class="modal-overlay" id="settings-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -104,7 +101,6 @@
     </div>
   </div>
 
-  <!-- Рейтинг игроков -->
   <div class="modal-overlay" id="leaderboard-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -116,7 +112,6 @@
     </div>
   </div>
 
-  <!-- Пауза -->
   <div class="modal-overlay" id="pause-modal">
     <div class="modal-box">
       <h2>⏸ Игра на паузе</h2>
@@ -129,7 +124,6 @@
     </div>
   </div>
 
-  <!-- Статистика ПВЗ -->
   <div class="modal-overlay" id="stats-modal">
     <div class="modal-box stats-box-modal">
       <div class="modal-header">
@@ -143,8 +137,8 @@
     </div>
   </div>
 
-  <!-- Основной игровой экран -->
   <div id="app">
+    <!-- Левая колонка: Шапка, Контракт, Клиенты, Просторный склад 4x4 -->
     <div class="col-main">
       <div class="header">
         <div class="stat-box">
@@ -167,19 +161,6 @@
         </div>
       </div>
 
-      <div class="dream-banner" id="dream-banner" style="cursor:pointer;">
-        <div class="dream-icon" id="dream-icon">🚗</div>
-        <div class="dream-info">
-          <div class="dream-title" id="dream-title">🎯 1. Выкупить кузов классики</div>
-          <div class="dream-sub" id="dream-sub">Нажми на баннер для просмотра</div>
-          <div class="dream-bar-wrap" id="dream-bar-wrap" style="display:none;">
-            <div class="dream-bar"><div class="dream-fill" id="dream-fill"></div></div>
-            <span class="dream-timer" id="dream-timer">45s</span>
-          </div>
-        </div>
-        <button class="btn-dream" id="btn-dream-action">Купить 800 💰</button>
-      </div>
-
       <div class="quest-banner" id="quest-banner">
         <div class="quest-info">
           <div class="quest-title" id="quest-title">📋 Контракт #1: Выдать любых заказов: 4</div>
@@ -191,35 +172,51 @@
         <button class="btn-quest-claim" id="btn-quest-claim" disabled>+60 💰</button>
       </div>
 
-      <div class="combo-wrap">
-        <div class="combo-head">
-          <span id="combo-label">🔥 Комбо скорости: x1.0</span>
-          <span id="boost-indicator" style="color: var(--gold);"></span>
-        </div>
-        <div class="combo-bar"><div class="combo-fill" id="combo-fill"></div></div>
-      </div>
-
       <div class="clients-row" id="clients-row"></div>
 
       <div class="warehouse-wrap">
         <div class="conveyor-bar">
-          <span style="font-size: 12px; font-weight: 700;">🚚 Лента:</span>
+          <span style="font-size: 11px; font-weight: 800;">🚚 Лента:</span>
           <div class="conveyor-progress"><div class="conveyor-fill" id="conveyor-fill"></div></div>
+          <div class="combo-pill" id="combo-pill" title="Комбо скорости">
+            <span id="combo-label">🔥 x1.0</span>
+            <div class="combo-mini-bar"><div class="combo-fill" id="combo-fill"></div></div>
+          </div>
           <button class="btn-spawn" id="btn-fast-box">+1 Коробка</button>
         </div>
         <div class="grid" id="warehouse-grid"></div>
       </div>
     </div>
 
+    <!-- Правая колонка: Живая витрина Мечты 3:2, Бусты, Улучшения в 2 колонки -->
     <div class="col-side">
-      <div class="side-block">
-        <div class="section-title"><span>⚡ БУСТЫ И ПОМОЩНИКИ</span></div>
-        <div class="ads-row">
-          <button class="btn-ad" id="btn-ad-x2"><span>📺 x2 Выручка (60с)</span><small>Смотреть рекламу</small></button>
-          <button class="btn-ad" id="btn-ad-drone"><span>🤖 Дрон-сборщик (30с)</span><small>Авто-слияние склада</small></button>
+      <div class="dream-showcase" id="dream-banner">
+        <div class="dream-showcase-preview" id="dream-side-preview"></div>
+        <div class="dream-showcase-footer">
+          <div class="dream-info">
+            <div class="dream-title" id="dream-title">🎯 1. Выкупить кузов классики</div>
+            <div class="dream-sub" id="dream-sub">Этап 1/12 • Нажми на фото</div>
+            <div class="dream-bar-wrap" id="dream-bar-wrap" style="display:none;">
+              <div class="dream-bar"><div class="dream-fill" id="dream-fill"></div></div>
+              <span class="dream-timer" id="dream-timer">45s</span>
+            </div>
+          </div>
+          <button class="btn-dream" id="btn-dream-action">Купить 800 💰</button>
         </div>
       </div>
-      <div class="side-block" style="flex: 1; display: flex; flex-direction: column;">
+
+      <div class="side-block">
+        <div class="section-title">
+          <span>⚡ БУСТЫ</span>
+          <span id="boost-indicator" style="color: var(--gold);"></span>
+        </div>
+        <div class="ads-row">
+          <button class="btn-ad" id="btn-ad-x2"><span>📺 x2 Выручка (60с)</span><small>Смотреть рекламу</small></button>
+          <button class="btn-ad" id="btn-ad-drone"><span>🤖 Дрон (30с)</span><small>Авто-слияние</small></button>
+        </div>
+      </div>
+
+      <div class="side-block" style="flex: 1; display: flex; flex-direction: column; min-height: 0;">
         <div class="section-title"><span>🛠️ УЛУЧШЕНИЯ СКЛАДА</span></div>
         <div class="upgrades-list" id="upgrades-list"></div>
       </div>
@@ -227,6 +224,6 @@
   </div>
 
   <script src="https://yandex.ru"></script>
-  <script src="game.js?v=6"></script>
+  <script src="game.js?v=7"></script>
 </body>
 </html>
