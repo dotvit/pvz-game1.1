@@ -403,3 +403,15 @@ html, body {
   .dream-step-name { font-size: 12px; }
   .dream-step-bonus { font-size: 10px; }
 }
+#dream-visual-box {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.dream-layered-scene {
+  width: min(92vw, 520px) !important;
+  height: auto !important;
+  aspect-ratio: 3 / 2 !important;
+  max-height: 54dvh !important;
+}
