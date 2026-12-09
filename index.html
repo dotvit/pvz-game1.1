@@ -165,22 +165,23 @@
   </div>
 
   <div id="story-modal" class="modal-overlay">
-    <div class="modal-box story-comic-box">
-      <div class="story-comic-header">
-        <span id="story-chapter-badge" class="story-chapter-pill">ГЛАВА 1</span>
-        <button id="btn-skip-story" class="btn-story-skip">Пропустить ⏭</button>
-      </div>
-      <div class="story-comic-frame">
-        <img id="story-comic-img" src="story_pvz_1.webp" alt="" />
+  <div class="story-comic-box">
+    <button id="btn-skip-story" class="btn-skip-story">Пропустить ⏭</button>
+    <div class="story-comic-art">
+      <img id="story-comic-img" src="story_pvz_1.webp" alt="">
+      <div id="story-chapter-badge" class="story-chapter-badge">ГЛАВА 1</div>
+    </div>
+    <div class="story-comic-dialog">
+      <div id="story-speaker-name" class="story-speaker-name">Степаныч</div>
+      <div id="story-dialog-text" class="story-dialog-text"></div>
+      <div class="story-comic-footer">
         <div id="story-comic-dots" class="story-comic-dots"></div>
-      </div>
-      <div class="story-dialog-card">
-        <div id="story-speaker-name" class="story-speaker">Степаныч</div>
-        <div id="story-dialog-text" class="story-text">...</div>
-        <button id="btn-story-next" class="btn-green-main">Далее ▶</button>
+        <button id="btn-story-next" class="btn-story-next">Далее ▶</button>
       </div>
     </div>
   </div>
+</div>
+
 
   <div id="rotate-hint"><div style="font-size:42px;margin-bottom:10px;">📱🔄</div><h2>Поверните устройство горизонтально</h2></div>
   <script src="game.js?v=30"></script>
