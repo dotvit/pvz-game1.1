@@ -693,17 +693,17 @@ window.addEventListener('keydown', e => {
 (async function bootstrap() {
   await initYandexSDK();
   renderStartStories();
+  const startModal = document.getElementById('start-modal') || document.querySelector('.story-card')?.closest('.modal-overlay, [id*="start"], [id*="story"], [id*="welcome"]');
   if (loadGame()) {
-      const startModal = document.querySelector('.story-card')?.closest('.modal-overlay');
-  if (startModal) startModal.classList.remove('open');
-
+    if (startModal) startModal.classList.remove('open');
     if (!state.customers.length) { spawnCustomer(); spawnCustomer(); }
     if (!state.orders.length) refillOrders();
     renderAll();
   } else {
-    document.getElementById('start-modal').classList.add('open');
+    if (startModal) startModal.classList.add('open');
   }
   rafId = requestAnimationFrame(gameLoop);
 })();
+
 
 
