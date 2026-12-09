@@ -1267,3 +1267,23 @@ bindClick('btn-new-game', () => {
 applyLanguage(currentLang);
 if (loadGame()) { renderAll(); openHomeScreen(true); } else { openHomeScreen(false); }
 requestAnimationFrame(gameLoop);
+bindClick('btn-upg-drone-shelf', () => showRewardedAd(() => {
+  state.boosts.droneUntil = Date.now() + 30000;
+  state.droneCooldown = 0;
+  showToast('🤖 (30s)!');
+  renderAll();
+}));
+bindClick('btn-upg-dream-shelf', openDreamModal);
+
+const _origRenderClients = renderClients;
+renderClients = function() {
+  _origRenderClients();
+  document.querySelectorAll('#clients-bar .client-card').forEach(card => {
+    if (card.classList.contains('ready-order')) card.classList.add('ready');
+    if (card.classList.contains('vip-order')) card.classList.add('vip');
+    const av = card.querySelector('.client-avatar-center');
+    if (av) av.classList.add('client-portrait');
+  });
+  const bg = document.getElementById('bg-layer');
+  if (bg) bg.className = 'bg-lvl-' + state.pvzLevel;
+};
