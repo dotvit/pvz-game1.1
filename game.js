@@ -135,6 +135,48 @@ const PVZ_CHAPTERS = {
     ]
   }
 };
+let activeStory = null;
+
+function renderStoryStep() {
+  if (!activeStory) return;
+  const { ch, idx } = activeStory;
+  const isEn = state.lang === 'en';
+  document.getElementById('story-chapter-badge').innerText = isEn ? ch.badgeEn : ch.badgeRu;
+  document.getElementById('story-speaker-name').innerText = isEn ? 'Old Gus' : 'Степаныч';
+  document.getElementById('story-dialog-text').innerText = isEn ? ch.lines[idx].en : ch.lines[idx].ru;
+  document.getElementById('btn-skip-story').innerText = isEn ? 'Skip ⏭' : 'Пропустить ⏭';
+  const isLast = idx >= ch.lines.length - 1;
+  document.getElementById('btn-story-next').innerText = isLast ? (isEn ? 'To work! 🚀' : 'За работу! 🚀') : (isEn ? 'Next ▶' : 'Далее ▶');
+  document.getElementById('story-comic-dots').innerHTML = ch.lines.map((_, i) => `<span class="story-dot ${i === idx ? 'active' : ''}"></span>`).join('');
+}
+
+function advanceStory(e) {
+  if (e && e.target && e.target.id === 'btn-skip-story') return;
+  if (!activeStory) return;
+  if (activeStory.idx < activeStory.ch.lines.length - 1) {
+    activeStory.idx++;
+    playSound('click');
+    renderStoryStep();
+  } else {
+    closeStoryModal();
+  }
+}
+
+function closeStoryModal() {
+  activeStory = null;
+  const modal = document.getElementById('story-modal');
+  if (modal) modal.classList.remove('active');
+}
+
+function playPvzStory(lvl) {
+  const ch = PVZ_CHAPTERS[lvl];
+  if (!ch) return;
+  activeStory = { ch, idx: 0 };
+  const img = document.getElementById('story-comic-img');
+  if (img) img.src = ch.img;
+  renderStoryStep();
+  document.getElementById('story-modal').classList.add('active');
+}
 
 const STORIES = {
   car: {
