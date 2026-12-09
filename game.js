@@ -920,14 +920,13 @@ function renderClients() {
     card.innerHTML =
       (client.isVip ? '<span class="vip-badge">VIP</span>' : '') +
       '<div class="client-portrait">' + renderAvatarHtml(client.avatar) + '</div>' +
-      '<div class="client-footer">' +
-        '<div class="client-want-badge">' + getItemSvgHtml(client.reqLvl, false) + '</div>' +
-        '<div class="client-reward-line">+' + getItemReward(client.reqLvl, client.isVip).toLocaleString() + ' ' + UI_ICONS.coin + '</div>' +
-      '</div>' +
+      '<div class="client-reward-corner">+' + getItemReward(client.reqLvl, client.isVip).toLocaleString() + ' ' + UI_ICONS.coin + '</div>' +
+      '<div class="client-want-corner">' + getItemSvgHtml(client.reqLvl, false) + '</div>' +
       '<div class="patience-bar"><div class="patience-fill" id="patience-' + idx + '" style="width:' + pct + '%; background:' + (pct < 30 ? '#ef4444' : '#16a34a') + '"></div></div>';
     row.appendChild(card);
   });
 }
+
 
 function renderGrid() {
   const gridEl = document.getElementById('warehouse-grid');
