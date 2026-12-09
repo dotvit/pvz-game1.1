@@ -692,7 +692,9 @@ window.addEventListener('keydown', e => {
   await initYandexSDK();
   renderStartStories();
   if (loadGame()) {
-    document.getElementById('start-modal').classList.remove('open');
+      const startModal = document.querySelector('.story-card')?.closest('.modal-overlay');
+  if (startModal) startModal.classList.remove('open');
+
     if (!state.customers.length) { spawnCustomer(); spawnCustomer(); }
     if (!state.orders.length) refillOrders();
     renderAll();
