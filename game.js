@@ -636,7 +636,9 @@ function renderAll() {
 }
 
 function renderCustomers() {
-  document.getElementById('customers-row').innerHTML = state.customers.map(c => `
+  const box = document.getElementById('customers-list') || document.getElementById('customers-row');
+  if (!box) return;
+  box.innerHTML = state.customers.map(c => `
     <div class="customer-card ${c.isVip ? 'vip' : ''}" data-cid="${c.id}">
       ${c.isVip ? '<span class="vip-tag">VIP</span>' : ''}
       <img src="${c.avatar}" class="customer-avatar" alt="" />
@@ -644,6 +646,7 @@ function renderCustomers() {
       <div class="patience-bar"><div class="patience-fill" style="width:${Math.max(0, (c.patience / c.maxPatience) * 100)}%"></div></div>
     </div>`).join('');
 }
+
 
 function updateCustomerBars() {
   state.customers.forEach(c => {
