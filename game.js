@@ -9,7 +9,7 @@ let currentLang = localStorage.getItem('pvz_lang') || ((navigator.language || ''
 function t(ru, en) { return currentLang === 'en' ? en : ru; }
 function itemName(cfg) { return currentLang === 'en' && cfg.nameEn ? cfg.nameEn : cfg.name; }
 function tierName(tier) { return currentLang === 'en' && tier.nameEn ? tier.nameEn : tier.name; }
-function storyName(story) { return currentLang === 'en' && story.nameEn ? story.nameEn : story.name; }
+function storyName(story) { if (!story) return ''; return currentLang === 'en' && story.nameEn ? story.nameEn : story.name; }
 function stageTitle(stage) { return currentLang === 'en' && stage.titleEn ? stage.titleEn : stage.title; }
 
 function showToast(msg) {
@@ -653,10 +653,15 @@ function startStoryGame(storyId, customNick = null) {
 }
 
 function renderStartStories() {
-  document.querySelectorAll('.story-card').forEach(card => {
-    card.onclick = () => startStoryGame(card.dataset.story);
+  const keys = ['car', 'flat', 'estate'];
+  document.querySelectorAll('.story-card').forEach((card, idx) => {
+    card.onclick = () => {
+      const id = card.dataset.story || card.dataset.id || card.dataset.dream || keys[idx] || 'car';
+      startStoryGame(id);
+    };
   });
 }
+
 
 bindClick('btn-gen-box', generateBox);
 bindClick('upg-gen', () => buyUpgrade('gen'));
