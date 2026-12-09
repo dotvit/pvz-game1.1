@@ -853,8 +853,8 @@ function renderHeader() {
 
   if (sidePreview) {
     const safeSt = Math.min(story.stages.length, Math.max(0, state.dreamStage));
-    const previewSrc = safeSt === 0 ? (story.id + '_base.webp') : (story.id + '_' + safeSt + '.webp');
-    sidePreview.innerHTML = '<img src="' + previewSrc + '" alt="" onerror="this.src=\'' + story.id + '_base.webp\'" />';
+    const previewSrc = 'dream_' + story.id + '_' + safeSt + '.webp';
+    sidePreview.innerHTML = '<img src="' + previewSrc + '" alt="" onerror="this.src=\'dream_' + story.id + '_0.webp\'" />';
   }
 
   if (btnDream) {
@@ -937,7 +937,8 @@ function renderGrid() {
 
     cell.className = 'cell' + (isLocked ? ' locked' : '') + (isSelected ? ' selected' : '') + (isMergeHint ? ' merge-hint' : '');
     cell.dataset.idx = i;
-    if (isLocked) { cell.innerHTML = '<span style="font-size:16px; position:relative; z-index:2;">🔒</span>'; gridEl.appendChild(cell); continue; }
+    if (isLocked) { cell.innerHTML = ''; gridEl.appendChild(cell); continue; }
+
     cell.onpointerdown = e => {
       e.preventDefault(); if (isPaused) return;
       if (state.grid[i] !== null) {
