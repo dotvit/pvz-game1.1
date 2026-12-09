@@ -4,7 +4,111 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Симулятор ПВЗ: Merge & Tycoon</title>
-  <link rel="stylesheet" href="style.css?v=15" />
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=18" />
+  <style>
+    /* Финальные стили под референс и стиль «Острова слияний» */
+    body, button, input { font-family: 'Nunito', 'Fredoka', sans-serif !important; color: #3e220f; }
+    .quest-title, .quest-count, .gen-top-row strong, .card-header-label,
+    .client-want-line, .upg-card-title, .dream-mini-title, .modal-header h2 {
+      color: #3e220f !important; font-weight: 900 !important;
+    }
+    #dream-modal-title { color: #ffffff !important; }
+
+    .middle-stage {
+      display: flex !important; align-items: center !important; justify-content: center !important;
+      gap: 14px !important; max-width: 1020px !important;
+    }
+
+    /* Гости слева: крупные портреты поверх фона текущего склада */
+    .clients-col {
+      width: 164px !important; height: 100% !important; max-height: 490px !important;
+      display: grid !important; grid-template-rows: repeat(3, 1fr) !important; gap: 8px !important;
+    }
+    .client-card {
+      padding: 4px !important; border-radius: 15px !important;
+      display: flex !important; flex-direction: column !important; justify-content: space-between !important;
+    }
+    .client-portrait {
+      flex: 1 !important; width: 100% !important; min-height: 0 !important;
+      background: transparent !important; border: none !important; overflow: visible !important;
+      display: flex !important; align-items: center !important; justify-content: center !important; font-size: 46px !important;
+    }
+    .client-avatar-img {
+      width: 100% !important; height: 100% !important; object-fit: contain !important;
+      transform: scale(1.14); transform-origin: bottom center;
+      filter: drop-shadow(0 4px 6px rgba(45, 22, 8, 0.35));
+    }
+    .client-footer { padding-top: 2px !important; display: flex !important; flex-direction: column !important; align-items: center !important; }
+    .client-want-line { display: flex !important; align-items: center !important; gap: 4px !important; font-size: 12px !important; }
+    .client-want-line .svg-mini-wrap { width: 24px !important; height: 24px !important; }
+    .client-reward-line { font-size: 13px !important; font-weight: 900 !important; color: #b45309 !important; display: flex !important; align-items: center !important; gap: 3px !important; }
+
+    /* Строго квадратный деревянный лоток 4x4 */
+    .board-col { height: 100% !important; max-height: 490px !important; aspect-ratio: 1 / 1 !important; width: auto !important; flex: 0 0 auto !important; }
+    .wooden-tray { width: 100% !important; height: 100% !important; aspect-ratio: 1 / 1 !important; max-width: none !important; padding: 10px !important; }
+    .grid { width: 100% !important; height: 100% !important; gap: 7px !important; padding: 7px !important; }
+    .cell {
+      aspect-ratio: 1 / 1 !important;
+      background: radial-gradient(circle at 30% 25%, #ebe7e0 0%, #d5cfc5 65%, #bfb7aa 100%) !important;
+      border: 2px solid #a89f91 !important;
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.85), inset 0 -3px 5px rgba(92, 82, 68, 0.25), 0 2px 4px rgba(45, 25, 10, 0.3) !important;
+    }
+    .cell::before { display: none !important; }
+    .cell.locked {
+      background: linear-gradient(180deg, #d7a872 0%, #bd8952 100%) !important;
+      border: 2px solid #8c5a2b !important;
+      box-shadow: inset 0 2px 2px rgba(255, 232, 198, 0.5), 0 2px 4px rgba(45, 25, 10, 0.35) !important;
+    }
+    .cell.locked::after {
+      content: "" !important; position: absolute !important; left: 0 !important; right: 0 !important; top: 38% !important; height: 24% !important;
+      background: linear-gradient(180deg, rgba(245, 222, 179, 0.78), rgba(222, 184, 135, 0.68)) !important;
+      border-top: 1px dashed rgba(139, 90, 43, 0.45) !important; border-bottom: 1px dashed rgba(139, 90, 43, 0.45) !important;
+    }
+    .item { width: 94% !important; height: 94% !important; background: transparent !important; border: none !important; box-shadow: none !important; }
+    .item.golden { background: radial-gradient(circle, rgba(254, 240, 138, 0.85) 0%, transparent 72%) !important; }
+    .svg-item-wrap { width: 68px !important; height: 68px !important; filter: drop-shadow(0 4px 5px rgba(56, 28, 8, 0.35)); }
+    .item-lvl-pill { font-size: 10px !important; padding: 1px 9px !important; margin-top: -2px !important; }
+
+    /* Правая колонка: вертикальные крупные бусты + Мечта */
+    .right-col { width: 176px !important; height: 100% !important; max-height: 490px !important; gap: 8px !important; }
+    .gen-icon-wrap { width: 58px !important; height: 58px !important; }
+    .boosts-grid { grid-template-columns: 1fr !important; gap: 6px !important; }
+    .boost-tile {
+      flex-direction: row !important; justify-content: flex-start !important; text-align: left !important;
+      padding: 8px 10px !important; gap: 8px !important; font-size: 12px !important; color: #3e220f !important;
+    }
+    .boost-tile img { width: 34px !important; height: 34px !important; flex-shrink: 0; }
+    .dream-card-mini { flex: 1 !important; min-height: 115px !important; }
+    .dream-mini-img { min-height: 76px !important; }
+
+    /* Нижняя полка улучшений */
+    .bottom-shelf { max-width: 820px !important; gap: 10px !important; }
+    .upg-card { padding: 6px 8px !important; }
+    .upg-card-icon { width: 52px !important; height: 52px !important; }
+    .upg-card-title { font-size: 11px !important; }
+
+    @media (max-height: 540px) and (orientation: landscape) {
+      .middle-stage { gap: 8px !important; }
+      .clients-col { width: 118px !important; max-height: none !important; gap: 4px !important; }
+      .client-portrait { font-size: 28px !important; }
+      .client-want-line { font-size: 9.5px !important; }
+      .client-want-line .svg-mini-wrap { width: 16px !important; height: 16px !important; }
+      .client-reward-line { font-size: 10.5px !important; }
+      .board-col { max-height: none !important; }
+      .svg-item-wrap { width: 36px !important; height: 36px !important; }
+      .item-lvl-pill { font-size: 8px !important; padding: 0 5px !important; }
+      .right-col { width: 144px !important; max-height: none !important; gap: 4px !important; }
+      .gen-icon-wrap { width: 32px !important; height: 32px !important; }
+      .boost-tile { padding: 4px 6px !important; font-size: 9.5px !important; }
+      .boost-tile img { width: 20px !important; height: 20px !important; }
+      .dream-card-mini { min-height: 60px !important; }
+      .dream-mini-img { min-height: 38px !important; }
+      .upg-card-icon { width: 26px !important; height: 26px !important; }
+    }
+  </style>
 </head>
 <body>
   <div id="bg-layer" class="bg-lvl-1"></div>
@@ -66,7 +170,7 @@
     <div class="modal-box dream-fullscreen-box">
       <div class="modal-header">
         <button class="btn-cream-sec" id="btn-close-dream" style="width:auto; padding:6px 12px; font-size:12px;">← Назад к игре</button>
-        <h2 id="dream-modal-title" style="color:#fff;">🚗 Ретро-машина мечты</h2>
+        <h2 id="dream-modal-title">🚗 Ретро-машина мечты</h2>
         <div style="width:105px; text-align:right; font-weight:900; color:#fbbf24; font-size:14px;" id="dream-modal-coins">50 💰</div>
       </div>
 
@@ -147,7 +251,7 @@
       <div style="margin:6px 0; display:flex; justify-content:center;">
         <img src="icon_gift.webp" alt="" style="width:64px; height:64px; object-fit:contain;" onerror="this.outerHTML='<span style=\'font-size:48px;\'>🎁✨</span>'" />
       </div>
-      <p id="gift-modal-desc" style="font-weight:800; color:var(--text-dark); margin-bottom:12px;">
+      <p id="gift-modal-desc" style="font-weight:800; margin-bottom:12px;">
         Поставщик прислал бонус для вашего ПВЗ!
       </p>
       <button class="btn-green-main" id="btn-claim-gift">Забрать подарок</button>
@@ -237,13 +341,17 @@
           <div class="boosts-grid">
             <button class="boost-tile boost-yellow" id="btn-ad-x2">
               <img src="icon_bolt.webp" alt="" onerror="this.outerHTML='<span style=\'font-size:20px;\'>⚡</span>'" />
-              <span>x2 Выручка</span>
-              <small>(60с)</small>
+              <div>
+                <div>x2 Выручка</div>
+                <small>(60с)</small>
+              </div>
             </button>
             <button class="boost-tile boost-blue" id="btn-ad-drone">
               <img src="icon_drone.webp" alt="" onerror="this.outerHTML='<span style=\'font-size:20px;\'>🤖</span>'" />
-              <span>Дрон</span>
-              <small>(30с)</small>
+              <div>
+                <div>Дрон</div>
+                <small>(30с)</small>
+              </div>
             </button>
           </div>
         </div>
@@ -263,6 +371,6 @@
   </div>
 
   <script src="https://yandex.ru"></script>
-  <script src="game.js?v=15"></script>
+  <script src="game.js?v=18"></script>
 </body>
 </html>
