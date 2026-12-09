@@ -2,294 +2,318 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Симулятор ПВЗ: Merge &amp; Tycoon</title>
-  <link rel="preconnect" href="https://googleapis.com" />
-  <link rel="preconnect" href="https://gstatic.com" crossorigin />
-  <link href="https://googleapis.com" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
-  <script src="/sdk.js"></script>
+  <!-- Адаптивный вьюпорт без случайного зума на мобильных устройствах -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Симулятор ПВЗ: Merge & Tycoon</title>
+
+  <!-- Подключение округлого казуального шрифта Balsamiq Sans + Nunito (как в «Острове слияний») -->
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+
+  <!-- Основная таблица стилей с версией кэша v=21 -->
+  <link rel="stylesheet" href="style.css?v=21" />
 </head>
 <body>
+  <!-- Динамический фон ПВЗ (меняется от bg-lvl-1 до bg-lvl-6 при прокачке точки) -->
   <div id="bg-layer" class="bg-lvl-1"></div>
-  <div id="toast"></div>
-  <div id="drag-ghost"></div>
 
+  <!-- Всплывающие уведомления (тосты) сверху экрана -->
+  <div id="toast"></div>
+
+  <!-- Заглушка-подсказка при портретной ориентации на телефоне -->
   <div id="rotate-hint">
-    <div style="font-size:48px;margin-bottom:10px;">📱🔄</div>
-    <h2 style="margin:0 0 6px;">Поверните телефон горизонтально</h2>
-    <p style="margin:0;opacity:0.8;">Rotate device to landscape mode</p>
+    <div style="font-size:44px;margin-bottom:10px;">📱🔄</div>
+    <strong>Поверните телефон горизонтально</strong>
+    <span style="font-size:12px;color:#cbd5e1;margin-top:4px;">Rotate device to landscape mode</span>
   </div>
 
-  <!-- ГЛАВНАЯ СТРАНИЦА -->
-  <div id="home-screen" class="modal-overlay open">
-    <div class="start-box">
+  <!-- ===================================================================== -->
+  <!-- МОДАЛЬНОЕ ОКНО 1: ГЛАВНЫЙ СТАРТОВЫЙ ЭКРАН (НИКНЕЙМ И ВЫБОР МЕЧТЫ)     -->
+  <!-- ===================================================================== -->
+  <div class="modal-overlay open" id="home-screen">
+    <div class="modal-box start-box">
+      <!-- Верхняя панель главного меню: бейдж, смена языка, рейтинг, настройки звука -->
       <div class="home-top-bar">
-        <span id="home-badge" class="start-badge">СИМУЛЯТОР ПВЗ</span>
+        <span class="start-badge">СИМУЛЯТОР ПВЗ</span>
         <div class="home-top-actions">
-          <div class="lang-switch">
-            <button id="btn-lang-ru" class="lang-btn active">🇷🇺 RU</button>
-            <button id="btn-lang-en" class="lang-btn">🇬🇧 EN</button>
-          </div>
-          <button id="btn-open-leaderboard" class="icon-btn" title="Рейтинг">🏆</button>
-          <button id="btn-open-settings" class="icon-btn" title="Настройки">⚙</button>
+          <button class="icon-btn" id="btn-lang-toggle" style="width:auto;padding:0 10px;font-size:12px;font-weight:800;">RU</button>
+          <button class="icon-btn" id="btn-open-leaderboard" title="Рейтинг игроков">🏆</button>
+          <button class="icon-btn" id="btn-open-settings" title="Настройки">⚙️</button>
         </div>
       </div>
 
-      <div class="home-story-lead">
-        <h1 id="home-title">От гаража до мечты!</h1>
-        <p id="home-subtitle">Наставник Степаныч помог открыть твой первый пункт выдачи заказов. Объединяй посылки, расти от гаража до Мега-хаба и накопи на главную цель своей жизни!</p>
-      </div>
+      <h1>Твой путь к мечте</h1>
+      <p>Введи никнейм, выбери главную цель и развивай свой пункт выдачи заказов!</p>
 
+      <!-- Поле ввода никнейма с валидацией -->
       <div class="nick-box">
-        <input id="input-nickname" type="text" maxlength="16" placeholder="Введи свой никнейм (3-16 симв.)" />
-        <div id="nick-error" class="nick-error"></div>
+        <input type="text" id="input-nickname" maxlength="16" placeholder="Придумай никнейм (3-16 симв.)" autocomplete="off" />
+        <div class="nick-error" id="nick-error"></div>
       </div>
 
-      <div id="choose-dream-label" class="choose-dream-label">👇 Выбери мечту, ради которой откроешь ПВЗ:</div>
+      <!-- Карточки выбора одной из трёх сюжетных Мечт -->
       <div class="story-cards">
-        <div id="pick-story-car" class="story-card selected-story">
-          <img src="dream_car_final.webp" alt="" class="story-thumb" onerror="this.style.display='none'" />
+        <div class="story-card selected-story" id="pick-story-car">
+          <div class="story-icon">🚗</div>
           <div class="story-content">
             <strong>Ретро-машина мечты</strong>
-            <span>Восстанови классический кабриолет по запчастям и выкати его на набережную</span>
+            <span>Восстанови классическое авто по запчастям</span>
           </div>
-          <div class="story-check">✓</div>
         </div>
-        <div id="pick-story-flat" class="story-card">
-          <img src="dream_flat_final.webp" alt="" class="story-thumb" onerror="this.style.display='none'" />
+        <div class="story-card" id="pick-story-flat">
+          <div class="story-icon">🏢</div>
           <div class="story-content">
             <strong>Квартира мечты</strong>
-            <span>Накопи на просторную студию с панорамными окнами и сделай дизайнерский ремонт</span>
+            <span>Накопи на студию и сделай дизайнерский ремонт</span>
           </div>
-          <div class="story-check">✓</div>
         </div>
-        <div id="pick-story-estate" class="story-card">
-          <img src="dream_estate_final.webp" alt="" class="story-thumb" onerror="this.style.display='none'" />
+        <div class="story-card" id="pick-story-estate">
+          <div class="story-icon">🏡</div>
           <div class="story-content">
             <strong>Загородная усадьба</strong>
-            <span>Купи участок у соснового леса, построй тёплый сруб, террасу и баню</span>
+            <span>Купи участок у леса, построй сруб и баню</span>
           </div>
-          <div class="story-check">✓</div>
         </div>
       </div>
 
+      <!-- Кнопки старта новой игры или продолжения сохранённой смены -->
       <div class="home-btns">
-        <button id="btn-start-game" class="btn-green-main">🚀 Открыть ПВЗ и начать путь</button>
-        <button id="btn-continue-saved" class="btn-cream-sec" style="display:none;">▶ Продолжить текущую смену</button>
+        <button class="btn-green-main" id="btn-start-game">🚀 Начать новую игру</button>
+        <button class="btn-cream-sec" id="btn-continue-saved" style="display:none;">▶ Продолжить текущую смену</button>
       </div>
     </div>
   </div>
-  <!-- ИГРОВОЕ ПОЛЕ -->
-  <div id="app">
-    <header class="top-hud">
-      <div class="coin-pill">
-        <span class="coin-pill-icon"><img src="icon_coin.webp" alt="" class="ui-inline-icon" /></span>
-        <span id="coins-val" class="coin-pill-val">50</span>
-        <button id="btn-ad-coins" class="btn-plus-coin" title="+Монеты за рекламу">+</button>
-      </div>
-
-      <div class="pvz-pill">
-        <div class="pvz-pill-top">
-          <span id="pvz-xp-text">ПВЗ УР.1: ГАРАЖ (ДО УР.2) 0/90 ⭐</span>
-        </div>
-        <div class="rep-bar"><div id="pvz-xp-fill" class="rep-fill"></div></div>
-      </div>
-
-      <button id="btn-upgrade-pvz" class="btn-pvz-up" disabled>Ур.2: 350 💰</button>
-
-      <div class="hud-actions">
-        <button id="btn-daily-gift" class="hud-btn btn-hud-blue" title="Подарок"><span class="hud-btn-gloss"></span><img src="icon_gift.webp" alt="🎁" /></button>
-        <button id="btn-leaderboard" class="hud-btn btn-hud-gold" title="Рейтинг"><span class="hud-btn-gloss"></span><img src="icon_trophy.webp" alt="🏆" /></button>
-        <button id="btn-settings" class="hud-btn btn-hud-cyan" title="Настройки"><span class="hud-btn-gloss"></span><img src="icon_settings.webp" alt="⚙" /></button>
-      </div>
-    </header>
-
-    <div id="quest-banner" class="quest-banner">
-      <div class="quest-badge-icon"><img src="icon_quest.webp" alt="📋" style="width:28px;height:28px;object-fit:contain;" /></div>
-      <div class="quest-info">
-        <div id="quest-text" class="quest-title">Контракт #1: Выдать любых заказов: 4</div>
-        <div class="quest-progress-bar"><div id="quest-fill" class="quest-progress-fill"></div></div>
-      </div>
-      <div id="quest-count" class="quest-count">0 / 4</div>
-      <button id="btn-quest-claim" class="btn-quest-claim" disabled>+60 💰</button>
-    </div>
-
-    <main class="middle-stage">
-      <aside id="clients-bar" class="clients-col"></aside>
-
-      <section class="board-col">
-        <div class="wooden-tray">
-          <div id="grid" class="grid"></div>
-        </div>
-      </section>
-
-      <aside class="right-col">
-        <div class="cream-card generator-card">
-          <div class="gen-icon-wrap"><img src="icon_box_gen.webp" alt="📦" /></div>
-          <div class="gen-meta">
-            <div class="gen-top-row">
-              <span><strong id="gen-title-label">Коробка</strong> <small id="gen-lvl">Ур.1 • 3.0s</small></span>
-              <span id="combo-badge" class="combo-tag">🔥 x1.0</span>
-            </div>
-            <div class="conveyor-progress"><div id="spawn-progress" class="conveyor-fill"></div></div>
-          </div>
-          <button id="btn-fast-box" class="btn-green-main btn-spawn-box">+1 Коробка</button>
-        </div>
-
-        <div class="cream-card">
-          <div class="card-header-label"><span id="boosts-header-label">Бусты</span><span>📺 AD</span></div>
-          <div class="boosts-grid">
-            <button id="btn-ad-x2" class="boost-tile boost-yellow">
-              <img src="icon_bolt.webp" alt="⚡" />
-              <div><div>x2 Выручка</div><small id="x2-sub">(60с)</small></div>
-            </button>
-            <button id="btn-ad-drone" class="boost-tile boost-blue">
-              <img src="icon_drone.webp" alt="🤖" />
-              <div><div>Дрон</div><small id="drone-sub">(30с)</small></div>
-            </button>
-          </div>
-        </div>
-
-        <div id="dream-mini-card" class="cream-card dream-card-mini">
-          <div id="dream-mini-visual" class="dream-mini-img"></div>
-          <div class="dream-mini-bottom">
-            <span id="dream-mini-title" class="dream-mini-title">Мечта (0/12)</span>
-            <button id="btn-dream-mini" class="btn-gold-mini">80 💰</button>
-          </div>
-        </div>
-      </aside>
-    </main>
-
-    <footer class="bottom-shelf">
-      <div class="upg-card">
-        <div class="upg-card-icon"><img src="icon_box_gen.webp" alt="📦" /></div>
-        <div class="upg-card-title" id="upg-spawn-title">Ур. посылки</div>
-        <div class="upg-card-sub" id="upg-spawn-sub">Ур. 1</div>
-        <button id="btn-upg-spawn" class="btn-upg-buy">50 💰</button>
-      </div>
-      <div class="upg-card">
-        <div class="upg-card-icon"><img src="icon_bolt.webp" alt="⚡" /></div>
-        <div class="upg-card-title" id="upg-auto-title">Авто-лента</div>
-        <div class="upg-card-sub" id="upg-auto-sub">3.0s</div>
-        <button id="btn-upg-auto" class="btn-upg-buy">75 💰</button>
-      </div>
-      <div class="upg-card">
-        <div class="upg-card-icon"><img src="icon_coin.webp" alt="💰" /></div>
-        <div class="upg-card-title" id="upg-tip-title">Чаевые</div>
-        <div class="upg-card-sub" id="upg-tip-sub">+0%</div>
-        <button id="btn-upg-tip" class="btn-upg-buy">90 💰</button>
-      </div>
-      <div class="upg-card">
-        <div class="upg-card-icon"><img src="icon_drone.webp" alt="🤖" /></div>
-        <div class="upg-card-title" id="upg-drone-title">Авто-мерж</div>
-        <div class="upg-card-sub">30s AD</div>
-        <button id="btn-upg-drone-shelf" class="btn-upg-buy">📺 30s</button>
-      </div>
-      <div class="upg-card">
-        <div class="upg-card-icon"><img src="icon_quest.webp" alt="⭐" /></div>
-        <div class="upg-card-title" id="upg-dream-title">Моя мечта</div>
-        <div class="upg-card-sub" id="upg-dream-sub">0 / 12</div>
-        <button id="btn-upg-dream-shelf" class="btn-upg-buy">Открыть</button>
-      </div>
-    </footer>
-  </div>
-  <!-- МОДАЛЬНОЕ ОКНО: МЕЧТА -->
-  <div id="dream-modal" class="modal-overlay">
-    <div class="dream-fullscreen-box">
+  <!-- ===================================================================== -->
+  <!-- МОДАЛЬНОЕ ОКНО 2: ПОЛНОЭКРАННЫЙ HERO-ЭКРАН ПРОКАЧКИ МЕЧТЫ (12 ЭТАПОВ)  -->
+  <!-- ===================================================================== -->
+  <div class="modal-overlay" id="dream-modal">
+    <div class="modal-box dream-fullscreen-box">
+      <!-- Шапка окна Мечты: кнопка возврата, заголовок, текущий баланс -->
       <div class="modal-header">
-        <button id="btn-close-dream" class="btn-close" style="width:auto;padding:0 12px;">← Назад к игре</button>
+        <button class="btn-cream-sec" id="btn-close-dream" style="width:auto; padding:6px 12px; font-size:12px;">← Назад к игре</button>
         <h2 id="dream-modal-title">🚗 Ретро-машина мечты</h2>
-        <div class="coin-pill"><span id="dream-modal-coins" class="coin-pill-val">50</span> 💰</div>
+        <div style="width:105px; text-align:right; font-weight:900; color:#fbbf24; font-size:14px;" id="dream-modal-coins">50 💰</div>
       </div>
+
       <div class="dream-hero-layout">
+        <!-- Сюда рендерится текущая иллюстрация этапа мечты и 12 индикаторов прогресса -->
         <div id="dream-visual-box"></div>
+
+        <!-- Нижняя плашка заказа/ускорения текущего этапа Мечты -->
         <div class="dream-action-dock">
           <div class="dream-step-info">
-            <div id="dream-stage-badge" class="dream-step-badge">ЭТАП 1 ИЗ 12</div>
-            <div id="dream-stage-label" class="dream-step-name">1. Выкуп ржавого кузова</div>
-            <div id="dream-stage-bonus" class="dream-step-bonus">Бонус выручки: +8%</div>
+            <div class="dream-step-badge" id="dream-step-badge">ЭТАП 1 ИЗ 12</div>
+            <div class="dream-step-name" id="dream-step-name">1. Выкупить кузов классики</div>
+            <div class="dream-step-bonus" id="dream-step-bonus">Бонус выручки: +0% → +8%</div>
           </div>
-          <button id="btn-dream-buy" class="btn-green-main" style="width:auto;padding:10px 18px;">Заказать 80 💰</button>
+          <button class="btn-green-main" id="btn-dream-modal-action" style="width:auto; min-width:145px; padding:10px 16px;">Заказать 800 💰</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ И СТАТИСТИКА -->
-  <div id="settings-modal" class="modal-overlay">
+  <!-- ===================================================================== -->
+  <!-- МОДАЛЬНОЕ ОКНО 3: ОБЪЕДИНЁННЫЕ НАСТРОЙКИ, ПАУЗА И СТАТИСТИКА ПВЗ       -->
+  <!-- ===================================================================== -->
+  <div class="modal-overlay" id="settings-modal">
     <div class="modal-box light-modal settings-wide-modal">
       <div class="modal-header">
-        <h2>⚙ Настройки и Статистика</h2>
-        <button id="btn-close-settings" class="btn-close">✕</button>
+        <h2 id="settings-modal-title">⚙️ Настройки и Статистика</h2>
+        <button class="btn-close" id="btn-close-settings">✕</button>
       </div>
-      <p id="pause-hint-text" style="font-size:11px;margin:0 0 10px;color:#7c5836;">Игра на паузе. Таймеры остановлены, прогресс сохранён.</p>
-      <div class="settings-list" style="margin-bottom:10px;">
+      <p id="pause-hint-text" style="margin:0 0 8px; font-size:12px; color:var(--text-muted);">
+        Игра на паузе. Таймеры остановлены, прогресс сохранён.
+      </p>
+
+      <!-- Регуляторы музыки и звуковых эффектов -->
+      <div class="settings-list">
         <div class="setting-row">
-          <label><input id="chk-music" type="checkbox" checked /> 🎵 Фоновая музыка</label>
-          <input id="rng-music" type="range" min="0" max="1" step="0.05" value="0.25" />
+          <label><input type="checkbox" id="chk-music" checked /> 🎵 Фоновая музыка</label>
+          <input type="range" id="rng-music" min="0" max="100" value="50" />
         </div>
         <div class="setting-row">
-          <label><input id="chk-sfx" type="checkbox" checked /> 🔊 Звуковые эффекты</label>
-          <input id="rng-sfx" type="range" min="0" max="1" step="0.05" value="0.6" />
+          <label><input type="checkbox" id="chk-sfx" checked /> 🔊 Звуковые эффекты</label>
+          <input type="range" id="rng-sfx" min="0" max="100" value="80" />
         </div>
       </div>
-      <div id="settings-stats-box" class="stats-summary" style="margin-bottom:10px;"></div>
-      <div id="stats-items-heading" style="font-size:11px;font-weight:900;text-align:left;margin-bottom:6px;color:#78441b;">ВЫДАНО ПО ТОВАРАМ</div>
-      <div id="settings-items-stats" class="stats-items-grid-large" style="margin-bottom:12px;"></div>
-      <div style="display:flex;flex-direction:column;gap:7px;">
-        <button id="btn-resume-settings" class="btn-green-main">▶ Продолжить смену</button>
-        <button id="btn-new-game" class="btn-danger-soft">🏠 На главную / Сменить мечту</button>
+
+      <!-- Встроенная статистика ПВЗ и крупная сетка всех 8 товаров -->
+      <div id="inline-stats-section" style="display:none; margin-top:10px;">
+        <div class="stats-summary" id="stats-summary"></div>
+        <div style="margin:8px 0 4px; font-size:11px; font-weight:900; text-align:left; color:var(--text-dark);" id="stats-items-heading">
+          ВЫДАНО ПО ТОВАРАМ
+        </div>
+        <div class="stats-items-grid-large" id="stats-items-list"></div>
+      </div>
+
+      <!-- Кнопки продолжения игры или выхода на главный экран -->
+      <div id="ingame-settings-actions" style="display:none; flex-direction:row; gap:8px; margin-top:10px;">
+        <button class="btn-green-main" id="btn-resume-settings" style="flex:1;">▶ Продолжить смену</button>
+        <button class="btn-danger-soft" id="btn-new-game" style="flex:1;">🏠 На главную / Сменить мечту</button>
       </div>
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО: РЕЙТИНГ -->
-  <div id="leaderboard-modal" class="modal-overlay">
+  <!-- ===================================================================== -->
+  <!-- МОДАЛЬНОЕ ОКНО 4: РЕЙТИНГ МИЛЛИОНЕРОВ (ТАБЛИЦА ЛИДЕРОВ)               -->
+  <!-- ===================================================================== -->
+  <div class="modal-overlay" id="leaderboard-modal">
     <div class="modal-box light-modal">
       <div class="modal-header">
         <h2>🏆 Рейтинг миллионеров</h2>
-        <button id="btn-close-leaderboard" class="btn-close">✕</button>
+        <button class="btn-close" id="btn-close-leaderboard">✕</button>
       </div>
-      <p style="font-size:11px;margin:0 0 10px;color:#7c5836;">Топ игроков по общей сумме заработанных монет</p>
-      <div id="leaderboard-table" class="stats-items-list"></div>
+      <p style="margin-bottom:10px; font-size:12px;">Топ игроков по общей сумме заработанных монет</p>
+      <div class="stats-items-list" id="leaderboard-list"></div>
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО: ПОДАРОК -->
-  <div id="gift-modal" class="modal-overlay">
+  <!-- ===================================================================== -->
+  <!-- МОДАЛЬНОЕ ОКНО 5: ПОДАРОК ОТ ПОСТАВЩИКА (БОНУСНЫЕ МОНЕТЫ И ПОСЫЛКИ)   -->
+  <!-- ===================================================================== -->
+  <div class="modal-overlay" id="gift-modal">
     <div class="modal-box light-modal">
       <div class="modal-header">
-        <h2>🎁 Подарок от поставщика</h2>
-        <button id="btn-close-gift" class="btn-close">✕</button>
+        <h2 id="gift-modal-title">🎁 Подарок от поставщика</h2>
+        <button class="btn-close" id="btn-close-gift">✕</button>
       </div>
-      <p style="font-size:12px;margin:0 0 10px;color:#7c5836;">Поставщик прислал бонус для вашего ПВЗ!</p>
-      <div id="gift-grid" class="stats-summary" style="margin-bottom:12px;"></div>
-      <button id="btn-claim-daily" class="btn-green-main">Забрать подарок</button>
+      <div style="margin:6px 0; display:flex; justify-content:center;">
+        <img src="icon_gift.webp" alt="" style="width:64px; height:64px; object-fit:contain;" onerror="this.outerHTML='<span style=\'font-size:48px;\'>🎁✨</span>'" />
+      </div>
+      <p id="gift-modal-desc" style="font-weight:800; margin-bottom:12px;">
+        Поставщик прислал бонус для вашего ПВЗ!
+      </p>
+      <button class="btn-green-main" id="btn-claim-gift">Забрать подарок</button>
     </div>
   </div>
-
-  <!-- МОДАЛЬНОЕ ОКНО: КОМИКС-КАТСЦЕНА -->
-  <div id="cutscene-modal" class="modal-overlay">
-    <div class="cutscene-box">
-      <div class="cutscene-img-wrap">
-        <img id="cutscene-img" src="story_pvz_1.webp" alt="" />
-        <button id="btn-cutscene-skip" class="btn-skip-cutscene">Пропустить ⏭</button>
-        <div id="cutscene-stage-badge" class="cutscene-stage-badge">ГЛАВА 1 • ГАРАЖ</div>
+  <!-- ===================================================================== -->
+  <!-- ОСНОВНОЙ ИГРОВОЙ ЭКРАН (#app)                                         -->
+  <!-- ===================================================================== -->
+  <div id="app">
+    <!-- 1. ВЕРХНЯЯ ПАНЕЛЬ HUD: Баланс, Уровень ПВЗ, Апгрейд ПВЗ и 3 кнопки -->
+    <div class="top-hud">
+      <!-- Пилюля баланса монет и быстрый спавн коробки (+) -->
+      <div class="coin-pill">
+        <span class="coin-pill-icon" id="hud-coin-icon">
+          <img src="icon_coin.webp" alt="" class="ui-inline-icon" onerror="this.outerHTML='💰'" />
+        </span>
+        <span class="coin-pill-val" id="coins-val">50</span>
+        <button class="btn-plus-coin" id="btn-hud-plus" title="Бонус +1 коробка">+</button>
       </div>
-      <div class="cutscene-dialogue-panel">
-        <div class="cutscene-speaker-row">
-          <span id="cutscene-speaker" class="cutscene-speaker-name">Степаныч</span>
-          <span id="cutscene-dots" class="cutscene-step-dots">1 / 3</span>
+
+      <!-- Шкала репутации и текущий уровень ПВЗ -->
+      <div class="pvz-pill">
+        <div class="pvz-pill-top">
+          <span class="pvz-pill-title" id="pvz-location-name">ПВЗ УР.1: ГАРАЖ (ДО УР.2)</span>
+          <span class="pvz-pill-rep" id="rep-val">0/90 ⭐</span>
         </div>
-        <div id="cutscene-text" class="cutscene-text">Текст реплики...</div>
-        <div class="cutscene-actions">
-          <span id="btn-cutscene-next" style="font-size:12px;font-weight:900;color:#15803d;">Кликните, чтобы продолжить ▶</span>
+        <div class="rep-bar"><div class="rep-fill" id="rep-fill"></div></div>
+      </div>
+
+      <!-- Кнопка перехода на следующий уровень ПВЗ -->
+      <button class="btn-pvz-up" id="btn-pvz-upgrade" disabled>Ур.2: 350 💰</button>
+
+      <!-- Три глянцевые кнопки справа: Подарок от поставщика, Рейтинг, Настройки и Статистика -->
+      <div class="hud-actions">
+        <button class="hud-btn btn-hud-blue" id="btn-hud-gift" title="Подарок от поставщика">
+          <span class="hud-btn-gloss"></span>
+          <img src="icon_gift.webp" alt="" onerror="this.outerHTML='🎁'" />
+        </button>
+        <button class="hud-btn btn-hud-gold" id="btn-hud-leaderboard" title="Рейтинг миллионеров">
+          <span class="hud-btn-gloss"></span>
+          <img src="icon_trophy.webp" alt="" onerror="this.outerHTML='🏆'" />
+        </button>
+        <button class="hud-btn btn-hud-cyan" id="btn-game-settings" title="Настройки и статистика">
+          <span class="hud-btn-gloss"></span>
+          <img src="icon_settings.webp" alt="" onerror="this.outerHTML='⚙️'" />
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. ПЛАШКА КОНТРАКТА (ЕЖЕДНЕВНОЕ ЗАДАНИЕ С НАГРАДОЙ) -->
+    <div class="quest-banner" id="quest-banner">
+      <div class="quest-badge-icon">
+        <img src="icon_quest.webp" alt="" style="width:30px;height:30px;object-fit:contain;" onerror="this.outerHTML='📋'" />
+      </div>
+      <div class="quest-info">
+        <div class="quest-title" id="quest-title">Контракт #1: Выдать любых заказов: 4</div>
+        <div class="quest-progress-bar"><div class="quest-progress-fill" id="quest-progress-fill"></div></div>
+      </div>
+      <span class="quest-count" id="quest-count">0 / 4</span>
+      <button class="btn-quest-claim" id="btn-quest-claim" disabled>+60 💰</button>
+    </div>
+
+    <!-- 3. ЦЕНТРАЛЬНАЯ 3-КОЛОНОЧНАЯ СЦЕНА -->
+    <div class="middle-stage">
+      <!-- Левая колонка: 3 карточки клиентов (заполняются из game.js) -->
+      <div class="clients-col" id="clients-row"></div>
+
+      <!-- Центральный строго квадратный деревянный лоток 4x4 -->
+      <div class="board-col">
+        <div class="wooden-tray">
+          <div class="grid" id="warehouse-grid"></div>
+        </div>
+      </div>
+
+      <!-- Правая колонка: Генератор коробок, Вертикальные бусты и Витрина Мечты -->
+      <div class="right-col">
+        <!-- Блок конвейера и ручного спавна коробки -->
+        <div class="cream-card generator-card">
+          <div class="gen-icon-wrap">
+            <img src="icon_box_gen.webp" alt="" onerror="this.outerHTML='<span style=\'font-size:38px;\'>📦</span>'" />
+          </div>
+          <div class="gen-meta">
+            <div class="gen-top-row">
+              <strong id="gen-title-label">Коробка</strong>
+              <span class="combo-tag" id="combo-label">🔥 x1.0</span>
+            </div>
+            <div class="conveyor-progress"><div class="conveyor-fill" id="conveyor-fill"></div></div>
+          </div>
+          <button class="btn-green-main btn-spawn-box" id="btn-fast-box">+1 Коробка</button>
+        </div>
+
+        <!-- Блок вертикальных бустов за рекламу -->
+        <div class="cream-card boosts-card">
+          <div class="card-header-label">
+            <span id="boosts-header-label">Бусты</span>
+            <span id="boost-indicator" style="color:#d97706;"></span>
+          </div>
+          <div class="boosts-grid">
+            <button class="boost-tile boost-yellow" id="btn-ad-x2">
+              <img src="icon_bolt.webp" alt="" onerror="this.outerHTML='<span style=\'font-size:22px;\'>⚡</span>'" />
+              <div>
+                <div>x2 Выручка</div>
+                <small>(60с)</small>
+              </div>
+            </button>
+            <button class="boost-tile boost-blue" id="btn-ad-drone">
+              <img src="icon_drone.webp" alt="" onerror="this.outerHTML='<span style=\'font-size:22px;\'>🤖</span>'" />
+              <div>
+                <div>Дрон</div>
+                <small>(30с)</small>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Витрина Мечты (показывает итоговую мечту, клик открывает Hero-экран этапов) -->
+        <div class="cream-card dream-card-mini" id="dream-banner">
+          <div class="dream-mini-img" id="dream-side-preview"></div>
+          <div class="dream-mini-bottom">
+            <span class="dream-mini-title" id="dream-title">Мечта</span>
+            <button class="btn-gold-mini" id="btn-dream-action">800 💰</button>
+          </div>
         </div>
       </div>
     </div>
+
+    <!-- 4. НИЖНЯЯ ПОЛКА УЛУЧШЕНИЙ (5 КАРТОЧЕК В РЯД, ЗАПОЛНЯЮТСЯ ИЗ game.js) -->
+    <div class="bottom-shelf" id="upgrades-list"></div>
   </div>
 
-  <script src="game.js"></script>
+  <!-- Подключение Яндекс Игры SDK v2 и основной логики игры -->
+  <script src="https://yandex.ru"></script>
+  <script src="game.js?v=21"></script>
 </body>
 </html>
