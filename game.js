@@ -1,4 +1,3 @@
-/* global YaGames */
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
 document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
@@ -9,7 +8,7 @@ let currentLang = localStorage.getItem('pvz_lang') || ((navigator.language || ''
 function t(ru, en) { return currentLang === 'en' ? en : ru; }
 function itemName(cfg) { return currentLang === 'en' && cfg.nameEn ? cfg.nameEn : cfg.name; }
 function tierName(tier) { return currentLang === 'en' && tier.nameEn ? tier.nameEn : tier.name; }
-function storyName(story) { if (!story) return ''; return currentLang === 'en' && story.nameEn ? story.nameEn : story.name; }
+function storyName(story) { return currentLang === 'en' && story.nameEn ? story.nameEn : story.name; }
 function stageTitle(stage) { return currentLang === 'en' && stage.titleEn ? stage.titleEn : stage.title; }
 
 function showToast(msg) {
@@ -48,39 +47,52 @@ const UI_ICONS = {
   star: '<img src="icon_star.webp" alt="" class="ui-inline-icon" onerror="this.outerHTML=\'⭐\'" />',
   fire: '<img src="icon_fire.webp" alt="" class="ui-inline-icon" onerror="this.outerHTML=\'🔥\'" />'
 };
-const ITEMS_CONFIG = {
-  1: { name: 'Бандероль', nameEn: 'Parcel', basePrice: 12, stars: 1 },
-  2: { name: 'Коробка', nameEn: 'Box', basePrice: 30, stars: 2 },
-  3: { name: 'Чайник', nameEn: 'Kettle', basePrice: 75, stars: 4 },
-  4: { name: 'Монитор', nameEn: 'Monitor', basePrice: 190, stars: 8 },
-  5: { name: 'Смартфон', nameEn: 'Smartphone', basePrice: 480, stars: 16 },
-  6: { name: 'Электросамокат', nameEn: 'E-Scooter', basePrice: 1200, stars: 32 },
-  7: { name: 'Игровой ПК', nameEn: 'Gaming PC', basePrice: 3100, stars: 64 },
-  8: { name: 'Домашний кинотеатр', nameEn: 'Home Theater', basePrice: 8000, stars: 130 }
-};
+const ITEMS_CONFIG = [
+  null,
+  { lvl: 1, name: 'Конверт', nameEn: 'Envelope', basePrice: 8, xp: 2, patience: 30 },
+  { lvl: 2, name: 'Коробка', nameEn: 'Box', basePrice: 18, xp: 5, patience: 36 },
+  { lvl: 3, name: 'Чайник', nameEn: 'Kettle', basePrice: 40, xp: 11, patience: 42 },
+  { lvl: 4, name: 'Монитор', nameEn: 'Monitor', basePrice: 90, xp: 24, patience: 50 },
+  { lvl: 5, name: 'Смартфон', nameEn: 'Smartphone', basePrice: 205, xp: 52, patience: 58 },
+  { lvl: 6, name: 'Самокат', nameEn: 'E-Scooter', basePrice: 470, xp: 115, patience: 105 },
+  { lvl: 7, name: 'Игровой ПК', nameEn: 'Gaming PC', basePrice: 1100, xp: 260, patience: 150 },
+  { lvl: 8, name: 'Кинотеатр', nameEn: 'Home Cinema', basePrice: 2800, xp: 620, patience: 210 }
+];
 
 const PVZ_TIERS = [
   null,
-  { lvl: 1, name: 'Старый гараж', nameEn: 'Old Garage', costCoins: 0, maxItemLvl: 2, bg: 'bg_pvz_1.webp' },
-  { lvl: 2, name: 'Подвал', nameEn: 'Basement Hub', costCoins: 450, maxItemLvl: 3, bg: 'bg_pvz_2.webp' },
-  { lvl: 3, name: 'Точка у метро', nameEn: 'Subway Pavilion', costCoins: 1800, maxItemLvl: 4, bg: 'bg_pvz_3.webp' },
-  { lvl: 4, name: 'Отделение в ЖК', nameEn: 'Residential Branch', costCoins: 7500, maxItemLvl: 5, bg: 'bg_pvz_4.webp' },
-  { lvl: 5, name: 'Флагман в ТЦ', nameEn: 'Mall Flagship', costCoins: 28000, maxItemLvl: 6, bg: 'bg_pvz_5.webp' },
-  { lvl: 6, name: 'Мега-хаб будущего', nameEn: 'Future Mega-Hub', costCoins: 95000, maxItemLvl: 8, bg: 'bg_pvz_6.webp' }
+  { lvl: 1, name: 'Гараж', nameEn: 'Garage', maxItemLvl: 2, bonus: 0, reqRep: 0, costCoins: 0 },
+  { lvl: 2, name: 'Подвал', nameEn: 'Basement', maxItemLvl: 3, bonus: 0.12, reqRep: 90, costCoins: 350 },
+  { lvl: 3, name: 'У метро', nameEn: 'Subway Hub', maxItemLvl: 4, bonus: 0.25, reqRep: 380, costCoins: 1800 },
+  { lvl: 4, name: 'Точка в ЖК', nameEn: 'City Point', maxItemLvl: 5, bonus: 0.40, reqRep: 1400, costCoins: 7500 },
+  { lvl: 5, name: 'Флагман ТЦ', nameEn: 'Mall Flagship', maxItemLvl: 6, bonus: 0.60, reqRep: 4800, costCoins: 26000 },
+  { lvl: 6, name: 'Мега-хаб', nameEn: 'Mega Hub', maxItemLvl: 8, bonus: 0.90, reqRep: 15000, costCoins: 85000 }
 ];
 
-const AVATARS = ['avatar_1.webp', 'avatar_2.webp', 'avatar_3.webp', 'avatar_4.webp', 'avatar_5.webp', 'avatar_6.webp'];
-const VIP_AVATAR = 'avatar_vip.webp';
+const AVATARS = [
+  { img: 'avatar_1.webp', emoji: '🧑' },
+  { img: 'avatar_2.webp', emoji: '👩' },
+  { img: 'avatar_3.webp', emoji: '🧔' },
+  { img: 'avatar_4.webp', emoji: '👵' },
+  { img: 'avatar_5.webp', emoji: '🧑‍💻' },
+  { img: 'avatar_6.webp', emoji: '👱‍♀️' }
+];
+const VIP_AVATAR = { img: 'avatar_vip.webp', emoji: '👑' };
+
+function renderAvatarHtml(avatarData) {
+  if (!avatarData) return '🧑';
+  if (typeof avatarData === 'string') return avatarData;
+  return '<img src="' + avatarData.img + '" alt="" class="client-avatar-img" onerror="this.outerHTML=\'' + avatarData.emoji + '\'" />';
+}
 
 function getMaxAllowedItemLvl(pvzLvl = 1) { return (PVZ_TIERS[Math.min(PVZ_TIERS.length - 1, pvzLvl)] || {}).maxItemLvl || 2; }
-
 const PVZ_CHAPTERS = {
   1: {
     img: 'story_pvz_1.webp', badgeRu: 'ГЛАВА 1 • СТАРЫЙ ГАРАЖ', badgeEn: 'CHAPTER 1 • OLD GARAGE',
     lines: [
       { ru: 'Ну что, напарник, вот наш первый пункт выдачи! Пока тут только старый гараж и пара полок.', en: 'Well partner, here is our first pickup point! Just an old garage and a couple of shelves for now.' },
       { ru: 'Перетаскивай одинаковые посылки друг на друга — так мы укрупняем заказы для клиентов!', en: 'Drag matching parcels onto each other — that is how we upgrade orders for our customers!' },
-      { ru: 'Не заставляй гостей ждать у стойки. Заработаем монеты — переедем в место получше!', en: 'Do not keep guests waiting. Earn coins and we will move to a better spot!' }
+      { ru: 'Не заставляй гостей ждать у стойки. Заработаем монеты и репутацию — переедем в место получше!', en: 'Do not keep guests waiting. Earn coins and reputation, and we will move to a better spot!' }
     ]
   },
   2: {
@@ -173,292 +185,316 @@ const STORIES = {
   car: {
     id: 'car', name: 'Ретро-машина мечты', nameEn: 'Dream Retro Car', icon: '🚗',
     stages: [
-      { title: '1. Покупка кузова', titleEn: '1. Buy rusty body', stars: 8, img: 'car_1.webp' },
-      { title: '2. Зачистка металла', titleEn: '2. Strip & sand metal', stars: 20, img: 'car_2.webp' },
-      { title: '3. Сварка арок', titleEn: '3. Weld wheel arches', stars: 45, img: 'car_3.webp' },
-      { title: '4. Грунтовка кузова', titleEn: '4. Primer coating', stars: 90, img: 'car_4.webp' },
-      { title: '5. Покраска вишнёвый металлик', titleEn: '5. Cherry metallic paint', stars: 180, img: 'car_5.webp' },
-      { title: '6. Переборка мотора V8', titleEn: '6. Rebuild V8 engine', stars: 340, img: 'car_6.webp' },
-      { title: '7. Хромированные бамперы', titleEn: '7. Chrome bumpers', stars: 620, img: 'car_7.webp' },
-      { title: '8. Литые ретро-диски', titleEn: '8. Vintage alloy wheels', stars: 1100, img: 'car_8.webp' },
-      { title: '9. Салон из белой кожи', titleEn: '9. White leather interior', stars: 1900, img: 'car_9.webp' },
-      { title: '10. Деревянный руль и панель', titleEn: '10. Wooden steering & dash', stars: 3200, img: 'car_10.webp' },
-      { title: '11. Складная крыша кабриолета', titleEn: '11. Convertible soft top', stars: 5400, img: 'car_11.webp' },
-      { title: '12. Выезд на набережную!', titleEn: '12. Cruise on the embankment!', stars: 9000, img: 'dream_car_final.webp' }
+      { title: '1. Выкупить кузов классики', titleEn: '1. Buy classic car body', cost: 800, waitSec: 45, bonus: 0.08 },
+      { title: '2. Пескоструй и грунтовка', titleEn: '2. Sandblasting & primer', cost: 2200, waitSec: 60, bonus: 0.16 },
+      { title: '3. Сварка порогов и днища', titleEn: '3. Frame & floor welding', cost: 5500, waitSec: 80, bonus: 0.25 },
+      { title: '4. Спортивная подвеска', titleEn: '4. Sport coilover suspension', cost: 13000, waitSec: 100, bonus: 0.35 },
+      { title: '5. Дисковые тормоза в круг', titleEn: '5. Performance disc brakes', cost: 29000, waitSec: 130, bonus: 0.46 },
+      { title: '6. Контрактный мотор V8', titleEn: '6. Contract V8 engine', cost: 64000, waitSec: 160, bonus: 0.58 },
+      { title: '7. Коробка передач и кардан', titleEn: '7. Gearbox & driveshaft', cost: 135000, waitSec: 190, bonus: 0.72 },
+      { title: '8. Титановый выхлоп', titleEn: '8. Titanium exhaust system', cost: 280000, waitSec: 230, bonus: 0.88 },
+      { title: '9. Кованые диски и слики', titleEn: '9. Forged wheels & tires', cost: 560000, waitSec: 270, bonus: 1.08 },
+      { title: '10. Покраска в красный металлик', titleEn: '10. Metallic red paintjob', cost: 1100000, waitSec: 320, bonus: 1.32 },
+      { title: '11. Кожаный салон и руль', titleEn: '11. Leather interior & wheel', cost: 2100000, waitSec: 380, bonus: 1.65 },
+      { title: '12. Хром-декор и ретро-аудио', titleEn: '12. Chrome trim & retro audio', cost: 4000000, waitSec: 450, bonus: 2.20 }
     ]
   },
   flat: {
     id: 'flat', name: 'Квартира мечты', nameEn: 'Dream Apartment', icon: '🏢',
     stages: [
-      { title: '1. Ключи и бетонные стены', titleEn: '1. Keys & bare concrete', stars: 8, img: 'flat_1.webp' },
-      { title: '2. Стяжка пола и проводка', titleEn: '2. Floor screed & wiring', stars: 20, img: 'flat_2.webp' },
-      { title: '3. Панорамные окна в пол', titleEn: '3. Panoramic windows', stars: 45, img: 'flat_3.webp' },
-      { title: '4. Выравнивание и покраска стен', titleEn: '4. Smooth painted walls', stars: 90, img: 'flat_4.webp' },
-      { title: '5. Дубовый паркет ёлочкой', titleEn: '5. Herringbone oak parquet', stars: 180, img: 'flat_5.webp' },
-      { title: '6. Дизайнерский свет', titleEn: '6. Designer lighting', stars: 340, img: 'flat_6.webp' },
-      { title: '7. Островная кухня с мрамором', titleEn: '7. Marble island kitchen', stars: 620, img: 'flat_7.webp' },
-      { title: '8. Угловой велюровый диван', titleEn: '8. Velvet corner sofa', stars: 1100, img: 'flat_8.webp' },
-      { title: '9. Домашний кинотеатр 85"', titleEn: '9. 85" home theater', stars: 1900, img: 'flat_9.webp' },
-      { title: '10. Уютная спальня с гардеробом', titleEn: '10. Cozy master bedroom', stars: 3200, img: 'flat_10.webp' },
-      { title: '11. Лаунж-зона на лоджии', titleEn: '11. Balcony lounge zone', stars: 5400, img: 'flat_11.webp' },
-      { title: '12. Новоселье на закате!', titleEn: '12. Sunset housewarming!', stars: 9000, img: 'dream_flat_final.webp' }
+      { title: '1. Первый взнос за студию', titleEn: '1. Studio down payment', cost: 800, waitSec: 45, bonus: 0.08 },
+      { title: '2. Демонтаж и перегородки', titleEn: '2. Layout & partitions', cost: 2200, waitSec: 60, bonus: 0.16 },
+      { title: '3. Черновая стяжка пола', titleEn: '3. Concrete floor screed', cost: 5500, waitSec: 80, bonus: 0.25 },
+      { title: '4. Медная электропроводка', titleEn: '4. Copper electrical wiring', cost: 13000, waitSec: 100, bonus: 0.35 },
+      { title: '5. Шумоизоляция и тёплый пол', titleEn: '5. Soundproofing & heated floor', cost: 29000, waitSec: 130, bonus: 0.46 },
+      { title: '6. Выравнивание и покраска стен', titleEn: '6. Wall plaster & painting', cost: 64000, waitSec: 160, bonus: 0.58 },
+      { title: '7. Дубовый паркет и двери', titleEn: '7. Oak parquet & doors', cost: 135000, waitSec: 190, bonus: 0.72 },
+      { title: '8. Ванная и тропический душ', titleEn: '8. Bathroom & rain shower', cost: 280000, waitSec: 230, bonus: 0.88 },
+      { title: '9. Дизайнерская кухня', titleEn: '9. Designer kitchen set', cost: 560000, waitSec: 270, bonus: 1.08 },
+      { title: '10. Встроенная техника', titleEn: '10. Built-in appliances', cost: 1100000, waitSec: 320, bonus: 1.32 },
+      { title: '11. Мебель в гостиную и спальню', titleEn: '11. Living & bedroom furniture', cost: 2100000, waitSec: 380, bonus: 1.65 },
+      { title: '12. Умный дом и трековый свет', titleEn: '12. Smart home & track lights', cost: 4000000, waitSec: 450, bonus: 2.20 }
     ]
   },
   estate: {
-    id: 'estate', name: 'Загородная усадьба', nameEn: 'Countryside Estate', icon: '🏡',
+    id: 'estate', name: 'Загородная усадьба', nameEn: 'Country Estate', icon: '🏡',
     stages: [
-      { title: '1. Участок у соснового леса', titleEn: '1. Pine forest land plot', stars: 8, img: 'estate_1.webp' },
-      { title: '2. Армированный фундамент', titleEn: '2. Reinforced foundation', stars: 20, img: 'estate_2.webp' },
-      { title: '3. Сруб из золотистого бруса', titleEn: '3. Golden timber walls', stars: 45, img: 'estate_3.webp' },
-      { title: '4. Черепичная крыша и окна', titleEn: '4. Tiled roof & windows', stars: 90, img: 'estate_4.webp' },
-      { title: '5. Просторная веранда с резными перилами', titleEn: '5. Carved wooden veranda', stars: 180, img: 'estate_5.webp' },
-      { title: '6. Каминный зал и лестница', titleEn: '6. Fireplace hall & stairs', stars: 340, img: 'estate_6.webp' },
-      { title: '7. Рулонный газон и дорожки', titleEn: '7. Green lawn & stone paths', stars: 620, img: 'estate_7.webp' },
-      { title: '8. Фруктовый сад и альпийская горка', titleEn: '8. Orchard & rock garden', stars: 1100, img: 'estate_8.webp' },
-      { title: '9. Настоящая баня на дровах', titleEn: '9. Wood-fired sauna', stars: 1900, img: 'estate_9.webp' },
-      { title: '10. Подогреваемый бассейн во дворе', titleEn: '10. Heated outdoor pool', stars: 3200, img: 'estate_10.webp' },
-      { title: '11. Беседка с барбекю и огнями', titleEn: '11. BBQ gazebo & lights', stars: 5400, img: 'estate_11.webp' },
-      { title: '12. Семейный пикник в усадьбе!', titleEn: '12. Family picnic at the estate!', stars: 9000, img: 'dream_estate_final.webp' }
+      { title: '1. Участок у соснового леса', titleEn: '1. Pine forest land plot', cost: 800, waitSec: 45, bonus: 0.08 },
+      { title: '2. Расчистка и геодезия', titleEn: '2. Land clearing & survey', cost: 2200, waitSec: 60, bonus: 0.16 },
+      { title: '3. Скважина, септик и свет', titleEn: '3. Well, septic & power grid', cost: 5500, waitSec: 80, bonus: 0.25 },
+      { title: '4. Монолитный фундамент', titleEn: '4. Monolithic foundation', cost: 13000, waitSec: 100, bonus: 0.35 },
+      { title: '5. Сруб из клееного бруса', titleEn: '5. Glulam timber walls', cost: 29000, waitSec: 130, bonus: 0.46 },
+      { title: '6. Кровля и панорамные окна', titleEn: '6. Roof & panoramic windows', cost: 64000, waitSec: 160, bonus: 0.58 },
+      { title: '7. Котельная и тёплый контур', titleEn: '7. Heating & insulation', cost: 135000, waitSec: 190, bonus: 0.72 },
+      { title: '8. Русская баня на дровах', titleEn: '8. Wood-fired sauna house', cost: 280000, waitSec: 230, bonus: 0.88 },
+      { title: '9. Летняя терраса и барбекю', titleEn: '9. Summer terrace & BBQ', cost: 560000, waitSec: 270, bonus: 1.08 },
+      { title: '10. Ландшафтный дизайн и сад', titleEn: '10. Landscape garden & lawn', cost: 1100000, waitSec: 320, bonus: 1.32 },
+      { title: '11. Подогреваемый бассейн', titleEn: '11. Heated outdoor pool', cost: 2100000, waitSec: 380, bonus: 1.65 },
+      { title: '12. Умные ворота и автополив', titleEn: '12. Smart gates & irrigation', cost: 4000000, waitSec: 450, bonus: 2.20 }
     ]
   }
 };
-let state = {
-  storyId: null, playerNick: '', stageIndex: 0, coins: 0, stars: 0, pvzLevel: 1,
-  cells: Array(12).fill(null), genLvl: 1, priceLvl: 1, speedLvl: 1,
-  energy: 15, maxEnergy: 15, energyRegenMs: 2500, lastEnergyTs: Date.now(),
-  droneLvl: 0, droneTimer: 0, dailyGoal: 3, dailyDone: 0,
-  customers: [], orders: [], vipSpawnTimer: 0,
-  soundOn: true, lastSaveTs: Date.now()
+
+const UPG_I18N = {
+  speed: { ru: 'Скорость ленты', en: 'Conveyor Speed', img: 'upg_speed.webp', emoji: '⏩' },
+  cells: { ru: 'Расширить склад', en: 'Expand Storage', img: 'upg_cells.webp', emoji: '📦' },
+  margin: { ru: 'Чаевые', en: 'Tips Bonus', img: 'upg_margin.webp', emoji: '💰' },
+  scanner: { ru: 'Авто-сканер', en: 'Auto-Scanner', img: 'upg_scanner.webp', emoji: '📟' },
+  offline: { ru: 'Оффлайн-доход', en: 'Offline Income', img: 'upg_offline.webp', emoji: '⏳' }
 };
+function generateQuest(questNumber = 1, pvzLvl = 1) {
+  const maxAllowed = getMaxAllowedItemLvl(pvzLvl);
+  const scale = Math.pow(1.24, questNumber - 1);
+  const types = ['serve_any', 'merge', 'serve_item'];
+  if (questNumber >= 3) types.push('vip');
+  const type = types[(questNumber - 1) % types.length];
 
-let ysdk = null, ysdkPlayer = null, isPaused = false, pausedTime = 0, lastFrameTs = 0, rafId = null;
-
-async function initYandexSDK() {
-  if (!window.YaGames) return;
-  try {
-    ysdk = await window.YaGames.init();
-    if (ysdk.environment?.i18n?.lang && !localStorage.getItem('pvz_lang')) {
-      currentLang = ysdk.environment.i18n.lang === 'en' ? 'en' : 'ru';
-    }
-    try {
-      ysdkPlayer = await ysdk.getPlayer({ scopes: false });
-      const yName = ysdkPlayer?.getName?.();
-      if (yName && !state.playerNick) { state.playerNick = yName; saveGame(); }
-    } catch (e) {}
-    ysdk.features?.LoadingAPI?.ready?.();
-  } catch (e) {}
-}
-
-
-function tryShowInterstitial() {
-  if (!ysdk?.adv?.showFullscreenAdv) return;
-  try {
-    ysdk.adv.showFullscreenAdv({
-      callbacks: { onOpen: () => setPaused(true), onClose: () => setPaused(false), onError: () => setPaused(false) }
-    });
-  } catch (e) {}
+  if (type === 'merge') {
+    const target = Math.min(30, Math.max(4, Math.round(4 + questNumber * 1.3)));
+    return { num: questNumber, type, target, progress: 0, titleRu: 'Сделать слияний: ' + target, titleEn: 'Make merges: ' + target, rewardCoins: Math.round(55 * scale), rewardXp: Math.round(12 * scale) };
+  }
+  if (type === 'vip') {
+    const target = Math.min(6, Math.max(1, Math.floor(questNumber / 3)));
+    return { num: questNumber, type, target, progress: 0, titleRu: 'Обслужить VIP-клиентов: ' + target, titleEn: 'Serve VIP clients: ' + target, rewardCoins: Math.round(115 * scale), rewardXp: Math.round(24 * scale) };
+  }
+  if (type === 'serve_item') {
+    const reqLvl = Math.min(maxAllowed, Math.max(1, 1 + (questNumber % maxAllowed)));
+    const cfg = ITEMS_CONFIG[reqLvl];
+    const target = Math.max(2, Math.round(4 - reqLvl * 0.25 + questNumber * 0.3));
+    return { num: questNumber, type, reqLvl, target, progress: 0, titleRu: 'Выдать ' + cfg.name + ': ' + target + ' шт.', titleEn: 'Deliver ' + cfg.nameEn + ': ' + target, rewardCoins: Math.round(68 * scale), rewardXp: Math.round(15 * scale) };
+  }
+  const target = Math.min(25, Math.max(3, Math.round(3 + questNumber * 1.1)));
+  return { num: questNumber, type: 'serve_any', target, progress: 0, titleRu: 'Выдать любых заказов: ' + target, titleEn: 'Complete orders: ' + target, rewardCoins: Math.round(60 * scale), rewardXp: Math.round(14 * scale) };
 }
 
 const audioEngine = {
-  ctx: null,
-  init() { if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); },
-  tone(freq, type = 'sine', dur = 0.08, vol = 0.06, delay = 0) {
-    if (!state.soundOn) return;
-    this.init(); if (!this.ctx) return;
-    if (this.ctx.state === 'suspended') this.ctx.resume();
-    const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
-    osc.type = type; osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
-    gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
-    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + dur);
-    osc.connect(gain); gain.connect(this.ctx.destination);
-    osc.start(this.ctx.currentTime + delay); osc.stop(this.ctx.currentTime + delay + dur);
+  ctx: null, bgmTimer: null, step: 0,
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
   },
-  sfxClick() { this.tone(540, 'triangle', 0.045, 0.05); },
-  sfxSpawn() { this.tone(320, 'sine', 0.07, 0.06); this.tone(480, 'sine', 0.08, 0.05, 0.04); },
-  sfxMerge(lvl) { const b = 360 + lvl * 55; this.tone(b, 'triangle', 0.09, 0.07); this.tone(b * 1.4, 'sine', 0.14, 0.08, 0.06); },
-  sfxCoin() { this.tone(880, 'sine', 0.08, 0.07); this.tone(1180, 'sine', 0.13, 0.07, 0.06); },
-  sfxError() { this.tone(180, 'sawtooth', 0.12, 0.05); }
+  playTone(freq, duration, type = 'sine', vol = 0.15, slideTo = null) {
+    if (!state.settings.sfxEnabled || state.settings.sfxVolume <= 0) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+    gain.gain.setValueAtTime(vol * (state.settings.sfxVolume / 100), now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain); gain.connect(this.ctx.destination);
+    osc.start(now); osc.stop(now + duration);
+  },
+  sfxMerge(lvl) { const b = 280 + lvl * 55; this.playTone(b, 0.14, 'triangle', 0.22, b * 1.45); },
+  sfxCoin() { this.playTone(880, 0.08, 'sine', 0.18); setTimeout(() => this.playTone(1320, 0.14, 'sine', 0.18), 65); },
+  sfxVip() { this.playTone(523, 0.1, 'triangle', 0.2); setTimeout(() => this.playTone(659, 0.1, 'triangle', 0.2), 90); setTimeout(() => this.playTone(784, 0.18, 'triangle', 0.22), 180); },
+  sfxClick() { this.playTone(420, 0.05, 'sine', 0.1); },
+  startMusic() {
+    if (this.bgmTimer) return;
+    const notes = [261.6, 329.6, 392.0, 329.6, 293.7, 349.2, 440.0, 349.2];
+    this.bgmTimer = setInterval(() => {
+      if (isPaused || !state.storyId || !state.settings.musicEnabled || state.settings.musicVolume <= 0) return;
+      this.init();
+      if (!this.ctx) return;
+      const freq = notes[this.step % notes.length]; this.step++;
+      const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.06 * (state.settings.musicVolume / 100), now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.42);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.44);
+    }, 480);
+  }
 };
+const BAD_WORDS = ['хуй', 'пизд', 'ебат', 'ебан', 'бля', 'сук', 'муда', 'гандон', 'пидор', 'педик', 'шлюх', 'залуп', 'дроч', 'fuck', 'shit', 'bitch', 'dick', 'cock', 'pussy', 'nigger', 'nazi', 'hitler', 'гитлер', 'игил', 'terror', 'admin', 'moder', 'админ'];
+const RESERVED_NICKS = ['ЛогистПро', 'КорольПВЗ', 'МастерСклада', 'ЭкспрессБосс', 'Сортировщик77', 'ПВЗ_Магнат', 'PVZ_Magnate', 'StorageMaster', 'DeliveryKing', 'ExpressBoss', 'Sorter77'];
 
-function saveGame() { state.lastSaveTs = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+function validateNickname(rawNick) {
+  const nick = (rawNick || '').trim();
+  if (nick.length < 3 || nick.length > 16) return { ok: false, msg: t('Ник должен быть от 3 до 16 символов', 'Nickname must be 3-16 characters') };
+  if (!/^[a-zA-Zа-яА-ЯёЁ0-9_-]+$/.test(nick)) return { ok: false, msg: t('Разрешены только буквы, цифры, _ и -', 'Only letters, numbers, _ and - allowed') };
+  const lower = nick.toLowerCase();
+  for (const bad of BAD_WORDS) if (lower.includes(bad)) return { ok: false, msg: t('Ник содержит недопустимые слова', 'Nickname contains inappropriate words') };
+  if (RESERVED_NICKS.some(n => n.toLowerCase() === lower)) return { ok: false, msg: t('Этот никнейм уже занят другим игроком', 'This nickname is already taken') };
+  return { ok: true, nick };
+}
+
+const defaultState = (storyId = null, nickname = '') => ({
+  nickname, storyId, dreamStage: 0, dreamDelivering: false, dreamTimeLeft: 0, dreamTotalTime: 0,
+  coins: 50, rep: 0, pvzLevel: 1, unlockedCells: 9, selectedIdx: null,
+  grid: Array(16).fill(null), clients: [null, null, null],
+  conveyorTimer: 0, scannerCooldown: 0, droneCooldown: 0, comboEnergy: 0,
+  lastInterstitialTime: Date.now(), lastSeenTime: Date.now(), nextGiftTime: 0, boosts: { x2Until: 0, droneUntil: 0 },
+  quest: generateQuest(1, 1),
+  settings: { musicEnabled: true, musicVolume: 50, sfxEnabled: true, sfxVolume: 80 },
+  upgrades: {
+    speed: { lvl: 1, max: 50, baseCost: 65, name: 'Скорость ленты', desc: 'Ускоряет подачу' },
+    cells: { lvl: 1, max: 8, baseCost: 220, name: 'Расширить склад', desc: '+1 ячейка' },
+    margin: { lvl: 1, max: 50, baseCost: 120, name: 'Чаевые', desc: 'Ценность заказов' },
+    scanner: { lvl: 0, max: 50, baseCost: 420, name: 'Авто-сканер', desc: 'Автовыдача' },
+    offline: { lvl: 0, max: 50, baseCost: 300, name: 'Оффлайн-доход', desc: 'Доход вне игры' }
+  },
+  stats: { playTimeSec: 0, totalServed: 0, vipServed: 0, totalMerges: 0, questsCompleted: 0, totalCoinsEarned: 50, itemsDelivered: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 } }
+});
+
+let state = defaultState(null, '');
+let isPaused = true;
+
+function saveGame() { try { state.lastSeenTime = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+
 function loadGame() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return false;
-    const p = JSON.parse(raw);
-    if (!p || !p.storyId || !STORIES[p.storyId]) return false;
-    state = { ...state, ...p };
-    if (!Array.isArray(state.cells) || state.cells.length !== 12) state.cells = Array(12).fill(null);
-    if (!state.pvzLevel || state.pvzLevel < 1) state.pvzLevel = 1;
-    const maxLvl = getMaxAllowedItemLvl(state.pvzLevel);
-    state.cells = state.cells.map(c => (c && c.lvl > maxLvl ? { lvl: maxLvl } : c));
-    state.customers = (state.customers || []).filter(c => c.itemLvl <= maxLvl);
-    state.orders = (state.orders || []).filter(o => o.itemLvl <= maxLvl);
-    if (typeof state.energy !== 'number') state.energy = 15;
-    if (typeof state.maxEnergy !== 'number') state.maxEnergy = 15;
-    return true;
+    const saved = JSON.parse(raw);
+    if (!saved) return false;
+    const fresh = defaultState(saved.storyId || null, saved.nickname || '');
+    state = {
+      ...fresh, ...saved, selectedIdx: null,
+      settings: { ...fresh.settings, ...(saved.settings || {}) },
+      quest: saved.quest || fresh.quest,
+      upgrades: {
+        speed: { ...fresh.upgrades.speed, ...(saved.upgrades?.speed || {}), max: 50 },
+        cells: { ...fresh.upgrades.cells, ...(saved.upgrades?.cells || {}) },
+        margin: { ...fresh.upgrades.margin, ...(saved.upgrades?.margin || {}), max: 50 },
+        scanner: { ...fresh.upgrades.scanner, ...(saved.upgrades?.scanner || {}), max: 50 },
+        offline: { ...fresh.upgrades.offline, ...(saved.upgrades?.offline || {}), max: 50 }
+      },
+      stats: { ...fresh.stats, ...(saved.stats || {}), itemsDelivered: { ...fresh.stats.itemsDelivered, ...(saved.stats?.itemsDelivered || {}) } }
+    };
+    return Boolean(state.storyId && state.nickname);
   } catch (e) { return false; }
 }
+window.addEventListener('beforeunload', saveGame);
+function getDreamVisualSvg(storyId, stage) {
+  const story = STORIES[storyId] || STORIES.car;
+  const totalStages = story.stages.length || 12;
+  const safeStage = Math.min(totalStages, Math.max(0, stage));
 
-function getPriceMult() { return (1 + (state.priceLvl - 1) * 0.25) * (1 + state.stageIndex * 0.08); }
-function getPatienceDuration() { return 24 + (state.speedLvl - 1) * 4; }
-function getGenSpawnLevel() { return Math.min(getMaxAllowedItemLvl(state.pvzLevel), state.genLvl >= 4 ? 2 : 1); }
+  const baseSrc = storyId + '_base.webp';
+  const currentSrc = safeStage === 0 ? baseSrc : storyId + '_' + safeStage + '.webp';
 
-function tryAutoFulfillFromBoard(lvl, sourceCellIdx = null) {
-  let idx = sourceCellIdx !== null && state.cells[sourceCellIdx]?.lvl === lvl ? sourceCellIdx : -1;
-  if (idx === -1) idx = state.cells.findIndex(c => c && c.lvl === lvl);
-  if (idx === -1) return false;
-
-  const custIdx = state.customers.findIndex(c => c.itemLvl === lvl);
-  if (custIdx !== -1) {
-    const c = state.customers[custIdx], cfg = ITEMS_CONFIG[lvl], mult = getPriceMult() * (c.isVip ? 2.5 : 1);
-    const coinsEarned = Math.round(cfg.basePrice * mult), starsEarned = Math.max(1, Math.round(cfg.stars * (c.isVip ? 2 : 1)));
-    state.cells[idx] = null; state.customers.splice(custIdx, 1);
-    state.coins += coinsEarned; state.stars += starsEarned; state.dailyDone++;
-    audioEngine.sfxCoin();
-    showToast((c.isVip ? '👑 VIP ' : '✅ ') + '+' + coinsEarned + '🪙  +' + starsEarned + '⭐');
-    checkDailyQuest(); spawnCustomer(); saveGame(); renderAll();
-    return true;
+  if (safeStage < totalStages) {
+    const preloadImg = new Image();
+    preloadImg.src = storyId + '_' + (safeStage + 1) + '.webp';
   }
 
-  const ordIdx = state.orders.findIndex(o => o.itemLvl === lvl);
-  if (ordIdx !== -1) {
-    const ord = state.orders[ordIdx];
-    state.cells[idx] = null; state.orders.splice(ordIdx, 1);
-    state.coins += ord.rewardCoins; state.stars += ord.rewardStars; state.dailyDone++;
-    audioEngine.sfxCoin();
-    showToast('📦 ' + t('Контракт! +', 'Contract! +') + ord.rewardCoins + '🪙 +' + ord.rewardStars + '⭐');
-    checkDailyQuest(); refillOrders(); saveGame(); renderAll();
-    return true;
+  let dotsHtml = '';
+  for (let i = 0; i < totalStages; i++) {
+    const cls = i < safeStage ? 'done' : (i === safeStage ? 'current' : '');
+    dotsHtml += '<div class="dream-dot ' + cls + '"></div>';
   }
-  return false;
+
+  return (
+    '<div class="dream-layered-scene">' +
+      '<img src="' + baseSrc + '" alt="" class="dream-layer-img" style="z-index:1;" onerror="this.src=\'dream_' + storyId + '_final.webp\'" />' +
+      '<img src="' + currentSrc + '" alt="" class="dream-layer-img" style="z-index:2;" onerror="this.style.display=\'none\'" />' +
+      '<div class="dream-dots-bar">' + dotsHtml + '</div>' +
+    '</div>'
+  );
 }
 
-function spawnCustomer(forceVip = false) {
-  if (state.customers.length >= 3) return;
-  const maxLvl = getMaxAllowedItemLvl(state.pvzLevel);
-  const existingLvls = new Set(state.customers.map(c => c.itemLvl));
-  let candidates = [];
-  for (let l = 1; l <= maxLvl; l++) if (!existingLvls.has(l)) candidates.push(l);
-  if (!candidates.length) for (let l = 1; l <= maxLvl; l++) candidates.push(l);
-  const itemLvl = candidates[Math.floor(Math.random() * candidates.length)];
-  const isVip = forceVip || (state.pvzLevel >= 3 && Math.random() < 0.16);
-  const maxPat = getPatienceDuration() * (isVip ? 1.25 : 1);
-  state.customers.push({
-    id: Date.now() + Math.random(),
-    avatar: isVip ? VIP_AVATAR : AVATARS[Math.floor(Math.random() * AVATARS.length)],
-    itemLvl, isVip, patience: maxPat, maxPatience: maxPat
-  });
+let ysdk = null, yandexLeaderboards = null;
+if (window.YaGames && typeof window.YaGames.init === 'function') {
+  window.YaGames.init().then(_sdk => {
+    ysdk = _sdk;
+    if (ysdk.features && ysdk.features.LoadingAPI) ysdk.features.LoadingAPI.ready();
+    if (ysdk.screen && ysdk.screen.orientation) ysdk.screen.orientation.set('landscape').catch(() => {});
+    if (ysdk.getLeaderboards) ysdk.getLeaderboards().then(lb => { yandexLeaderboards = lb; }).catch(() => {});
+  }).catch(() => {});
 }
-function refillOrders() {
-  const maxLvl = getMaxAllowedItemLvl(state.pvzLevel);
-  const existingLvls = new Set(state.orders.map(o => o.itemLvl));
-  while (state.orders.length < 2) {
-    let candidates = [];
-    for (let l = 1; l <= maxLvl; l++) if (!existingLvls.has(l)) candidates.push(l);
-    if (!candidates.length) for (let l = 1; l <= maxLvl; l++) candidates.push(l);
-    const itemLvl = candidates[Math.floor(Math.random() * candidates.length)];
-    existingLvls.add(itemLvl);
-    const cfg = ITEMS_CONFIG[itemLvl];
-    state.orders.push({
-      id: Date.now() + Math.random(), itemLvl,
-      rewardCoins: Math.round(cfg.basePrice * getPriceMult() * 1.3),
-      rewardStars: Math.max(1, Math.round(cfg.stars * 1.4))
-    });
+
+function submitScoreToLeaderboard() {
+  if (!yandexLeaderboards || !state.storyId) return;
+  try { yandexLeaderboards.setLeaderboardScore('top_coins', Math.floor(state.stats.totalCoinsEarned)); } catch (e) {}
+}
+function getCurrentPvzTier() { return PVZ_TIERS[Math.min(PVZ_TIERS.length - 1, state.pvzLevel)]; }
+function getNextPvzTier() { return PVZ_TIERS[state.pvzLevel + 1] || null; }
+function getStoryConfig() { return STORIES[state.storyId] || STORIES.car; }
+function getDreamBonus() {
+  const story = getStoryConfig();
+  return state.dreamStage <= 0 ? 0 : story.stages[Math.min(story.stages.length - 1, state.dreamStage - 1)].bonus;
+}
+
+function advanceQuest(eventType, amount = 1, itemLvl = 0) {
+  const q = state.quest;
+  if (!q || q.progress >= q.target || q.type !== eventType) return;
+  if (q.type === 'serve_item' && q.reqLvl !== itemLvl) return;
+  q.progress = Math.min(q.target, q.progress + amount);
+  if (q.progress >= q.target) showToast(t('🎯 Контракт выполнен! Забери награду!', '🎯 Contract complete! Claim reward!'));
+}
+function setPaused(paused) {
+  isPaused = paused;
+  lastFrameTime = performance.now();
+  if (ysdk && ysdk.features && ysdk.features.GameplayAPI) {
+    if (paused || !state.storyId) ysdk.features.GameplayAPI.stop();
+    else ysdk.features.GameplayAPI.start();
   }
+  saveGame();
 }
 
-function generateBox() {
-  if (state.energy <= 0) { audioEngine.sfxError(); showToast(t('⚡ Нет энергии! Подождите 2 сек', '⚡ Out of energy! Wait 2s')); return; }
-  const free = [];
-  state.cells.forEach((c, i) => { if (!c) free.push(i); });
-  if (!free.length) { audioEngine.sfxError(); showToast(t('Склад заполнен! Объедините посылки', 'Warehouse full! Merge parcels')); return; }
-  state.energy--;
-  const idx = free[Math.floor(Math.random() * free.length)];
-  const lvl = getGenSpawnLevel();
-  state.cells[idx] = { lvl };
-  audioEngine.sfxSpawn();
-  if (!tryAutoFulfillFromBoard(lvl, idx)) { saveGame(); renderAll(); }
-}
+function renderInlineStats() {
+  const s = state.stats, story = getStoryConfig();
+  const sumEl = document.getElementById('stats-summary');
+  const listEl = document.getElementById('stats-items-list');
+  if (!sumEl || !listEl) return;
 
-function getUpgradeCost(type) {
-  if (type === 'gen') return Math.round(45 * Math.pow(1.65, state.genLvl - 1));
-  if (type === 'price') return Math.round(60 * Math.pow(1.7, state.priceLvl - 1));
-  if (type === 'speed') return Math.round(55 * Math.pow(1.65, state.speedLvl - 1));
-  if (type === 'drone') return state.droneLvl === 0 ? 150 : Math.round(250 * Math.pow(1.85, state.droneLvl));
-  return 999;
-}
+  sumEl.innerHTML =
+    '<div class="stat-card-mini"><span>' + t('Игрок', 'Player') + '</span><strong>' + (state.nickname || 'Guest') + '</strong></div>' +
+    '<div class="stat-card-mini"><span>' + t('Время в игре', 'Playtime') + '</span><strong>' + formatPlayTime(s.playTimeSec) + '</strong></div>' +
+    '<div class="stat-card-mini"><span>' + t('Заработано', 'Total Earned') + '</span><strong>' + s.totalCoinsEarned.toLocaleString() + ' ' + UI_ICONS.coin + '</strong></div>' +
+    '<div class="stat-card-mini"><span>' + t('Заказов выдано', 'Orders Served') + '</span><strong>' + s.totalServed + '</strong></div>' +
+    '<div class="stat-card-mini"><span>VIP</span><strong>' + s.vipServed + ' 👑</strong></div>' +
+    '<div class="stat-card-mini"><span>' + storyName(story) + '</span><strong>' + state.dreamStage + ' / ' + story.stages.length + '</strong></div>';
 
-function buyUpgrade(type) {
-  const cost = getUpgradeCost(type);
-  if (state.coins < cost) { audioEngine.sfxError(); showToast(t('Недостаточно монет!', 'Not enough coins!')); return; }
-  state.coins -= cost;
-  if (type === 'gen') { state.genLvl++; state.maxEnergy = Math.min(35, state.maxEnergy + 2); state.energy = state.maxEnergy; }
-  if (type === 'price') state.priceLvl++;
-  if (type === 'speed') state.speedLvl++;
-  if (type === 'drone') state.droneLvl++;
-  audioEngine.sfxCoin(); saveGame(); renderAll();
-}
-
-function buyNextPvzLevel() {
-  const nextTier = PVZ_TIERS[state.pvzLevel + 1];
-  if (!nextTier) return;
-  if (state.coins < nextTier.costCoins) { audioEngine.sfxError(); showToast(t('Нужно больше монет для переезда!', 'Need more coins to expand!')); return; }
-  audioEngine.sfxCoin();
-  state.coins -= nextTier.costCoins; state.pvzLevel = nextTier.lvl;
-  showToast('🏢 ' + tierName(nextTier) + ' — ' + t('открыты товары до Ур.', 'unlocked up to Lv.') + nextTier.maxItemLvl);
-  tryShowInterstitial(); saveGame(); renderAll();
-  playPvzStory(state.pvzLevel);
-}
-function upgradeDreamStage() {
-  const story = STORIES[state.storyId];
-  if (!story || state.stageIndex >= story.stages.length) return;
-  const st = story.stages[state.stageIndex];
-  if (state.stars < st.stars) { audioEngine.sfxError(); showToast(t('Не хватает звёзд репутации!', 'Not enough reputation stars!')); return; }
-  state.stars -= st.stars; state.stageIndex++;
-  audioEngine.sfxCoin();
-  showToast('✨ ' + stageTitle(st) + '!');
-  if (state.stageIndex % 3 === 0 || state.stageIndex === story.stages.length) tryShowInterstitial();
-  saveGame(); renderAll();
-}
-
-function checkDailyQuest() {
-  if (state.dailyDone >= state.dailyGoal) {
-    const bonusCoins = 80 * state.pvzLevel + state.stageIndex * 25;
-    state.coins += bonusCoins; state.dailyDone = 0; state.dailyGoal += 2;
-    showToast('🎯 ' + t('Смена выполнена! Бонус +', 'Shift done! Bonus +') + bonusCoins + '🪙');
+  let itemsHtml = '';
+  for (let lvl = 1; lvl <= 8; lvl++) {
+    itemsHtml +=
+      '<div class="stat-item-tile">' +
+        '<div style="width:38px;height:38px;display:flex;align-items:center;justify-content:center;">' + getItemSvgHtml(lvl, false) + '</div>' +
+        '<div class="stat-item-tile-name">' + itemName(ITEMS_CONFIG[lvl]) + '</div>' +
+        '<div class="stat-item-tile-val">' + (s.itemsDelivered[lvl] || 0) + ' ' + t('шт.', 'pcs') + '</div>' +
+      '</div>';
   }
+  listEl.innerHTML = itemsHtml;
 }
 
-let dragIdx = null, ghostEl = null;
+function openSettingsModal(inGame = false) {
+  if (inGame) setPaused(true);
+  document.getElementById('chk-music').checked = state.settings.musicEnabled;
+  document.getElementById('rng-music').value = state.settings.musicVolume;
+  document.getElementById('chk-sfx').checked = state.settings.sfxEnabled;
+  document.getElementById('rng-sfx').value = state.settings.sfxVolume;
 
-function handleCellPointerDown(e, idx) {
-  if (!state.cells[idx] || isPaused) return;
-  e.preventDefault();
-  dragIdx = idx;
-  const cellEl = e.currentTarget;
-  const rect = cellEl.getBoundingClientRect();
-  ghostEl = document.createElement('div');
-  ghostEl.className = 'drag-ghost';
-  ghostEl.style.width = rect.width + 'px'; ghostEl.style.height = rect.height + 'px';
-  ghostEl.innerHTML = cellEl.innerHTML;
-  document.body.appendChild(ghostEl);
-  moveGhost(e.clientX, e.clientY);
-  cellEl.classList.add('dragging-src');
+  const hintEl = document.getElementById('pause-hint-text');
+  const actionsEl = document.getElementById('ingame-settings-actions');
+  const statsSec = document.getElementById('inline-stats-section');
+  const titleEl = document.getElementById('settings-modal-title');
 
-  const onMove = ev => moveGhost(ev.clientX, ev.clientY);
-  const onUp = ev => {
-    window.removeEventListener('pointermove', onMove);
-    window.removeEventListener('pointerup', onUp);
-    if (ghostEl) { ghostEl.remove(); ghostEl = null; }
-    document.querySelectorAll('.cell').forEach(c => c.classList.remove('dragging-src', 'drag-over'));
-    const target = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.cell');
-    const toIdx = target ? Number(target.dataset.idx) : -1;
-    if (toIdx >= 0 && toIdx !== dragIdx) dropOnCell(dragIdx, toIdx);
-    dragIdx = null;
-  };
-  window.addEventListener('pointermove', onMove);
-  window.addEventListener('pointerup', onUp);
+  if (titleEl) titleEl.textContent = inGame ? t('⚙️ Настройки и Статистика', '⚙️ Settings & Stats') : t('⚙️ Настройки звука', '⚙️ Sound Settings');
+  if (hintEl) hintEl.style.display = inGame ? 'block' : 'none';
+  if (actionsEl) actionsEl.style.display = inGame ? 'flex' : 'none';
+  if (statsSec) {
+    statsSec.style.display = inGame ? 'block' : 'none';
+    if (inGame) renderInlineStats();
+  }
+  document.getElementById('settings-modal').classList.add('open');
+}
+
+function closeSettingsModal() {
+  document.getElementById('settings-modal').classList.remove('open');
+  saveGame();
+  const homeOpen = document.getElementById('home-screen').classList.contains('open');
+  const dreamOpen = document.getElementById('dream-modal').classList.contains('open');
+  const lbOpen = document.getElementById('leaderboard-modal').classList.contains('open');
+  const giftOpen = document.getElementById('gift-modal').classList.contains('open');
+  const storyOpen = document.getElementById('story-modal')?.classList.contains('open');
+  if (!homeOpen && !dreamOpen && !lbOpen && !giftOpen && !storyOpen && state.storyId) {
+    setPaused(false);
+  }
 }
 function moveGhost(x, y) {
   if (!ghostEl) return;
@@ -544,11 +580,6 @@ function gameLoop(ts) {
 }
 
 function renderEnergyOnly() {
-  const el = document.getElementById('btn-generate-energy');
-  if (el) el.textContent = '⚡ ' + state.energy + '/' + state.maxEnergy;
-}
-
-function renderEnergyOnly() {
   const el = document.getElementById('btn-gen-val');
   if (el) el.textContent = '⚡ ' + state.energy + '/' + state.maxEnergy;
 }
@@ -567,7 +598,6 @@ function renderAll() {
   setText('quest-text', t('Смена: ', 'Shift: ') + state.dailyDone + '/' + state.dailyGoal);
   const questFill = document.getElementById('quest-fill');
   if (questFill) questFill.style.width = Math.min(100, (state.dailyDone / state.dailyGoal) * 100) + '%';
-
   const bgImg = document.getElementById('pvz-bg-img');
   if (bgImg && bgImg.getAttribute('src') !== tier.bg) bgImg.src = tier.bg;
 
@@ -647,7 +677,6 @@ function renderCustomers() {
     </div>`).join('');
 }
 
-
 function updateCustomerBars() {
   state.customers.forEach(c => {
     const fill = document.querySelector(`.customer-card[data-cid="${c.id}"] .patience-fill`);
@@ -656,6 +685,7 @@ function updateCustomerBars() {
 }
 
 function startStoryGame(storyId, customNick = null) {
+  if (!STORIES[storyId]) storyId = 'car';
   const nickInput = document.getElementById('nick-input')?.value?.trim();
   const nickToUse = customNick || nickInput || state.playerNick || (t('Менеджер_', 'Manager_') + Math.floor(1000 + Math.random() * 9000));
   state = {
@@ -666,9 +696,8 @@ function startStoryGame(storyId, customNick = null) {
     soundOn: state.soundOn, lastSaveTs: Date.now()
   };
   spawnCustomer(); spawnCustomer(); refillOrders();
-    const startModal = document.querySelector('.story-card')?.closest('.modal-overlay');
+  const startModal = document.getElementById('start-modal') || document.querySelector('.story-card')?.closest('.modal-overlay');
   if (startModal) startModal.classList.remove('open');
-
   setPaused(false); saveGame(); renderAll();
   showToast('🎯 ' + nickToUse + ' — ' + storyName(STORIES[storyId]));
   playPvzStory(1);
@@ -684,7 +713,6 @@ function renderStartStories() {
   });
 }
 
-
 bindClick('btn-gen-box', generateBox);
 bindClick('upg-gen', () => buyUpgrade('gen'));
 bindClick('upg-price', () => buyUpgrade('price'));
@@ -692,23 +720,24 @@ bindClick('upg-speed', () => buyUpgrade('speed'));
 bindClick('upg-drone', () => buyUpgrade('drone'));
 bindClick('btn-pvz-upgrade', buyNextPvzLevel);
 bindClick('btn-dream-build', upgradeDreamStage);
-bindClick('btn-sound', () => { state.soundOn = !state.soundOn; document.getElementById('btn-sound').textContent = state.soundOn ? '🔊' : '🔇'; saveGame(); });
+bindClick('btn-sound', () => { state.soundOn = !state.soundOn; const el = document.getElementById('btn-sound'); if (el) el.textContent = state.soundOn ? '🔊' : '🔇'; saveGame(); });
 bindClick('btn-lang', () => { currentLang = currentLang === 'ru' ? 'en' : 'ru'; localStorage.setItem('pvz_lang', currentLang); renderAll(); });
-bindClick('btn-settings', () => document.getElementById('settings-modal').classList.add('open'));
-bindClick('btn-close-settings', () => document.getElementById('settings-modal').classList.remove('open'));
+bindClick('btn-settings', () => document.getElementById('settings-modal')?.classList.add('open'));
+bindClick('btn-close-settings', () => document.getElementById('settings-modal')?.classList.remove('open'));
 bindClick('btn-leaderboard', () => {
   const list = [
     { name: 'Алексей К.', score: 48200 }, { name: 'Марина ПВЗ', score: 31500 },
     { name: state.playerNick || t('Вы', 'You'), score: state.stars * 100 + state.coins, me: true },
     { name: 'Дмитрий В.', score: 4900 }
   ].sort((a, b) => b.score - a.score);
-  document.getElementById('leaderboard-list').innerHTML = list.map((r, i) => `<div class="lb-row ${r.me ? 'me' : ''}"><span>#${i + 1} ${r.name}</span><span>${r.score.toLocaleString('ru-RU')} ⭐</span></div>`).join('');
-  document.getElementById('leaderboard-modal').classList.add('open');
+  const lbEl = document.getElementById('leaderboard-list');
+  if (lbEl) lbEl.innerHTML = list.map((r, i) => `<div class="lb-row ${r.me ? 'me' : ''}"><span>#${i + 1} ${r.name}</span><span>${r.score.toLocaleString('ru-RU')} ⭐</span></div>`).join('');
+  document.getElementById('leaderboard-modal')?.classList.add('open');
 });
-bindClick('btn-close-lb', () => document.getElementById('leaderboard-modal').classList.remove('open'));
+bindClick('btn-close-lb', () => document.getElementById('leaderboard-modal')?.classList.remove('open'));
 bindClick('btn-reset-save', () => { localStorage.removeItem(SAVE_KEY); location.reload(); });
-bindClick('btn-close-gift', () => { document.getElementById('gift-modal').classList.remove('open'); setPaused(false); });
-bindClick('btn-claim-gift', () => { document.getElementById('gift-modal').classList.remove('open'); setPaused(false); });
+bindClick('btn-close-gift', () => { document.getElementById('gift-modal')?.classList.remove('open'); setPaused(false); });
+bindClick('btn-claim-gift', () => { document.getElementById('gift-modal')?.classList.remove('open'); setPaused(false); });
 
 const storyBox = document.querySelector('.story-comic-box');
 if (storyBox) storyBox.addEventListener('click', advanceStory);
@@ -720,7 +749,7 @@ window.addEventListener('keydown', e => {
 (async function bootstrap() {
   await initYandexSDK();
   renderStartStories();
-  const startModal = document.getElementById('start-modal') || document.querySelector('.story-card')?.closest('.modal-overlay, [id*="start"], [id*="story"], [id*="welcome"]');
+  const startModal = document.getElementById('start-modal') || document.querySelector('.story-card')?.closest('.modal-overlay');
   if (loadGame()) {
     if (startModal) startModal.classList.remove('open');
     if (!state.customers.length) { spawnCustomer(); spawnCustomer(); }
@@ -731,6 +760,3 @@ window.addEventListener('keydown', e => {
   }
   rafId = requestAnimationFrame(gameLoop);
 })();
-
-
-
