@@ -20,14 +20,13 @@ const ITEM_CONFIG = [
 ];
 
 const PVZ_TIERS = [
-  { lvl: 1, name: 'Гараж', nameEn: 'Garage', cols: 4, rows: 3, maxItem: 4, upgradeCost: 0, bg: 'bg_pvz_1.webp' },
-  { lvl: 2, name: 'Подвал', nameEn: 'Basement', cols: 5, rows: 3, maxItem: 6, upgradeCost: 600, bg: 'bg_pvz_2.webp' },
-  { lvl: 3, name: 'У метро', nameEn: 'Subway Hub', cols: 5, rows: 4, maxItem: 8, upgradeCost: 3500, bg: 'bg_pvz_3.webp' },
-  { lvl: 4, name: 'Точка в ЖК', nameEn: 'City Point', cols: 6, rows: 4, maxItem: 10, upgradeCost: 18000, bg: 'bg_pvz_4.webp' },
-  { lvl: 5, name: 'Флагман ТЦ', nameEn: 'Mall Flagship', cols: 6, rows: 5, maxItem: 12, upgradeCost: 85000, bg: 'bg_pvz_5.webp' },
-  { lvl: 6, name: 'Мега-хаб', nameEn: 'Mega Hub', cols: 7, rows: 5, maxItem: 14, upgradeCost: 400000, bg: 'bg_pvz_6.webp' }
+  { lvl: 1, name: 'ГАРАЖ', nameEn: 'GARAGE', cols: 4, rows: 3, maxItem: 4, reqXp: 90, upgradeCost: 350, bg: 'bg_pvz_1.webp' },
+  { lvl: 2, name: 'ПОДВАЛ', nameEn: 'BASEMENT', cols: 5, rows: 3, maxItem: 6, reqXp: 280, upgradeCost: 1800, bg: 'bg_pvz_2.webp' },
+  { lvl: 3, name: 'У МЕТРО', nameEn: 'SUBWAY HUB', cols: 5, rows: 4, maxItem: 8, reqXp: 750, upgradeCost: 9500, bg: 'bg_pvz_3.webp' },
+  { lvl: 4, name: 'ТОЧКА В ЖК', nameEn: 'CITY POINT', cols: 6, rows: 4, maxItem: 10, reqXp: 1900, upgradeCost: 48000, bg: 'bg_pvz_4.webp' },
+  { lvl: 5, name: 'ФЛАГМАН ТЦ', nameEn: 'MALL FLAGSHIP', cols: 6, rows: 5, maxItem: 12, reqXp: 4500, upgradeCost: 220000, bg: 'bg_pvz_5.webp' },
+  { lvl: 6, name: 'МЕГА-ХАБ', nameEn: 'MEGA HUB', cols: 7, rows: 5, maxItem: 14, reqXp: 999999, upgradeCost: 0, bg: 'bg_pvz_6.webp' }
 ];
-
 const PVZ_CUTSCENES = {
   1: {
     img: 'story_pvz_1.webp', fallback: 'bg_pvz_1.webp',
@@ -37,27 +36,27 @@ const PVZ_CUTSCENES = {
       { whoRu: 'Вы', whoEn: 'You', ru: 'Скромновато тут... Одна табуретка да пара полок. Точно получится накопить на мечту?', en: 'Pretty modest... Just one stool and a couple of shelves. Can we really save up for my dream?' },
       { whoRu: 'Степаныч', whoEn: 'Old Gus', ru: 'Не сомневайся! Объединяй одинаковые посылки на складе и выдавай заказы гостям. Первые коробки уже здесь!', en: 'No doubt about it! Merge matching parcels in storage and serve the guests. The first boxes are already here!' }
     ]
+  },
+  2: {
+    img: 'story_pvz_2.webp', fallback: 'bg_pvz_2.webp',
+    badgeRu: 'ГЛАВА 2 • ПОДВАЛ', badgeEn: 'CHAPTER 2 • BASEMENT',
+    lines: [
+      { whoRu: 'Вы', whoEn: 'You', ru: 'Степаныч, в гараже уже яблоку негде упасть! Гости стоят в очереди прямо на улице.', en: 'Gus, there is no room to breathe in the garage! Guests are lining up out on the street.' },
+      { whoRu: 'Степаныч', whoEn: 'Old Gus', ru: 'Дело пошло в гору! Вот ключи от просторного цокольного помещения в соседнем доме — аренда уже оформлена.', en: 'Business is booming! Here are the keys to a spacious basement down the street — the lease is all set.' },
+      { whoRu: 'Вы', whoEn: 'You', ru: 'Вот это простор! Крепкие стеллажи и тёплый свет — теперь можно принимать крупную технику.', en: 'Now that is spacious! Sturdy shelves and warm lighting — we can finally handle bigger appliances.' },
+      { whoRu: 'Степаныч', whoEn: 'Old Gus', ru: 'Точно! Запускай конвейер — с этого момента открыты заказы на электрочайники!', en: 'Spot on! Fire up the conveyor — electric kettle orders are now unlocked!' }
+    ]
+  },
+  3: {
+    img: 'story_pvz_3.webp', fallback: 'bg_pvz_3.webp',
+    badgeRu: 'ГЛАВА 3 • У МЕТРО', badgeEn: 'CHAPTER 3 • SUBWAY HUB',
+    lines: [
+      { whoRu: 'VIP-гость', whoEn: 'VIP Guest', ru: 'Безупречный сервис! Но спускаться в цоколь в дизайнерском костюме не слишком удобно.', en: 'Impeccable service! Though climbing down into a basement in a tailored suit is rather tricky.' },
+      { whoRu: 'Степаныч', whoEn: 'Old Gus', ru: 'Слышишь? О твоём пункте выдачи уже говорят самые состоятельные люди района!', en: 'Hear that? The wealthiest folks in town are already talking about your pickup point!' },
+      { whoRu: 'Вы', whoEn: 'You', ru: 'Выходим на свет! Новый павильон с панорамными окнами прямо у выхода из метро готов к работе.', en: 'Stepping into the light! Our new panoramic pavilion right by the subway entrance is ready.' },
+      { whoRu: 'Степаныч', whoEn: 'Old Gus', ru: 'Теперь к нам потянутся VIP-клиенты с щедрыми чаевыми и заказы на мониторы!', en: 'Now VIP clients with generous tips will flood in, along with monitor orders!' }
+    ]
   }
-};
-PVZ_CUTSCENES[2] = {
-  img: 'story_pvz_2.webp', fallback: 'bg_pvz_2.webp',
-  badgeRu: 'ГЛАВА 2 • ПОДВАЛ', badgeEn: 'CHAPTER 2 • BASEMENT',
-  lines: [
-    { whoRu: 'Вы', whoEn: 'You', ru: 'Степаныч, в гараже уже яблоку негде упасть! Гости стоят в очереди прямо на улице.', en: 'Gus, there is no room to breathe in the garage! Guests are lining up out on the street.' },
-    { whoRu: 'Степаныч', whoEn: 'Old Gus', ru: 'Дело пошло в гору! Вот ключи от просторного цокольного помещения в соседнем доме — аренда уже оформлена.', en: 'Business is booming! Here are the keys to a spacious basement down the street — the lease is all set.' },
-    { whoRu: 'Вы', whoEn: 'You', ru: 'Вот это простор! Крепкие стеллажи и тёплый свет — теперь можно принимать крупную технику.', en: 'Now that is spacious! Sturdy shelves and warm lighting — we can finally handle bigger appliances.' },
-    { whoRu: 'Степаныч', whoEn: 'Old Gus', ru: 'Точно! Запускай конвейер — с этого момента открыты заказы на электрочайники!', en: 'Spot on! Fire up the conveyor — electric kettle orders are now unlocked!' }
-  ]
-};
-PVZ_CUTSCENES[3] = {
-  img: 'story_pvz_3.webp', fallback: 'bg_pvz_3.webp',
-  badgeRu: 'ГЛАВА 3 • У МЕТРО', badgeEn: 'CHAPTER 3 • SUBWAY HUB',
-  lines: [
-    { whoRu: 'VIP-гость', whoEn: 'VIP Guest', ru: 'Безупречный сервис! Но спускаться в цоколь в дизайнерском костюме не слишком удобно.', en: 'Impeccable service! Though climbing down into a basement in a tailored suit is rather tricky.' },
-    { whoRu: 'Степаныч', whoEn: 'Old Gus', ru: 'Слышишь? О твоём пункте выдачи уже говорят самые состоятельные люди района!', en: 'Hear that? The wealthiest folks in town are already talking about your pickup point!' },
-    { whoRu: 'Вы', whoEn: 'You', ru: 'Выходим на свет! Новый павильон с панорамными окнами прямо у выхода из метро готов к работе.', en: 'Stepping into the light! Our new panoramic pavilion right by the subway entrance is ready.' },
-    { whoRu: 'Степаныч', whoEn: 'Old Gus', ru: 'Теперь к нам потянутся VIP-клиенты с щедрыми чаевыми и заказы на мониторы!', en: 'Now VIP clients with generous tips will flood in, along with monitor orders!' }
-  ]
 };
 PVZ_CUTSCENES[4] = {
   img: 'story_pvz_4.webp', fallback: 'bg_pvz_4.webp',
@@ -91,54 +90,54 @@ PVZ_CUTSCENES[6] = {
 };
 const STORIES = {
   car: {
-    id: 'car', title: 'Ретро-машина', titleEn: 'Dream Retro Car', maxPvz: 6,
+    id: 'car', title: 'Ретро-машина мечты', titleEn: 'Dream Retro Car',
     stages: [
-      { cost: 80, label: '1. Выкуп ржавого кузова', labelEn: '1. Rusty Body', bonus: '+5% доход' },
-      { cost: 200, label: '2. Зачистка и грунтовка', labelEn: '2. Sanding & Primer', bonus: '+10% доход' },
-      { cost: 480, label: '3. Покраска в вишнёвый металлик', labelEn: '3. Cherry Paint', bonus: '+15% доход' },
-      { cost: 1100, label: '4. Переборка ретро-двигателя V8', labelEn: '4. V8 Engine Rebuild', bonus: '+22% доход' },
-      { cost: 2500, label: '5. Новая ходовая и тормоза', labelEn: '5. Suspension & Brakes', bonus: '+30% доход' },
-      { cost: 5500, label: '6. Литые диски и шины с вайтволлами', labelEn: '6. Whitewall Tires', bonus: '+40% доход' },
-      { cost: 12000, label: '7. Хромированные бамперы и решётка', labelEn: '7. Chrome Bumpers', bonus: '+50% доход' },
-      { cost: 26000, label: '8. Перетяжка салона белой кожей', labelEn: '8. White Leather Cabin', bonus: '+62% доход' },
-      { cost: 55000, label: '9. Ретро-приборная панель и руль', labelEn: '9. Classic Dashboard', bonus: '+75% доход' },
-      { cost: 115000, label: '10. Винтажная аудиосистема', labelEn: '10. Vintage Audio', bonus: '+90% доход' },
-      { cost: 240000, label: '11. Складной мягкий верх кабриолета', labelEn: '11. Convertible Soft Top', bonus: '+105% доход' },
-      { cost: 500000, label: '12. Выезд на солнечную набережную!', labelEn: '12. Coastline Cruise!', bonus: '+125% доход!' }
+      { cost: 80, label: '1. Выкуп ржавого кузова', labelEn: '1. Rusty Body', bonus: '+8% выручки' },
+      { cost: 200, label: '2. Зачистка и грунтовка', labelEn: '2. Sanding & Primer', bonus: '+16% выручки' },
+      { cost: 480, label: '3. Покраска в вишнёвый металлик', labelEn: '3. Cherry Paint', bonus: '+24% выручки' },
+      { cost: 1100, label: '4. Переборка ретро-двигателя V8', labelEn: '4. V8 Engine Rebuild', bonus: '+32% выручки' },
+      { cost: 2500, label: '5. Новая ходовая и тормоза', labelEn: '5. Suspension & Brakes', bonus: '+40% выручки' },
+      { cost: 5500, label: '6. Литые диски и вайтволлы', labelEn: '6. Whitewall Tires', bonus: '+50% выручки' },
+      { cost: 12000, label: '7. Хромированные бамперы', labelEn: '7. Chrome Bumpers', bonus: '+60% выручки' },
+      { cost: 26000, label: '8. Салон из белой кожи', labelEn: '8. White Leather Cabin', bonus: '+72% выручки' },
+      { cost: 55000, label: '9. Ретро-приборная панель', labelEn: '9. Classic Dashboard', bonus: '+84% выручки' },
+      { cost: 115000, label: '10. Винтажная аудиосистема', labelEn: '10. Vintage Audio', bonus: '+96% выручки' },
+      { cost: 240000, label: '11. Складной мягкий верх', labelEn: '11. Convertible Soft Top', bonus: '+110% выручки' },
+      { cost: 500000, label: '12. Выезд на набережную!', labelEn: '12. Coastline Cruise!', bonus: '+125% выручки!' }
     ]
   },
   flat: {
-    id: 'flat', title: 'Квартира мечты', titleEn: 'Dream Apartment', maxPvz: 6,
+    id: 'flat', title: 'Квартира мечты', titleEn: 'Dream Apartment',
     stages: [
-      { cost: 100, label: '1. Черновые стены и стяжка', labelEn: '1. Concrete Walls', bonus: '+5% доход' },
-      { cost: 260, label: '2. Панорамные окна в пол', labelEn: '2. Panoramic Windows', bonus: '+10% доход' },
-      { cost: 620, label: '3. Тёплый дубовый паркет', labelEn: '3. Oak Parquet Floor', bonus: '+15% доход' },
-      { cost: 1450, label: '4. Дизайнерское освещение', labelEn: '4. Designer Lighting', bonus: '+22% доход' },
-      { cost: 3300, label: '5. Островная кухня с мрамором', labelEn: '5. Marble Island Kitchen', bonus: '+30% доход' },
-      { cost: 7400, label: '6. Мягкий велюровый диван', labelEn: '6. Velvet Sofa', bonus: '+40% доход' },
-      { cost: 16500, label: '7. Домашний кинотеатр 85"', labelEn: '7. 85" Home Cinema', bonus: '+50% доход' },
-      { cost: 36000, label: '8. Книжные стеллажи и камин', labelEn: '8. Bookshelves & Fireplace', bonus: '+62% доход' },
-      { cost: 78000, label: '9. Уютная спальня с гардеробом', labelEn: '9. Master Bedroom', bonus: '+75% доход' },
-      { cost: 165000, label: '10. Рабочий кабинет с видом на город', labelEn: '10. Skyline Home Office', bonus: '+90% доход' },
-      { cost: 350000, label: '11. Лаунж-зона на открытой лоджии', labelEn: '11. Balcony Lounge', bonus: '+105% доход' },
-      { cost: 750000, label: '12. Новоселье на закате!', labelEn: '12. Sunset Housewarming!', bonus: '+125% доход!' }
+      { cost: 100, label: '1. Черновые стены и стяжка', labelEn: '1. Concrete Walls', bonus: '+8% выручки' },
+      { cost: 260, label: '2. Панорамные окна в пол', labelEn: '2. Panoramic Windows', bonus: '+16% выручки' },
+      { cost: 620, label: '3. Тёплый дубовый паркет', labelEn: '3. Oak Parquet Floor', bonus: '+24% выручки' },
+      { cost: 1450, label: '4. Дизайнерское освещение', labelEn: '4. Designer Lighting', bonus: '+32% выручки' },
+      { cost: 3300, label: '5. Островная кухня с мрамором', labelEn: '5. Marble Island Kitchen', bonus: '+40% выручки' },
+      { cost: 7400, label: '6. Мягкий велюровый диван', labelEn: '6. Velvet Sofa', bonus: '+50% выручки' },
+      { cost: 16500, label: '7. Домашний кинотеатр 85"', labelEn: '7. 85" Home Cinema', bonus: '+60% выручки' },
+      { cost: 36000, label: '8. Книжные стеллажи и камин', labelEn: '8. Bookshelves & Fireplace', bonus: '+72% выручки' },
+      { cost: 78000, label: '9. Спальня с гардеробом', labelEn: '9. Master Bedroom', bonus: '+84% выручки' },
+      { cost: 165000, label: '10. Кабинет с видом на город', labelEn: '10. Skyline Home Office', bonus: '+96% выручки' },
+      { cost: 350000, label: '11. Лаунж-зона на лоджии', labelEn: '11. Balcony Lounge', bonus: '+110% выручки' },
+      { cost: 750000, label: '12. Новоселье на закате!', labelEn: '12. Sunset Housewarming!', bonus: '+125% выручки!' }
     ]
   },
   estate: {
-    id: 'estate', title: 'Загородная усадьба', titleEn: 'Country Estate', maxPvz: 6,
+    id: 'estate', title: 'Загородная усадьба', titleEn: 'Country Estate',
     stages: [
-      { cost: 120, label: '1. Покупка участка у соснового леса', labelEn: '1. Pine Forest Plot', bonus: '+5% доход' },
-      { cost: 320, label: '2. Капитальный фундамент и отмостка', labelEn: '2. Stone Foundation', bonus: '+10% доход' },
-      { cost: 780, label: '3. Сруб из золотистого бруса', labelEn: '3. Golden Timber Walls', bonus: '+15% доход' },
-      { cost: 1850, label: '4. Черепичная крыша и дымоход', labelEn: '4. Tiled Roof & Chimney', bonus: '+22% доход' },
-      { cost: 4300, label: '5. Панорамное остекление и двери', labelEn: '5. Panoramic Windows', bonus: '+30% доход' },
-      { cost: 9800, label: '6. Просторная деревянная терраса', labelEn: '6. Wooden Terrace', bonus: '+40% доход' },
-      { cost: 22000, label: '7. Рубленая баня на дровах', labelEn: '7. Wood-Fired Sauna', bonus: '+50% доход' },
-      { cost: 49000, label: '8. Каменная барбекю-зона и беседкa', labelEn: '8. Stone BBQ Gazebo', bonus: '+62% доход' },
-      { cost: 108000, label: '9. Ландшафтный сад и дорожки', labelEn: '9. Landscaped Garden', bonus: '+75% доход' },
-      { cost: 235000, label: '10. Подогреваемый бассейн во дворе', labelEn: '10. Heated Backyard Pool', bonus: '+90% доход' },
-      { cost: 510000, label: '11. Вечерняя подсветка усадьбы', labelEn: '11. Evening Yard Lights', bonus: '+105% доход' },
-      { cost: 1100000, label: '12. Семейный пикник в своей усадьбе!', labelEn: '12. Grand Estate Picnic!', bonus: '+125% доход!' }
+      { cost: 120, label: '1. Участок у соснового леса', labelEn: '1. Pine Forest Plot', bonus: '+8% выручки' },
+      { cost: 320, label: '2. Капитальный фундамент', labelEn: '2. Stone Foundation', bonus: '+16% выручки' },
+      { cost: 780, label: '3. Сруб из золотистого бруса', labelEn: '3. Golden Timber Walls', bonus: '+24% выручки' },
+      { cost: 1850, label: '4. Черепичная крыша и дымоход', labelEn: '4. Tiled Roof & Chimney', bonus: '+32% выручки' },
+      { cost: 4300, label: '5. Панорамное остекление', labelEn: '5. Panoramic Windows', bonus: '+40% выручки' },
+      { cost: 9800, label: '6. Деревянная терраса', labelEn: '6. Wooden Terrace', bonus: '+50% выручки' },
+      { cost: 22000, label: '7. Рубленая баня на дровах', labelEn: '7. Wood-Fired Sauna', bonus: '+60% выручки' },
+      { cost: 49000, label: '8. Барбекю-зона и беседкa', labelEn: '8. Stone BBQ Gazebo', bonus: '+72% выручки' },
+      { cost: 108000, label: '9. Ландшафтный сад', labelEn: '9. Landscaped Garden', bonus: '+84% выручки' },
+      { cost: 235000, label: '10. Бассейн во дворе', labelEn: '10. Heated Backyard Pool', bonus: '+96% выручки' },
+      { cost: 510000, label: '11. Вечерняя подсветка усадьбы', labelEn: '11. Evening Yard Lights', bonus: '+110% выручки' },
+      { cost: 1100000, label: '12. Семейный пикник в усадьбе!', labelEn: '12. Grand Estate Picnic!', bonus: '+125% выручки!' }
     ]
   }
 };
@@ -154,19 +153,35 @@ const DAILY_REWARDS = [
 ];
 const CLIENT_EMOJIS = ['🧑', '👩', '🧔', '👵', '👨‍💼', '👩‍🎓', '🧑‍🔧', '👮', '👩‍⚕️', '🕵️'];
 
-function defaultState(storyId = null, nickname = 'Player_PVZ') {
+function makeDefaultNick() {
+  const saved = localStorage.getItem('pvz_player_nick');
+  if (saved) return saved;
+  const gen = 'Manager_' + Math.floor(1000 + Math.random() * 9000);
+  localStorage.setItem('pvz_player_nick', gen);
+  return gen;
+}
+
+function defaultState(storyId = null, nickname = null) {
   return {
-    storyId, nickname, coins: 40, pvzLevel: 1, dreamStage: 0,
-    board: Array(12).fill(null), clients: [],
+    storyId,
+    nickname: nickname || makeDefaultNick(),
+    playerUid: localStorage.getItem('pvz_uid') || ('guest_' + Date.now() + '_' + Math.floor(Math.random() * 10000)),
+    coins: 50,
+    pvzLevel: 1,
+    pvzXp: 0,
+    dreamStage: 0,
+    comboCount: 0,
+    comboTimer: 0,
+    board: Array(12).fill(null),
+    clients: [],
     upgrades: { spawnLvl: 1, autoLvl: 0, tipLvl: 0 },
     boosts: { x2Until: 0, droneUntil: 0 },
-    spawnTimer: 0, clientTimer: 0, droneCooldown: 0,
-    quest: { targetLvl: 2, count: 1, progress: 0, reward: 60 },
+    spawnTimer: 0,
+    clientTimer: 0,
+    droneCooldown: 0,
+    quest: { num: 1, type: 'serve', targetLvl: 2, count: 4, progress: 0, reward: 60 },
     daily: { day: 1, lastClaimDate: '' },
-    stats: {
-      totalCoinsEarned: 40, totalMerges: 0, totalServed: 0,
-      vipServed: 0, adsWatched: 0, itemsSold: {}, playTimeSec: 0
-    },
+    stats: { totalCoinsEarned: 50, totalMerges: 0, totalServed: 0, vipServed: 0, adsWatched: 0, itemsSold: {}, playTimeSec: 0 },
     settings: { musicEnabled: true, musicVolume: 0.25, sfxEnabled: true, sfxVolume: 0.6 },
     lastSaveTime: Date.now()
   };
@@ -198,7 +213,7 @@ function loadGame() {
     if (!raw) return false;
     const p = JSON.parse(raw);
     if (!p || !p.storyId) return false;
-    state = { ...defaultState(p.storyId, p.nickname || 'Player_PVZ'), ...p };
+    state = { ...defaultState(p.storyId, p.nickname), ...p };
     state.upgrades = { spawnLvl: 1, autoLvl: 0, tipLvl: 0, ...(p.upgrades || {}) };
     state.boosts = { x2Until: 0, droneUntil: 0, ...(p.boosts || {}) };
     state.daily = { day: 1, lastClaimDate: '', ...(p.daily || {}) };
@@ -274,7 +289,6 @@ function getDreamVisualSvg(storyId, stage) {
   const story = STORIES[storyId] || STORIES.car;
   const totalStages = story.stages.length || 12;
   const safeStage = Math.min(totalStages, Math.max(0, stage));
-
   const baseSrc = storyId + '_base.webp';
   const currentSrc = safeStage === 0 ? baseSrc : storyId + '_' + safeStage + '.webp';
 
@@ -298,7 +312,7 @@ function getDreamVisualSvg(storyId, stage) {
   );
 }
 
-let ysdk = null, yandexLeaderboards = null;
+let ysdk = null, yandexLeaderboards = null, yandexPlayer = null;
 if (window.YaGames && typeof window.YaGames.init === 'function') {
   window.YaGames.init().then(_sdk => {
     ysdk = _sdk;
@@ -307,6 +321,21 @@ if (window.YaGames && typeof window.YaGames.init === 'function') {
     if (ysdk.getLeaderboards) ysdk.getLeaderboards().then(lb => { yandexLeaderboards = lb; }).catch(() => {});
     if (!localStorage.getItem('pvz_lang') && ysdk.environment && ysdk.environment.i18n) {
       applyLanguage(ysdk.environment.i18n.lang === 'ru' ? 'ru' : 'en');
+    }
+    if (ysdk.getPlayer) {
+      ysdk.getPlayer({ scopes: false }).then(pl => {
+        yandexPlayer = pl;
+        const uid = pl.getUniqueID();
+        if (uid) { state.playerUid = uid; localStorage.setItem('pvz_uid', uid); }
+        const yaName = pl.getName();
+        if (yaName && yaName.trim()) {
+          const cleanYa = yaName.trim().slice(0, 16);
+          state.nickname = cleanYa;
+          localStorage.setItem('pvz_player_nick', cleanYa);
+          const nickIn = document.getElementById('input-nickname');
+          if (nickIn && !nickIn.value) nickIn.value = cleanYa;
+        }
+      }).catch(() => {});
     }
   }).catch(() => {});
 }
@@ -352,11 +381,13 @@ function getSpawnBoxUpgradeCost() { return Math.floor(50 * Math.pow(2.5, state.u
 function getAutoUpgradeCost() { return Math.floor(75 * Math.pow(2.1, state.upgrades.autoLvl)); }
 function getTipUpgradeCost() { return Math.floor(90 * Math.pow(2.2, state.upgrades.tipLvl)); }
 
+function getComboMult() { return 1 + Math.min(1.5, (state.comboCount || 0) * 0.1); }
+
 function getIncomeMultiplier() {
-  const dreamMult = 1 + state.dreamStage * 0.12;
+  const dreamMult = 1 + state.dreamStage * 0.08;
   const tipMult = 1 + state.upgrades.tipLvl * 0.12;
   const x2Mult = Date.now() < state.boosts.x2Until ? 2 : 1;
-  return dreamMult * tipMult * x2Mult;
+  return dreamMult * tipMult * x2Mult * getComboMult();
 }
 
 function getItemReward(lvl, isVip = false) {
@@ -426,8 +457,10 @@ function spawnClient() {
   renderClients();
 }
 
-function advanceQuest(mergedLvl) {
-  if (mergedLvl >= state.quest.targetLvl) {
+function advanceQuest(type, lvl = 1) {
+  if (state.quest.type === 'serve' && type === 'serve') {
+    state.quest.progress = Math.min(state.quest.count, state.quest.progress + 1);
+  } else if (state.quest.type === 'merge' && type === 'merge' && lvl >= state.quest.targetLvl) {
     state.quest.progress = Math.min(state.quest.count, state.quest.progress + 1);
   }
 }
@@ -438,9 +471,18 @@ function claimQuestReward() {
   state.coins += rew; state.stats.totalCoinsEarned += rew;
   audioEngine.sfxServe();
   const tier = getPvzTier();
-  const nextTarget = Math.min(tier.maxItem, state.quest.targetLvl + (Math.random() < 0.65 ? 1 : 0));
-  const nextCount = nextTarget >= 6 ? 1 : 2;
-  state.quest = { targetLvl: nextTarget, count: nextCount, progress: 0, reward: Math.round(ITEM_CONFIG[nextTarget - 1].basePrice * 1.4 * getIncomeMultiplier()) };
+  const nextNum = (state.quest.num || 1) + 1;
+  const isMerge = nextNum % 2 === 0;
+  const targetLvl = Math.min(tier.maxItem, Math.max(2, Math.min(tier.maxItem, 1 + Math.floor(nextNum / 2))));
+  const count = isMerge ? (targetLvl >= 6 ? 1 : 2) : Math.min(8, 3 + Math.floor(nextNum / 2));
+  state.quest = {
+    num: nextNum,
+    type: isMerge ? 'merge' : 'serve',
+    targetLvl,
+    count,
+    progress: 0,
+    reward: Math.round(ITEM_CONFIG[targetLvl - 1].basePrice * 1.6 * getIncomeMultiplier())
+  };
   showToast('+' + fmt(rew) + ' 💰');
   saveGame(); renderAll();
 }
@@ -457,15 +499,13 @@ function handleBoardDrop(fromIdx, toIdx) {
     const nextLvl = a + 1;
     state.board[toIdx] = nextLvl; state.board[fromIdx] = null;
     state.stats.totalMerges++;
-    advanceQuest(nextLvl);
+    state.pvzXp = (state.pvzXp || 0) + nextLvl * 4;
+    advanceQuest('merge', nextLvl);
     audioEngine.sfxMerge(nextLvl);
-    const cellEl = document.querySelector(`.cell[data-idx="${toIdx}"]`);
     renderBoard();
-    if (cellEl) {
-      const updated = document.querySelector(`.cell[data-idx="${toIdx}"] .item`);
-      if (updated) updated.classList.add('merge-pop');
-    }
-    renderQuest(); saveGame();
+    const updated = document.querySelector(`.cell[data-idx="${toIdx}"] .item`);
+    if (updated) updated.classList.add('merge-pop');
+    renderHud(); renderQuest(); saveGame();
   } else {
     state.board[toIdx] = a; state.board[fromIdx] = b;
     audioEngine.sfxClick(); renderBoard();
@@ -509,6 +549,11 @@ function serveClient(clientIndex, forcedBoardIdx = null) {
 
   state.coins += reward; state.stats.totalCoinsEarned += reward;
   state.stats.totalServed++;
+  state.pvzXp = (state.pvzXp || 0) + lvlSold * 10;
+  state.comboCount = Math.min(15, (state.comboCount || 0) + 1);
+  state.comboTimer = 8;
+  advanceQuest('serve', lvlSold);
+
   if (client.isVip) { state.stats.vipServed++; audioEngine.sfxVip(); } else { audioEngine.sfxServe(); }
   state.stats.itemsSold[lvlSold] = (state.stats.itemsSold[lvlSold] || 0) + 1;
 
@@ -520,11 +565,15 @@ function serveClient(clientIndex, forcedBoardIdx = null) {
 }
 
 function buyNextPvzLevel() {
+  const tier = getPvzTier();
   const nextTier = PVZ_TIERS[state.pvzLevel];
   if (!nextTier) return;
-  if (state.coins < nextTier.upgradeCost) { showToast(t('Недостаточно монет!', 'Not enough coins!')); return; }
-  state.coins -= nextTier.upgradeCost;
+  if ((state.pvzXp || 0) < tier.reqXp) { showToast(t('Нужно больше опыта ПВЗ!', 'More Pickup Point XP needed!')); return; }
+  if (state.coins < tier.upgradeCost) { showToast(t('Недостаточно монет!', 'Not enough coins!')); return; }
+
+  state.coins -= tier.upgradeCost;
   state.pvzLevel = nextTier.lvl;
+  state.pvzXp = 0;
   const newTotal = nextTier.cols * nextTier.rows;
   const newBoard = Array(newTotal).fill(null);
   state.board.forEach((v, i) => { if (i < newTotal) newBoard[i] = v; });
@@ -538,10 +587,7 @@ function handleDreamButtonClick() {
   const story = STORIES[state.storyId] || STORIES.car;
   if (state.dreamStage >= story.stages.length) return;
   const step = story.stages[state.dreamStage];
-  if (state.coins < step.cost) {
-    openDreamModal();
-    return;
-  }
+  if (state.coins < step.cost) { openDreamModal(); return; }
   state.coins -= step.cost;
   state.dreamStage++;
   audioEngine.sfxVip();
@@ -551,40 +597,70 @@ function handleDreamButtonClick() {
   tryShowInterstitial();
 }
 function renderHud() {
-  const coinEl = document.getElementById('hud-coins');
+  const coinEl = document.getElementById('coins-val');
   if (coinEl) coinEl.textContent = fmt(state.coins);
 
-  const giftBtn = document.getElementById('btn-hud-gift');
-  if (giftBtn) {
-    const canClaim = state.daily.lastClaimDate !== getTodayStr();
-    giftBtn.classList.toggle('gift-ready', canClaim);
+  const tier = getPvzTier();
+  const nextTier = PVZ_TIERS[state.pvzLevel];
+  const xpText = document.getElementById('pvz-xp-text');
+  const xpFill = document.getElementById('pvz-xp-fill');
+  const btnUpg = document.getElementById('btn-upgrade-pvz');
+
+  if (xpText) {
+    const tName = currentLang === 'en' ? tier.nameEn : tier.name;
+    xpText.textContent = nextTier
+      ? `${t('ПВЗ УР.', 'HUB LV.')}${tier.lvl}: ${tName} (${t('ДО УР.', 'TO LV.')}${nextTier.lvl}) ${state.pvzXp}/${tier.reqXp} ⭐`
+      : `${t('ПВЗ УР.', 'HUB LV.')}${tier.lvl}: ${tName} MAX ⭐`;
   }
+  if (xpFill) {
+    const pct = nextTier ? Math.min(100, ((state.pvzXp || 0) / tier.reqXp) * 100) : 100;
+    xpFill.style.width = pct + '%';
+  }
+  if (btnUpg) {
+    if (!nextTier) {
+      btnUpg.textContent = 'MAX';
+      btnUpg.disabled = true;
+    } else {
+      btnUpg.textContent = `${t('Ур.', 'Lv.')}${nextTier.lvl}: ${fmt(tier.upgradeCost)} 💰`;
+      btnUpg.disabled = (state.pvzXp || 0) < tier.reqXp || state.coins < tier.upgradeCost;
+    }
+  }
+
+  const giftBtn = document.getElementById('btn-daily-gift');
+  if (giftBtn) giftBtn.classList.toggle('gift-ready', state.daily.lastClaimDate !== getTodayStr());
 }
 
 function renderQuest() {
-  const cfg = ITEM_CONFIG[state.quest.targetLvl - 1] || ITEM_CONFIG[0];
+  const cfg = ITEM_CONFIG[(state.quest.targetLvl || 2) - 1] || ITEM_CONFIG[0];
   const itemName = currentLang === 'en' ? cfg.nameEn : cfg.name;
-  const titleEl = document.getElementById('quest-title');
-  if (titleEl) {
-    titleEl.textContent = currentLang === 'en'
-      ? `Merge: ${itemName} Lv.${cfg.lvl} (${state.quest.progress}/${state.quest.count})`
-      : `Собери: ${itemName} ур.${cfg.lvl} (${state.quest.progress}/${state.quest.count})`;
+  const qText = document.getElementById('quest-text');
+  if (qText) {
+    if (state.quest.type === 'merge') {
+      qText.textContent = currentLang === 'en'
+        ? `Contract #${state.quest.num || 1}: Merge ${itemName} Lv.${cfg.lvl}`
+        : `Контракт #${state.quest.num || 1}: Собрать ${itemName} ур.${cfg.lvl}`;
+    } else {
+      qText.textContent = currentLang === 'en'
+        ? `Contract #${state.quest.num || 1}: Serve any orders: ${state.quest.count}`
+        : `Контракт #${state.quest.num || 1}: Выдать любых заказов: ${state.quest.count}`;
+    }
   }
-  const iconEl = document.getElementById('quest-item-icon');
-  if (iconEl) iconEl.innerHTML = getItemVisualHtml(cfg.lvl);
-  const fillEl = document.getElementById('quest-bar-fill');
-  if (fillEl) fillEl.style.width = Math.min(100, (state.quest.progress / state.quest.count) * 100) + '%';
+  const qCnt = document.getElementById('quest-count');
+  if (qCnt) qCnt.textContent = `${state.quest.progress} / ${state.quest.count}`;
+
+  const qFill = document.getElementById('quest-fill');
+  if (qFill) qFill.style.width = Math.min(100, (state.quest.progress / state.quest.count) * 100) + '%';
 
   const btn = document.getElementById('btn-quest-claim');
   if (btn) {
     const ready = state.quest.progress >= state.quest.count;
     btn.disabled = !ready;
-    btn.textContent = ready ? ('+' + fmt(state.quest.reward) + ' 💰') : (fmt(state.quest.reward) + ' 💰');
+    btn.textContent = '+' + fmt(state.quest.reward) + ' 💰';
   }
 }
 
 function renderClients() {
-  const list = document.getElementById('clients-list');
+  const list = document.getElementById('clients-bar');
   if (!list) return;
   list.innerHTML = '';
   for (let i = 0; i < 3; i++) {
@@ -613,14 +689,18 @@ function renderClients() {
 }
 function renderBoard() {
   const tier = getPvzTier();
-  const grid = document.getElementById('board-grid');
+  const grid = document.getElementById('grid');
   if (!grid) return;
   grid.style.gridTemplateColumns = `repeat(${tier.cols}, minmax(0, 1fr))`;
   grid.style.gridTemplateRows = `repeat(${tier.rows}, minmax(0, 1fr))`;
   grid.innerHTML = '';
 
-  const stage = document.getElementById('main-stage');
-  if (stage) stage.style.backgroundImage = `url('${tier.bg}')`;
+  const stage = document.getElementById('app');
+  if (stage) {
+    stage.style.backgroundImage = `linear-gradient(rgba(22,12,5,0.32), rgba(22,12,5,0.45)), url('${tier.bg}')`;
+    stage.style.backgroundSize = 'cover';
+    stage.style.backgroundPosition = 'center';
+  }
 
   state.board.forEach((lvl, idx) => {
     const cell = document.createElement('div');
@@ -688,33 +768,32 @@ function startDragItem(e, idx, lvl) {
 }
 function renderRightPanelAndShelf() {
   const tier = getPvzTier();
-  const nextTier = PVZ_TIERS[state.pvzLevel];
 
-  const genLvlEl = document.getElementById('gen-spawn-lvl');
-  if (genLvlEl) genLvlEl.textContent = t('Ур. ', 'Lv. ') + state.upgrades.spawnLvl;
+  const genLvlEl = document.getElementById('gen-lvl');
+  if (genLvlEl) genLvlEl.textContent = `${t('Ур.', 'Lv.')}${state.upgrades.spawnLvl} • ${getSpawnInterval().toFixed(1)}s`;
 
-  const autoSub = document.getElementById('auto-timer-sub');
-  if (autoSub) autoSub.textContent = getSpawnInterval().toFixed(1) + 's';
+  const comboEl = document.getElementById('combo-badge');
+  if (comboEl) comboEl.textContent = `🔥 x${getComboMult().toFixed(1)}`;
 
   const now = Date.now();
   const x2Left = Math.max(0, Math.ceil((state.boosts.x2Until - now) / 1000));
   const droneLeft = Math.max(0, Math.ceil((state.boosts.droneUntil - now) / 1000));
-  const x2El = document.getElementById('x2-timer');
-  const droneEl = document.getElementById('drone-timer');
-  if (x2El) x2El.textContent = x2Left > 0 ? x2Left + 's' : '60s';
-  if (droneEl) droneEl.textContent = droneLeft > 0 ? droneLeft + 's' : '30s';
+  const x2El = document.getElementById('x2-sub');
+  const droneEl = document.getElementById('drone-sub');
+  if (x2El) x2El.textContent = x2Left > 0 ? `(${x2Left}s)` : '(60с)';
+  if (droneEl) droneEl.textContent = droneLeft > 0 ? `(${droneLeft}s)` : '(30с)';
 
   const story = STORIES[state.storyId] || STORIES.car;
-  const dreamTitleEl = document.getElementById('dream-title-text');
-  if (dreamTitleEl) dreamTitleEl.textContent = (currentLang === 'en' ? story.titleEn : story.title) + ` (${state.dreamStage}/${story.stages.length})`;
+  const dreamTitleEl = document.getElementById('dream-mini-title');
+  if (dreamTitleEl) dreamTitleEl.textContent = `${currentLang === 'en' ? story.titleEn : story.title} (${state.dreamStage}/${story.stages.length})`;
 
-  const dreamVisualMini = document.getElementById('dream-mini-preview');
+  const dreamVisualMini = document.getElementById('dream-mini-visual');
   if (dreamVisualMini) {
     const previewSrc = state.dreamStage === 0 ? `${story.id}_base.webp` : `${story.id}_${state.dreamStage}.webp`;
     dreamVisualMini.innerHTML = `<img src="${previewSrc}" alt="" onerror="this.src='dream_${story.id}_final.webp'" />`;
   }
 
-  const dreamBtn = document.getElementById('btn-dream-action');
+  const dreamBtn = document.getElementById('btn-dream-mini');
   if (dreamBtn) {
     if (state.dreamStage >= story.stages.length) {
       dreamBtn.textContent = t('Готово! 🎉', 'Done! 🎉');
@@ -722,40 +801,30 @@ function renderRightPanelAndShelf() {
     } else {
       const step = story.stages[state.dreamStage];
       const canBuy = state.coins >= step.cost;
-      dreamBtn.textContent = canBuy ? (fmt(step.cost) + ' 💰') : t('Открыть', 'Open');
+      dreamBtn.textContent = fmt(step.cost) + ' 💰';
       dreamBtn.classList.toggle('ready-dream', canBuy);
     }
   }
 
-  const pvzTitle = document.getElementById('pvz-card-title');
-  const pvzSub = document.getElementById('pvz-card-sub');
-  const pvzBtn = document.getElementById('btn-pvz-upgrade');
-  if (pvzTitle) pvzTitle.textContent = (currentLang === 'en' ? tier.nameEn : tier.name) + ` (${tier.lvl}/6)`;
-  if (pvzSub) pvzSub.textContent = `${tier.cols}×${tier.rows} • max ${tier.maxItem}`;
-  if (pvzBtn) {
-    if (!nextTier) { pvzBtn.textContent = 'MAX'; pvzBtn.disabled = true; }
-    else { pvzBtn.textContent = fmt(nextTier.upgradeCost) + ' 💰'; pvzBtn.disabled = state.coins < nextTier.upgradeCost; }
-  }
-
   const spCost = getSpawnBoxUpgradeCost();
   const spMax = state.upgrades.spawnLvl >= tier.maxItem;
-  document.getElementById('upg-spawn-sub').textContent = t('Ур. ', 'Lv. ') + state.upgrades.spawnLvl;
+  const spSub = document.getElementById('upg-spawn-sub');
   const btnSp = document.getElementById('btn-upg-spawn');
-  btnSp.textContent = spMax ? 'MAX' : fmt(spCost) + ' 💰';
-  btnSp.disabled = spMax || state.coins < spCost;
+  if (spSub) spSub.textContent = t('Ур. ', 'Lv. ') + state.upgrades.spawnLvl;
+  if (btnSp) { btnSp.textContent = spMax ? 'MAX' : fmt(spCost) + ' 💰'; btnSp.disabled = spMax || state.coins < spCost; }
 
   const auCost = getAutoUpgradeCost();
   const auMax = state.upgrades.autoLvl >= 8;
-  document.getElementById('upg-auto-sub').textContent = getSpawnInterval().toFixed(1) + 's';
+  const auSub = document.getElementById('upg-auto-sub');
   const btnAu = document.getElementById('btn-upg-auto');
-  btnAu.textContent = auMax ? 'MAX' : fmt(auCost) + ' 💰';
-  btnAu.disabled = auMax || state.coins < auCost;
+  if (auSub) auSub.textContent = getSpawnInterval().toFixed(1) + 's';
+  if (btnAu) { btnAu.textContent = auMax ? 'MAX' : fmt(auCost) + ' 💰'; btnAu.disabled = auMax || state.coins < auCost; }
 
   const tipCost = getTipUpgradeCost();
-  document.getElementById('upg-tip-sub').textContent = '+' + (state.upgrades.tipLvl * 12) + '%';
+  const tipSub = document.getElementById('upg-tip-sub');
   const btnTip = document.getElementById('btn-upg-tip');
-  btnTip.textContent = fmt(tipCost) + ' 💰';
-  btnTip.disabled = state.coins < tipCost;
+  if (tipSub) tipSub.textContent = '+' + (state.upgrades.tipLvl * 12) + '%';
+  if (btnTip) { btnTip.textContent = fmt(tipCost) + ' 💰'; btnTip.disabled = state.coins < tipCost; }
 }
 
 function renderAll() {
@@ -769,22 +838,25 @@ function renderAll() {
 function openDreamModal() {
   setPaused(true);
   const story = STORIES[state.storyId] || STORIES.car;
-  document.getElementById('dream-modal-title').textContent = `${currentLang === 'en' ? story.titleEn : story.title} (${state.dreamStage}/${story.stages.length})`;
-  document.getElementById('dream-visual-box').innerHTML = getDreamVisualSvg(story.id, state.dreamStage);
+  const titleEl = document.getElementById('dream-modal-title');
+  if (titleEl) titleEl.textContent = `${currentLang === 'en' ? story.titleEn : story.title} (${state.dreamStage}/${story.stages.length})`;
+  const coinsEl = document.getElementById('dream-modal-coins');
+  if (coinsEl) coinsEl.textContent = fmt(state.coins);
+  const visBox = document.getElementById('dream-visual-box');
+  if (visBox) visBox.innerHTML = getDreamVisualSvg(story.id, state.dreamStage);
 
-  const btn = document.getElementById('btn-dream-modal-action');
+  const btn = document.getElementById('btn-dream-buy');
   if (state.dreamStage >= story.stages.length) {
-    document.getElementById('dream-step-badge').textContent = t('МЕЧТА ИСПОЛНЕНА!', 'DREAM COMPLETED!');
-    document.getElementById('dream-step-name').textContent = currentLang === 'en' ? story.stages[story.stages.length - 1].labelEn : story.stages[story.stages.length - 1].label;
-    document.getElementById('dream-step-bonus').textContent = '+125% ' + t('дохода навсегда', 'income forever');
-    btn.textContent = '🎉 MAX'; btn.disabled = true;
+    document.getElementById('dream-stage-badge').textContent = t('МЕЧТА ИСПОЛНЕНА!', 'DREAM COMPLETED!');
+    document.getElementById('dream-stage-label').textContent = currentLang === 'en' ? story.stages[story.stages.length - 1].labelEn : story.stages[story.stages.length - 1].label;
+    document.getElementById('dream-stage-bonus').textContent = t('Бонус выручки: +125%', 'Income bonus: +125%');
+    if (btn) { btn.textContent = '🎉 MAX'; btn.disabled = true; }
   } else {
     const step = story.stages[state.dreamStage];
-    document.getElementById('dream-step-badge').textContent = `${t('ЭТАП', 'STAGE')} ${state.dreamStage + 1} / ${story.stages.length}`;
-    document.getElementById('dream-step-name').textContent = currentLang === 'en' ? step.labelEn : step.label;
-    document.getElementById('dream-step-bonus').textContent = step.bonus;
-    btn.textContent = fmt(step.cost) + ' 💰';
-    btn.disabled = state.coins < step.cost;
+    document.getElementById('dream-stage-badge').textContent = `${t('ЭТАП', 'STAGE')} ${state.dreamStage + 1} ${t('ИЗ', 'OF')} ${story.stages.length}`;
+    document.getElementById('dream-stage-label').textContent = currentLang === 'en' ? step.labelEn : step.label;
+    document.getElementById('dream-stage-bonus').textContent = `${t('Бонус выручки:', 'Income bonus:')} ${step.bonus}`;
+    if (btn) { btn.textContent = `${t('Заказать', 'Build')} ${fmt(step.cost)} 💰`; btn.disabled = state.coins < step.cost; }
   }
   document.getElementById('dream-modal').classList.add('open');
 }
@@ -796,8 +868,8 @@ function openSettingsModal(fromGame = true) {
   document.getElementById('chk-sfx').checked = state.settings.sfxEnabled;
   document.getElementById('rng-sfx').value = state.settings.sfxVolume;
 
-  const statsBox = document.getElementById('stats-summary-box');
-  const itemsGrid = document.getElementById('stats-items-grid');
+  const statsBox = document.getElementById('settings-stats-box');
+  const itemsGrid = document.getElementById('settings-items-stats');
   const btnNew = document.getElementById('btn-new-game');
   const btnRes = document.getElementById('btn-resume-settings');
   if (btnNew) btnNew.style.display = fromGame ? 'block' : 'none';
@@ -829,55 +901,81 @@ function closeSettingsModal() {
 }
 function openGiftModal() {
   setPaused(true);
-  const grid = document.getElementById('gift-days-grid');
+  const grid = document.getElementById('gift-grid');
   const today = getTodayStr();
   const canClaim = state.daily.lastClaimDate !== today;
   const curDay = state.daily.day || 1;
-  grid.innerHTML = DAILY_REWARDS.map(r => {
-    const isCurrent = r.day === curDay && canClaim;
-    const isDone = r.day < curDay || (r.day === curDay && !canClaim);
-    return `<div class="stat-card-mini" style="border-color:${isCurrent ? '#16a34a' : '#b47b44'};background:${isCurrent ? '#dcfce7' : '#f2e3c6'};opacity:${isDone ? 0.65 : 1};">
-      <span>${t('День', 'Day')} ${r.day}</span><strong>${r.label}</strong>
-    </div>`;
-  }).join('');
+  if (grid) {
+    grid.innerHTML = DAILY_REWARDS.map(r => {
+      const isCurrent = r.day === curDay && canClaim;
+      const isDone = r.day < curDay || (r.day === curDay && !canClaim);
+      return `<div class="stat-card-mini" style="border-color:${isCurrent ? '#16a34a' : '#b47b44'};background:${isCurrent ? '#dcfce7' : '#f2e3c6'};opacity:${isDone ? 0.65 : 1};">
+        <span>${t('День', 'Day')} ${r.day}</span><strong>${r.label}</strong>
+      </div>`;
+    }).join('');
+  }
 
-  const btn = document.getElementById('btn-claim-gift');
-  btn.disabled = !canClaim;
-  btn.textContent = canClaim ? t('🎁 Забрать награду!', '🎁 Claim Reward!') : t('✅ Награда получена сегодня', '✅ Claimed Today');
-  btn.onclick = () => {
-    if (state.daily.lastClaimDate === getTodayStr()) return;
-    const rw = DAILY_REWARDS[curDay - 1] || DAILY_REWARDS[0];
-    state.coins += rw.coins; state.stats.totalCoinsEarned += rw.coins;
-    for (let i = 0; i < rw.boxes; i++) spawnBox();
-    state.daily.lastClaimDate = getTodayStr();
-    state.daily.day = curDay >= 7 ? 1 : curDay + 1;
-    audioEngine.sfxVip();
-    showToast(`+${fmt(rw.coins)} 💰 & +${rw.boxes} 📦`);
-    saveGame(); renderAll(); openGiftModal();
-  };
+  const btn = document.getElementById('btn-claim-daily');
+  if (btn) {
+    btn.disabled = !canClaim;
+    btn.textContent = canClaim ? t('🎁 Забрать подарок!', '🎁 Claim Reward!') : t('✅ Награда получена сегодня', '✅ Claimed Today');
+    btn.onclick = () => {
+      if (state.daily.lastClaimDate === getTodayStr()) return;
+      const rw = DAILY_REWARDS[curDay - 1] || DAILY_REWARDS[0];
+      state.coins += rw.coins; state.stats.totalCoinsEarned += rw.coins;
+      for (let i = 0; i < rw.boxes; i++) spawnBox();
+      state.daily.lastClaimDate = getTodayStr();
+      state.daily.day = curDay >= 7 ? 1 : curDay + 1;
+      audioEngine.sfxVip();
+      showToast(`+${fmt(rw.coins)} 💰 & +${rw.boxes} 📦`);
+      saveGame(); renderAll(); openGiftModal();
+    };
+  }
   document.getElementById('gift-modal').classList.add('open');
 }
 
-function openLeaderboardModal(fromGame = true) {
+function openLeaderboardModal() {
   setPaused(true);
-  const list = document.getElementById('leaderboard-list');
+  const list = document.getElementById('leaderboard-table');
   const myScore = Math.floor(state.stats.totalCoinsEarned || 0);
-  const bots = [
-    { name: 'Logist_Pro', score: 1850000 },
-    { name: 'Stepanych_Boss', score: 920000 },
-    { name: 'MegaHub_King', score: 410000 },
-    { name: 'ParcelQueen', score: 145000 },
-    { name: 'FastBox_99', score: 38000 },
-    { name: state.nickname || 'Player_PVZ', score: myScore, isMe: true }
+  const myUid = state.playerUid || 'me';
+
+  const renderRows = rows => {
+    if (!list) return;
+    list.innerHTML = rows.map((row, idx) => `
+      <div class="stat-item-row" style="${row.isMe ? 'border:2px solid #16a34a;background:#dcfce7;' : ''}">
+        <span>#${row.rank || (idx + 1)} ${row.name}</span>
+        <span style="color:#15803d;">${fmt(row.score)} 💰</span>
+      </div>
+    `).join('');
+  };
+
+  const fallbackRows = [
+    { uid: 'b1', name: 'Logist_Pro', score: 1850000 },
+    { uid: 'b2', name: 'Stepanych_Boss', score: 920000 },
+    { uid: 'b3', name: 'MegaHub_King', score: 410000 },
+    { uid: 'b4', name: 'ParcelQueen', score: 145000 },
+    { uid: 'b5', name: 'FastBox_99', score: 38000 },
+    { uid: myUid, name: state.nickname || makeDefaultNick(), score: myScore, isMe: true }
   ].sort((a, b) => b.score - a.score);
 
-  list.innerHTML = bots.map((row, idx) => `
-    <div class="stat-item-row" style="${row.isMe ? 'border:2px solid #16a34a;background:#dcfce7;' : ''}">
-      <span>#${idx + 1} ${row.name}</span>
-      <span style="color:#15803d;">${fmt(row.score)} 💰</span>
-    </div>
-  `).join('');
+  renderRows(fallbackRows);
   document.getElementById('leaderboard-modal').classList.add('open');
+
+  if (yandexLeaderboards && typeof yandexLeaderboards.getLeaderboardEntries === 'function') {
+    yandexLeaderboards.getLeaderboardEntries('top_coins', { quantityTop: 10, includeUser: true }).then(res => {
+      if (res && Array.isArray(res.entries) && res.entries.length > 0) {
+        const yaRows = res.entries.map(e => ({
+          uid: e.player.uniqueID,
+          rank: e.rank,
+          name: e.player.publicName || ('Manager_' + e.player.uniqueID.slice(0, 4)),
+          score: e.score,
+          isMe: e.player.uniqueID === myUid
+        }));
+        renderRows(yaRows);
+      }
+    }).catch(() => {});
+  }
 }
 
 function collectOfflineEarnings() {
@@ -889,7 +987,6 @@ function collectOfflineEarnings() {
   showToast(t('Пока вас не было: +', 'Offline income: +') + fmt(earned) + ' 💰');
   saveGame(); renderHud();
 }
-
 let activeCutscene = null;
 
 function advanceCutsceneByClick() {
@@ -941,6 +1038,7 @@ function playPvzCutscene(pvzLvl, onDone = null) {
   renderCutsceneStep();
   document.getElementById('cutscene-modal').classList.add('open');
 }
+
 function setPaused(val) {
   isPaused = val;
   if (!val) lastTick = performance.now();
@@ -957,70 +1055,35 @@ function gameLoop(now) {
 
   if (!isPaused && state.storyId) {
     state.stats.playTimeSec = (state.stats.playTimeSec || 0) + dt;
-
+    if (state.comboTimer > 0) {
+      state.comboTimer -= dt;
+      if (state.comboTimer <= 0) state.comboCount = 0;
+    }
     state.spawnTimer += dt;
     const interval = getSpawnInterval();
-    const fillPct = Math.min(100, (state.spawnTimer / interval) * 100);
-    const bar = document.getElementById('auto-spawn-bar');
-    if (bar) bar.style.width = fillPct + '%';
-
-    if (state.spawnTimer >= interval) {
-      state.spawnTimer = 0;
-      spawnBox();
-    }
+    const bar = document.getElementById('spawn-progress');
+    if (bar) bar.style.width = Math.min(100, (state.spawnTimer / interval) * 100) + '%';
+    if (state.spawnTimer >= interval) { state.spawnTimer = 0; spawnBox(); }
 
     state.clientTimer += dt;
-    if (state.clients.length < 3 && state.clientTimer >= 3.2) {
-      state.clientTimer = 0;
-      spawnClient();
-    }
+    if (state.clients.length < 3 && state.clientTimer >= 3.2) { state.clientTimer = 0; spawnClient(); }
 
     let clientsChanged = false;
     for (let i = state.clients.length - 1; i >= 0; i--) {
       state.clients[i].patience -= dt;
-      if (state.clients[i].patience <= 0) {
-        state.clients.splice(i, 1);
-        clientsChanged = true;
-      }
+      if (state.clients[i].patience <= 0) { state.clients.splice(i, 1); clientsChanged = true; }
     }
-
     if (Date.now() < state.boosts.droneUntil) {
       state.droneCooldown -= dt;
-      if (state.droneCooldown <= 0) {
-        state.droneCooldown = 0.85;
-        runAutoDroneStep();
-      }
+      if (state.droneCooldown <= 0) { state.droneCooldown = 0.85; runAutoDroneStep(); }
     }
-
     renderTimer += dt;
     if (clientsChanged || renderTimer >= 0.4) {
-      renderTimer = 0;
-      renderClients();
-      renderRightPanelAndShelf();
-      renderHud();
+      renderTimer = 0; renderClients(); renderRightPanelAndShelf(); renderHud();
     }
   }
   requestAnimationFrame(gameLoop);
 }
-
-bindClick('btn-upg-spawn', () => {
-  const cost = getSpawnBoxUpgradeCost();
-  if (state.coins < cost || state.upgrades.spawnLvl >= getPvzTier().maxItem) return;
-  state.coins -= cost; state.upgrades.spawnLvl++;
-  audioEngine.sfxClick(); saveGame(); renderAll();
-});
-bindClick('btn-upg-auto', () => {
-  const cost = getAutoUpgradeCost();
-  if (state.coins < cost || state.upgrades.autoLvl >= 8) return;
-  state.coins -= cost; state.upgrades.autoLvl++;
-  audioEngine.sfxClick(); saveGame(); renderAll();
-});
-bindClick('btn-upg-tip', () => {
-  const cost = getTipUpgradeCost();
-  if (state.coins < cost) return;
-  state.coins -= cost; state.upgrades.tipLvl++;
-  audioEngine.sfxClick(); saveGame(); renderAll();
-});
 let selectedStoryOnHome = 'car';
 
 function applyLanguage(lang) {
@@ -1078,7 +1141,7 @@ function openHomeScreen(allowContinue = false) {
 
 function startStoryGame(storyId, customNick = null) {
   const savedSettings = { ...state.settings };
-  const nickToUse = customNick || state.nickname || 'Player_PVZ';
+  const nickToUse = customNick || state.nickname || makeDefaultNick();
   localStorage.removeItem(SAVE_KEY);
   state = defaultState(storyId, nickToUse);
   state.settings = savedSettings;
@@ -1094,7 +1157,6 @@ function startStoryGame(storyId, customNick = null) {
   renderAll();
   playPvzCutscene(1);
 }
-
 ['car', 'flat', 'estate'].forEach(id => {
   bindClick('pick-story-' + id, () => {
     selectedStoryOnHome = id;
@@ -1110,13 +1172,14 @@ bindClick('btn-lang-en', () => applyLanguage('en'));
 bindClick('btn-start-game', () => {
   const nickInput = document.getElementById('input-nickname');
   const rawVal = nickInput ? nickInput.value : '';
-  const res = rawVal.trim() ? validateNickname(rawVal) : { ok: true, nick: 'Player_PVZ' };
+  const res = rawVal.trim() ? validateNickname(rawVal) : { ok: true, nick: makeDefaultNick() };
   const errEl = document.getElementById('nick-error');
   if (!res.ok) {
     if (errEl) { errEl.textContent = res.msg; errEl.style.display = 'block'; }
     return;
   }
   if (errEl) errEl.style.display = 'none';
+  localStorage.setItem('pvz_player_nick', res.nick);
   startStoryGame(selectedStoryOnHome, res.nick);
 });
 
@@ -1138,7 +1201,7 @@ bindClick('cutscene-modal', e => {
 });
 
 bindClick('btn-open-settings', () => openSettingsModal(false));
-bindClick('btn-game-settings', () => openSettingsModal(true));
+bindClick('btn-settings', () => openSettingsModal(true));
 bindClick('btn-close-settings', closeSettingsModal);
 bindClick('btn-resume-settings', closeSettingsModal);
 
@@ -1151,34 +1214,55 @@ if (chkSfx) chkSfx.onchange = e => { state.settings.sfxEnabled = e.target.checke
 const rngSfx = document.getElementById('rng-sfx');
 if (rngSfx) rngSfx.oninput = e => { state.settings.sfxVolume = Number(e.target.value); audioEngine.sfxClick(); saveGame(); };
 
-bindClick('btn-open-leaderboard', () => openLeaderboardModal(false));
-bindClick('btn-hud-leaderboard', () => openLeaderboardModal(true));
+bindClick('btn-open-leaderboard', openLeaderboardModal);
+bindClick('btn-leaderboard', openLeaderboardModal);
 bindClick('btn-close-leaderboard', () => {
   document.getElementById('leaderboard-modal').classList.remove('open');
   if (!document.getElementById('home-screen').classList.contains('open') && state.storyId) setPaused(false);
 });
 
-bindClick('btn-hud-gift', openGiftModal);
+bindClick('btn-daily-gift', openGiftModal);
 bindClick('btn-close-gift', () => { document.getElementById('gift-modal').classList.remove('open'); setPaused(false); });
-
-bindClick('dream-banner', e => { if (!e.target || e.target.id !== 'btn-dream-action') openDreamModal(); });
+bindClick('dream-mini-card', e => { if (!e.target || e.target.id !== 'btn-dream-mini') openDreamModal(); });
 bindClick('btn-close-dream', () => { document.getElementById('dream-modal').classList.remove('open'); setPaused(false); });
-bindClick('btn-dream-modal-action', handleDreamButtonClick);
+bindClick('btn-dream-buy', handleDreamButtonClick);
 
-bindClick('btn-pvz-upgrade', buyNextPvzLevel);
-bindClick('btn-dream-action', handleDreamButtonClick);
+bindClick('btn-upgrade-pvz', buyNextPvzLevel);
+bindClick('btn-dream-mini', handleDreamButtonClick);
 bindClick('btn-quest-claim', claimQuestReward);
 bindClick('btn-fast-box', () => { if (!spawnBox()) showToast(t('Склад забит!', 'Storage is full!')); });
-bindClick('btn-hud-plus', () => { if (!spawnBox()) showToast(t('Склад забит!', 'Storage is full!')); });
+bindClick('btn-ad-coins', () => showRewardedAd(() => {
+  const bonus = Math.max(100, Math.round(150 * getIncomeMultiplier()));
+  state.coins += bonus; state.stats.totalCoinsEarned += bonus;
+  showToast('+' + fmt(bonus) + ' 💰'); renderAll();
+}));
 bindClick('btn-ad-x2', () => showRewardedAd(() => { state.boosts.x2Until = Date.now() + 60000; showToast('x2 (60s)!'); renderAll(); }));
 bindClick('btn-ad-drone', () => showRewardedAd(() => { state.boosts.droneUntil = Date.now() + 30000; state.droneCooldown = 0; showToast('🤖 (30s)!'); renderAll(); }));
 
-function askNewGame() {
+bindClick('btn-upg-spawn', () => {
+  const cost = getSpawnBoxUpgradeCost();
+  if (state.coins < cost || state.upgrades.spawnLvl >= getPvzTier().maxItem) return;
+  state.coins -= cost; state.upgrades.spawnLvl++;
+  audioEngine.sfxClick(); saveGame(); renderAll();
+});
+bindClick('btn-upg-auto', () => {
+  const cost = getAutoUpgradeCost();
+  if (state.coins < cost || state.upgrades.autoLvl >= 8) return;
+  state.coins -= cost; state.upgrades.autoLvl++;
+  audioEngine.sfxClick(); saveGame(); renderAll();
+});
+bindClick('btn-upg-tip', () => {
+  const cost = getTipUpgradeCost();
+  if (state.coins < cost) return;
+  state.coins -= cost; state.upgrades.tipLvl++;
+  audioEngine.sfxClick(); saveGame(); renderAll();
+});
+
+bindClick('btn-new-game', () => {
   if (!confirm(t('Вернуться на главную и начать новую игру?', 'Return to Home and start a new game?'))) return;
   document.getElementById('settings-modal').classList.remove('open');
   openHomeScreen(false);
-}
-bindClick('btn-new-game', askNewGame);
+});
 
 applyLanguage(currentLang);
 if (loadGame()) { renderAll(); openHomeScreen(true); } else { openHomeScreen(false); }
