@@ -433,3 +433,76 @@ button, input { font-family: 'Rubik', 'Nunito', sans-serif; }
   .upg-card-sub { display: none; }
   .btn-upg-buy { font-size: 9.5px; padding: 2px 4px; }
 }
+/* Округлый казуальный шрифт как в Острове слияний */
+html, body, button, input {
+  font-family: 'Balsamiq Sans', 'Nunito', cursive, sans-serif !important;
+}
+
+/* Аватар гостя: виден целиком без обрезки + крупный товар в правом нижнем углу */
+.client-card {
+  padding: 5px !important;
+  overflow: hidden !important;
+}
+.client-portrait {
+  flex: 1 !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  border-radius: 11px !important;
+  border: 2px solid #9c6631 !important;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 250, 240, 0.55), rgba(156, 102, 49, 0.25)) !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+}
+.client-avatar-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important; /* персонаж виден полностью, без обрезки по бокам и снизу */
+  object-position: bottom center !important;
+  transform: none !important;
+}
+
+/* Награда слева внизу карточки */
+.client-reward-corner {
+  position: absolute;
+  left: 8px;
+  bottom: 11px;
+  z-index: 4;
+  background: rgba(253, 246, 231, 0.95);
+  border: 1.5px solid #9c6631;
+  border-radius: 9px;
+  padding: 2px 7px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #b45309;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  box-shadow: 0 2px 5px rgba(45, 22, 8, 0.3);
+  pointer-events: none;
+}
+
+/* Крупный желаемый товар в правом нижнем углу карточки */
+.client-want-corner {
+  position: absolute;
+  right: 4px;
+  bottom: 8px;
+  z-index: 5;
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 3px 6px rgba(34, 18, 6, 0.55));
+  pointer-events: none;
+}
+.client-want-corner .svg-item-wrap {
+  width: 54px !important;
+  height: 54px !important;
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .client-reward-corner { left: 5px; bottom: 8px; font-size: 9.5px; padding: 1px 5px; }
+  .client-want-corner, .client-want-corner .svg-item-wrap { width: 34px !important; height: 34px !important; right: 3px; bottom: 6px; }
+}
