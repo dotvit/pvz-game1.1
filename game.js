@@ -278,8 +278,8 @@ function getDreamVisualSvg(storyId, stage) {
   const totalStages = story.stages.length || 12;
   const safeStage = Math.min(totalStages, Math.max(0, stage));
 
-  const baseSrc = storyId + '_base.webp';
-  const currentSrc = safeStage === 0 ? baseSrc : storyId + '_' + safeStage + '.webp';
+  const baseSrc = 'dream_' + storyId + '_0.webp';
+  const currentSrc = safeStage === 0 ? baseSrc : 'dream_' + storyId + '_' + safeStage + '.webp';
 
   if (safeStage < totalStages) {
     const preloadImg = new Image();
