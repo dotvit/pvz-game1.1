@@ -85,6 +85,57 @@ function renderAvatarHtml(avatarData) {
 }
 
 function getMaxAllowedItemLvl(pvzLvl = 1) { return (PVZ_TIERS[Math.min(PVZ_TIERS.length - 1, pvzLvl)] || {}).maxItemLvl || 2; }
+const PVZ_CHAPTERS = {
+  1: {
+    img: 'story_pvz_1.webp', badgeRu: 'ГЛАВА 1 • СТАРЫЙ ГАРАЖ', badgeEn: 'CHAPTER 1 • OLD GARAGE',
+    lines: [
+      { ru: 'Ну что, напарник, вот наш первый пункт выдачи! Пока тут только старый гараж и пара полок.', en: 'Well partner, here is our first pickup point! Just an old garage and a couple of shelves for now.' },
+      { ru: 'Перетаскивай одинаковые посылки друг на друга — так мы укрупняем заказы для клиентов!', en: 'Drag matching parcels onto each other — that is how we upgrade orders for our customers!' },
+      { ru: 'Не заставляй гостей ждать у стойки. Заработаем монеты — переедем в место получше!', en: 'Do not keep guests waiting. Earn coins and we will move to a better spot!' }
+    ]
+  },
+  2: {
+    img: 'story_pvz_2.webp', badgeRu: 'ГЛАВА 2 • ПРОСТОРНЫЙ ПОДВАЛ', badgeEn: 'CHAPTER 2 • BASEMENT HUB',
+    lines: [
+      { ru: 'Очередь в гараж уже выстроилась до самой дороги! Пора расширяться.', en: 'The line outside the garage reaches the road! Time to expand.' },
+      { ru: 'Мы сняли просторное цокольное помещение с крепкими стеллажами. Места хватит всем!', en: 'We rented a spacious basement with sturdy racks. Plenty of room for everyone!' },
+      { ru: 'Теперь нам доверяют крупную бытовую технику — в заказах появились чайники!', en: 'Suppliers now trust us with appliances — kettles are unlocked in orders!' }
+    ]
+  },
+  3: {
+    img: 'story_pvz_3.webp', badgeRu: 'ГЛАВА 3 • ПАВИЛЬОН У МЕТРО', badgeEn: 'CHAPTER 3 • SUBWAY PAVILION',
+    lines: [
+      { ru: 'О твоём безупречном сервисе заговорил весь район. Пора выходить на свет!', en: 'The whole district talks about your great service. Time to step into the spotlight!' },
+      { ru: 'Светлый павильон с панорамными окнами у выхода из метро — поток гостей вырастет в разы.', en: 'A bright pavilion right at the subway exit — customer traffic is about to skyrocket.' },
+      { ru: 'К нам начали заходить щедрые VIP-клиенты, а на склад поступили мониторы!', en: 'Generous VIP guests are arriving, and monitors are now available!' }
+    ]
+  },
+  4: {
+    img: 'story_pvz_4.webp', badgeRu: 'ГЛАВА 4 • ТОЧКА В ЭЛИТНОМ ЖК', badgeEn: 'CHAPTER 4 • RESIDENTIAL TOWER',
+    lines: [
+      { ru: 'Конкуренты поставили через дорогу бездушный постамат, но жители ЖК выбрали наш живой сервис!', en: 'Rivals placed a soulless parcel locker across the street, but residents chose our warm service!' },
+      { ru: 'Открываем дизайнерский филиал прямо на первом этаже башни.', en: 'Opening our designer branch right on the ground floor of the tower.' },
+      { ru: 'Теперь в заказах доступны топовые смартфоны — держи марку!', en: 'Top-tier smartphones are now unlocked in orders — keep up the great work!' }
+    ]
+  },
+  5: {
+    img: 'story_pvz_5.webp', badgeRu: 'ГЛАВА 5 • ФЛАГМАН В ТЦ', badgeEn: 'CHAPTER 5 • MALL FLAGSHIP',
+    lines: [
+      { ru: 'О нашем ПВЗ вышел репортаж в городских новостях! Нас знает весь город.', en: 'Local news aired a story about our pickup point! The whole city knows us now.' },
+      { ru: 'Администрация главного ТЦ отдала нам центральный атриум со скоростными лентами.', en: 'The main mall gave us the central atrium with high-speed conveyor belts.' },
+      { ru: 'Ассортимент снова вырос: разблокированы электросамокаты!', en: 'Our catalog grew again: electric scooters are now unlocked!' }
+    ]
+  },
+  6: {
+    img: 'story_pvz_6.webp', badgeRu: 'ГЛАВА 6 • МЕГА-ХАБ БУДУЩЕГО', badgeEn: 'CHAPTER 6 • FUTURE MEGA-HUB',
+    lines: [
+      { ru: 'Стеклянный купол, рой дронов-доставщиков в небе и статус главного логистического хаба страны!', en: 'A glass dome, delivery drones in the sky, and the status of the country’s main logistics hub!' },
+      { ru: 'Мы прошли путь от старого гаража до вершины логистической империи.', en: 'We came all the way from an old garage to the top of a logistics empire.' },
+      { ru: 'Открыты все категории товаров, включая игровые ПК и домашние кинотеатры!', en: 'All item categories are unlocked, including gaming PCs and home theaters!' }
+    ]
+  }
+};
+
 const STORIES = {
   car: {
     id: 'car', name: 'Ретро-машина мечты', nameEn: 'Dream Retro Car', icon: '🚗',
