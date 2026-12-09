@@ -524,49 +524,66 @@ function gameLoop(ts) {
   }
   requestAnimationFrame(gameLoop);
 }
+function renderEnergyOnly() {
+  const fill = document.getElementById('conveyor-fill');
+  if (fill) fill.style.width = Math.min(100, (state.energy / state.maxEnergy) * 100) + '%';
+  const btnBox = document.getElementById('btn-fast-box');
+  if (btnBox) btnBox.textContent = `+1 (${state.energy}/${state.maxEnergy})`;
+}
 
-function renderEnergyOnly() { const el = document.getElementById('btn-gen-val'); if (el) el.textContent = '⚡ ' + state.energy + '/' + state.maxEnergy; }
 function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
 
 function renderAll() {
   if (!state.storyId) return;
+  if (state.cells.length < 16) state.cells = [...state.cells, ...Array(16 - state.cells.length).fill(null)];
   const story = STORIES[state.storyId] || STORIES.car;
   const tier = PVZ_TIERS[state.pvzLevel] || PVZ_TIERS[1];
-  setText('hud-coins', state.coins.toLocaleString('ru-RU'));
-  setText('hud-stars', state.stars.toLocaleString('ru-RU'));
-  setText('hud-pvz-lvl', t('Ур.', 'Lv.') + state.pvzLevel);
-  setText('pvz-badge-text', tierName(tier));
-  setText('quest-text', t('Смена: ', 'Shift: ') + state.dailyDone + '/' + state.dailyGoal);
-  const questFill = document.getElementById('quest-fill');
-  if (questFill) questFill.style.width = Math.min(100, (state.dailyDone / state.dailyGoal) * 100) + '%';
-  const bgImg = document.getElementById('pvz-bg-img');
-  if (bgImg && bgImg.getAttribute('src') !== tier.bg) bgImg.src = tier.bg;
+  const nextTier = PVZ_TIERS[state.pvzLevel + 1];
+
+  const bgLayer = document.getElementById('bg-layer');
+  if (bgLayer) bgLayer.className = 'bg-lvl-' + state.pvzLevel;
+
+  setText('coins-val', state.coins.toLocaleString('ru-RU'));
+  setText('pvz-location-name', `${t('ПВЗ УР.', 'HUB LV.')}${state.pvzLevel}: ${tierName(tier).toUpperCase()}`);
+  const nextCoins = nextTier ? nextTier.costCoins : tier.costCoins;
+  setText('rep-val', `${state.stars} ⭐`);
+  const repFill = document.getElementById('rep-fill');
+  if (repFill) repFill.style.width = (nextTier ? Math.min(100, (state.coins / nextCoins) * 100) : 100) + '%';
+
+  const btnPvz = document.getElementById('btn-pvz-upgrade');
+  if (btnPvz) {
+    if (!nextTier) { btnPvz.textContent = '🏢 MAX'; btnPvz.disabled = true; }
+    else { btnPvz.textContent = '🏢 ' + nextTier.costCoins + '🪙'; btnPvz.disabled = state.coins < nextTier.costCoins; }
+  }
+
+  setText('quest-title', `${t('Контракт', 'Contract')} • ${t('Смена', 'Shift')}`);
+  setText('quest-count', `${state.dailyDone} / ${state.dailyGoal}`);
+  const qFill = document.getElementById('quest-progress-fill');
+  if (qFill) qFill.style.width = Math.min(100, (state.dailyDone / state.dailyGoal) * 100) + '%';
+  const btnQuest = document.getElementById('btn-quest-claim');
+  if (btnQuest) {
+    const bonusCoins = 80 * state.pvzLevel + state.stageIndex * 25;
+    btnQuest.textContent = `+${bonusCoins} 💰`;
+    btnQuest.disabled = state.dailyDone < state.dailyGoal;
+  }
+
   const done = state.stageIndex >= story.stages.length;
   const curStage = done ? story.stages[story.stages.length - 1] : story.stages[state.stageIndex];
-  const dreamImg = document.getElementById('dream-stage-img');
-  if (dreamImg && dreamImg.getAttribute('src') !== curStage.img) dreamImg.src = curStage.img;
-  setText('dream-stage-name', done ? t('Мечта исполнена!', 'Dream Achieved!') : stageTitle(curStage));
-  setText('dream-stage-title', done ? t('Мечта исполнена!', 'Dream Achieved!') : stageTitle(curStage));
-  setText('dream-bonus-badge', '+' + (state.stageIndex * 8) + '% ' + t('доход', 'income'));
-  const dreamFill = document.getElementById('dream-progress-fill');
-  if (dreamFill) dreamFill.style.width = Math.min(100, (state.stageIndex / story.stages.length) * 100) + '%';
-  const btnDream = document.getElementById('btn-dream-build') || document.getElementById('btn-dream-upgrade');
+  const dreamPrev = document.getElementById('dream-side-preview');
+  if (dreamPrev) dreamPrev.innerHTML = `<img src="${curStage.img}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" />`;
+  setText('dream-title', done ? t('Мечта исполнена!', 'Dream Achieved!') : `${t('Этап', 'Stage')} ${state.stageIndex + 1}/12: ${stageTitle(curStage)}`);
+  const btnDream = document.getElementById('btn-dream-action');
   if (btnDream) {
-    if (done) { btnDream.textContent = '🏆 ' + t('Готово!', 'Done!'); btnDream.disabled = true; }
-    else { btnDream.innerHTML = UI_ICONS.star + ' ' + curStage.stars; btnDream.disabled = state.stars < curStage.stars; }
+    if (done) { btnDream.textContent = '🏆 MAX'; btnDream.disabled = true; }
+    else { btnDream.textContent = `${curStage.stars} ⭐`; btnDream.disabled = state.stars < curStage.stars; }
   }
+
   renderCustomers();
-  const ordersEl = document.getElementById('orders-list');
-  if (ordersEl) {
-    ordersEl.innerHTML = state.orders.map(o => {
-      const cfg = ITEMS_CONFIG[o.itemLvl];
-      return `<div class="order-card"><div class="order-item-icon">${getItemSvgHtml(o.itemLvl, true)}</div><div class="order-info"><div class="order-name">${itemName(cfg)} (Ур.${o.itemLvl})</div><div class="order-reward">+${o.rewardCoins}🪙 +${o.rewardStars}⭐</div></div></div>`;
-    }).join('');
-  }
-  const grid = document.getElementById('merge-grid');
+
+  const grid = document.getElementById('warehouse-grid');
   if (grid) {
     grid.innerHTML = '';
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 16; i++) {
       const cell = document.createElement('div');
       cell.className = 'cell'; cell.dataset.idx = i;
       const item = state.cells[i];
@@ -578,32 +595,43 @@ function renderAll() {
       grid.appendChild(cell);
     }
   }
+
   renderEnergyOnly();
-  ['gen', 'price', 'speed', 'drone'].forEach(type => {
-    const btn = document.getElementById('upg-' + type);
-    const cost = getUpgradeCost(type);
-    if (btn) { const costEl = btn.querySelector('.upg-cost'); if (costEl) costEl.textContent = cost + '🪙'; btn.disabled = state.coins < cost; }
-  });
-  setText('lvl-gen', t('Ур.', 'Lv.') + state.genLvl);
-  setText('lvl-price', t('Ур.', 'Lv.') + state.priceLvl);
-  setText('lvl-speed', t('Ур.', 'Lv.') + state.speedLvl);
-  setText('lvl-drone', state.droneLvl > 0 ? t('Ур.', 'Lv.') + state.droneLvl : t('Выкл', 'Off'));
-  const nextTier = PVZ_TIERS[state.pvzLevel + 1];
-  const btnPvz = document.getElementById('btn-pvz-upgrade');
-  if (btnPvz) {
-    if (!nextTier) { btnPvz.textContent = '🏢 MAX'; btnPvz.disabled = true; }
-    else { btnPvz.textContent = '🏢 ' + nextTier.costCoins + '🪙'; btnPvz.disabled = state.coins < nextTier.costCoins; }
+
+  const upgShelf = document.getElementById('upgrades-list');
+  if (upgShelf) {
+    const upgs = [
+      { id: 'gen', icon: '📦', name: t('Конвейер', 'Conveyor'), lvl: state.genLvl },
+      { id: 'price', icon: '💰', name: t('Наценка', 'Price +'), lvl: state.priceLvl },
+      { id: 'speed', icon: '⏱️', name: t('Сервис', 'Patience'), lvl: state.speedLvl },
+      { id: 'drone', icon: '🤖', name: t('Авто-дрон', 'Auto-Drone'), lvl: state.droneLvl }
+    ];
+    upgShelf.innerHTML = upgs.map(u => {
+      const cost = getUpgradeCost(u.id);
+      const canBuy = state.coins >= cost;
+      return `<button id="upg-${u.id}" class="upg-card" ${canBuy ? '' : 'disabled'}>
+        <div class="upg-top"><span>${u.icon} <b>${u.name}</b></span><span class="upg-lvl">${t('Ур.', 'Lv.')}${u.lvl}</span></div>
+        <div class="upg-cost">${cost.toLocaleString('ru-RU')} 🪙</div>
+      </button>`;
+    }).join('');
+    upgs.forEach(u => bindClick('upg-' + u.id, () => buyUpgrade(u.id)));
   }
 }
 function renderCustomers() {
-  const box = document.getElementById('customers-list') || document.getElementById('customers-row');
+  const box = document.getElementById('clients-row');
   if (!box) return;
-  box.innerHTML = state.customers.map(c => `<div class="customer-card ${c.isVip ? 'vip' : ''}" data-cid="${c.id}">${c.isVip ? '<span class="vip-tag">VIP</span>' : ''}<img src="${c.avatar}" class="customer-avatar" alt="" /><div class="customer-want">${getItemSvgHtml(c.itemLvl, true)}<span>Ур.${c.itemLvl}</span></div><div class="patience-bar"><div class="patience-fill" style="width:${Math.max(0, (c.patience / c.maxPatience) * 100)}%"></div></div></div>`).join('');
+  box.innerHTML = state.customers.map(c => `
+    <div class="customer-card client-card ${c.isVip ? 'vip' : ''}" data-cid="${c.id}">
+      ${c.isVip ? '<span class="vip-tag">VIP</span>' : ''}
+      <img src="${c.avatar}" class="customer-avatar client-avatar" alt="" />
+      <div class="customer-want client-want">${getItemSvgHtml(c.itemLvl, true)}<span>Ур.${c.itemLvl}</span></div>
+      <div class="patience-bar"><div class="patience-fill" style="width:${Math.max(0, (c.patience / c.maxPatience) * 100)}%"></div></div>
+    </div>`).join('');
 }
 
 function updateCustomerBars() {
   state.customers.forEach(c => {
-    const fill = document.querySelector(`.customer-card[data-cid="${c.id}"] .patience-fill`);
+    const fill = document.querySelector(`[data-cid="${c.id}"] .patience-fill`);
     if (fill) fill.style.width = Math.max(0, (c.patience / c.maxPatience) * 100) + '%';
   });
 }
@@ -615,7 +643,6 @@ function startStoryGame(storyId = selectedStoryChoice, customNick = null) {
   const nickInputEl = document.getElementById('input-nickname');
   const nickErrEl = document.getElementById('nick-error');
   const rawNick = (customNick !== null ? customNick : (nickInputEl?.value || state.playerNick || '')).trim();
-
   if (rawNick.length > 0 && rawNick.length < 3) {
     if (nickErrEl) nickErrEl.textContent = t('Минимум 3 символа', 'Minimum 3 characters');
     audioEngine.sfxError();
@@ -626,14 +653,13 @@ function startStoryGame(storyId = selectedStoryChoice, customNick = null) {
   const nickToUse = rawNick || (t('Менеджер_', 'Manager_') + Math.floor(1000 + Math.random() * 9000));
   state = {
     storyId, playerNick: nickToUse, stageIndex: 0, coins: 60, stars: 0, pvzLevel: 1,
-    cells: [{ lvl: 1 }, { lvl: 1 }, null, null, null, null, null, null, null, null, null, null],
+    cells: [{ lvl: 1 }, { lvl: 1 }, ...Array(14).fill(null)],
     genLvl: 1, priceLvl: 1, speedLvl: 1, energy: 15, maxEnergy: 15, energyRegenMs: 2500, lastEnergyTs: Date.now(),
     droneLvl: 0, droneTimer: 0, dailyGoal: 3, dailyDone: 0, customers: [], orders: [], vipSpawnTimer: 0,
     soundOn: state.soundOn, lastSaveTs: Date.now()
   };
   spawnCustomer(); spawnCustomer(); refillOrders();
-  const homeScreen = document.getElementById('home-screen');
-  if (homeScreen) homeScreen.classList.remove('open');
+  document.getElementById('home-screen')?.classList.remove('open');
   setPaused(false); saveGame(); renderAll();
   showToast('🎯 ' + nickToUse + ' — ' + storyName(STORIES[storyId]));
   playPvzStory(1);
@@ -673,30 +699,25 @@ function toggleGameLang() {
 }
 
 bindClick('btn-start-game', () => startStoryGame(selectedStoryChoice));
-bindClick('btn-continue-saved', () => {
-  document.getElementById('home-screen')?.classList.remove('open');
-  setPaused(false);
-  renderAll();
-});
-bindClick('btn-gen-box', generateBox);
-bindClick('upg-gen', () => buyUpgrade('gen'));
-bindClick('upg-price', () => buyUpgrade('price'));
-bindClick('upg-speed', () => buyUpgrade('speed'));
-bindClick('upg-drone', () => buyUpgrade('drone'));
+bindClick('btn-continue-saved', () => { document.getElementById('home-screen')?.classList.remove('open'); setPaused(false); renderAll(); });
+bindClick('btn-fast-box', generateBox);
+bindClick('btn-hud-plus', () => { state.coins += 1; audioEngine.sfxClick(); saveGame(); renderAll(); });
+bindClick('btn-quest-claim', () => { checkDailyQuest(); saveGame(); renderAll(); });
 bindClick('btn-pvz-upgrade', buyNextPvzLevel);
-bindClick('btn-dream-build', upgradeDreamStage);
-bindClick('btn-sound', () => { state.soundOn = !state.soundOn; const el = document.getElementById('btn-sound'); if (el) el.textContent = state.soundOn ? '🔊' : '🔇'; saveGame(); });
-bindClick('btn-lang', toggleGameLang);
+bindClick('btn-dream-action', upgradeDreamStage);
+bindClick('btn-ad-x2', () => { state.coins += 50; audioEngine.sfxCoin(); showToast('⚡ +50🪙 Бонус!'); saveGame(); renderAll(); });
+bindClick('btn-ad-drone', () => { if (state.droneLvl === 0) state.droneLvl = 1; runDroneStep(); audioEngine.sfxCoin(); showToast('🤖 Авто-дрон запущен!'); saveGame(); renderAll(); });
+bindClick('btn-hud-gift', () => { setPaused(true); document.getElementById('gift-modal')?.classList.add('open'); });
 bindClick('btn-lang-toggle', toggleGameLang);
-bindClick('btn-settings', () => document.getElementById('settings-modal')?.classList.add('open'));
+bindClick('btn-game-settings', () => document.getElementById('settings-modal')?.classList.add('open'));
 bindClick('btn-open-settings', () => document.getElementById('settings-modal')?.classList.add('open'));
 bindClick('btn-close-settings', () => document.getElementById('settings-modal')?.classList.remove('open'));
-bindClick('btn-leaderboard', openLeaderboardModal);
+bindClick('btn-hud-leaderboard', openLeaderboardModal);
 bindClick('btn-open-leaderboard', openLeaderboardModal);
 bindClick('btn-close-lb', () => document.getElementById('leaderboard-modal')?.classList.remove('open'));
 bindClick('btn-reset-save', () => { localStorage.removeItem(SAVE_KEY); location.reload(); });
 bindClick('btn-close-gift', () => { document.getElementById('gift-modal')?.classList.remove('open'); setPaused(false); });
-bindClick('btn-claim-gift', () => { document.getElementById('gift-modal')?.classList.remove('open'); setPaused(false); });
+bindClick('btn-claim-gift', () => { state.coins += 100; audioEngine.sfxCoin(); document.getElementById('gift-modal')?.classList.remove('open'); setPaused(false); saveGame(); renderAll(); });
 
 const storyBox = document.querySelector('.story-comic-box');
 if (storyBox) storyBox.addEventListener('click', advanceStory);
@@ -709,7 +730,6 @@ window.addEventListener('keydown', e => { if (e.code === 'Space' && activeStory)
   const homeScreen = document.getElementById('home-screen');
   const langBtn = document.getElementById('btn-lang-toggle');
   if (langBtn) langBtn.textContent = currentLang.toUpperCase();
-
   if (loadGame()) {
     const nickInput = document.getElementById('input-nickname');
     if (nickInput && state.playerNick) nickInput.value = state.playerNick;
@@ -722,3 +742,4 @@ window.addEventListener('keydown', e => { if (e.code === 'Space' && activeStory)
   if (homeScreen) homeScreen.classList.add('open');
   requestAnimationFrame(gameLoop);
 })();
+
