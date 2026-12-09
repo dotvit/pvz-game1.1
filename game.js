@@ -608,10 +608,22 @@ function updateCustomerBars() {
   });
 }
 
-function startStoryGame(storyId, customNick = null) {
+let selectedStoryChoice = 'car';
+
+function startStoryGame(storyId = selectedStoryChoice, customNick = null) {
   if (!STORIES[storyId]) storyId = 'car';
-  const nickInput = document.getElementById('nick-input')?.value?.trim();
-  const nickToUse = customNick || nickInput || state.playerNick || (t('Менеджер_', 'Manager_') + Math.floor(1000 + Math.random() * 9000));
+  const nickInputEl = document.getElementById('input-nickname');
+  const nickErrEl = document.getElementById('nick-error');
+  const rawNick = (customNick !== null ? customNick : (nickInputEl?.value || state.playerNick || '')).trim();
+
+  if (rawNick.length > 0 && rawNick.length < 3) {
+    if (nickErrEl) nickErrEl.textContent = t('Минимум 3 символа', 'Minimum 3 characters');
+    audioEngine.sfxError();
+    return;
+  }
+  if (nickErrEl) nickErrEl.textContent = '';
+
+  const nickToUse = rawNick || (t('Менеджер_', 'Manager_') + Math.floor(1000 + Math.random() * 9000));
   state = {
     storyId, playerNick: nickToUse, stageIndex: 0, coins: 60, stars: 0, pvzLevel: 1,
     cells: [{ lvl: 1 }, { lvl: 1 }, null, null, null, null, null, null, null, null, null, null],
@@ -620,20 +632,52 @@ function startStoryGame(storyId, customNick = null) {
     soundOn: state.soundOn, lastSaveTs: Date.now()
   };
   spawnCustomer(); spawnCustomer(); refillOrders();
-  const startModal = document.getElementById('start-modal') || document.querySelector('.story-card')?.closest('.modal-overlay');
-  if (startModal) startModal.classList.remove('open');
+  const homeScreen = document.getElementById('home-screen');
+  if (homeScreen) homeScreen.classList.remove('open');
   setPaused(false); saveGame(); renderAll();
   showToast('🎯 ' + nickToUse + ' — ' + storyName(STORIES[storyId]));
   playPvzStory(1);
 }
 
 function renderStartStories() {
-  const keys = ['car', 'flat', 'estate'];
-  document.querySelectorAll('.story-card').forEach((card, idx) => {
-    card.onclick = () => { const id = card.dataset.story || card.dataset.id || card.dataset.dream || keys[idx] || 'car'; startStoryGame(id); };
+  const map = { 'pick-story-car': 'car', 'pick-story-flat': 'flat', 'pick-story-estate': 'estate' };
+  Object.entries(map).forEach(([elId, storyId]) => {
+    const card = document.getElementById(elId);
+    if (!card) return;
+    card.onclick = () => {
+      selectedStoryChoice = storyId;
+      document.querySelectorAll('.story-card').forEach(c => c.classList.remove('selected-story'));
+      card.classList.add('selected-story');
+      audioEngine.sfxClick();
+    };
   });
 }
 
+function openLeaderboardModal() {
+  const list = [
+    { name: 'Алексей К.', score: 48200 }, { name: 'Марина ПВЗ', score: 31500 },
+    { name: state.playerNick || t('Вы', 'You'), score: state.stars * 100 + state.coins, me: true },
+    { name: 'Дмитрий В.', score: 4900 }
+  ].sort((a, b) => b.score - a.score);
+  const lbEl = document.getElementById('leaderboard-list');
+  if (lbEl) lbEl.innerHTML = list.map((r, i) => `<div class="lb-row ${r.me ? 'me' : ''}"><span>#${i + 1} ${r.name}</span><span>${r.score.toLocaleString('ru-RU')} ⭐</span></div>`).join('');
+  document.getElementById('leaderboard-modal')?.classList.add('open');
+}
+
+function toggleGameLang() {
+  currentLang = currentLang === 'ru' ? 'en' : 'ru';
+  localStorage.setItem('pvz_lang', currentLang);
+  const langBtn = document.getElementById('btn-lang-toggle');
+  if (langBtn) langBtn.textContent = currentLang.toUpperCase();
+  renderAll();
+}
+
+bindClick('btn-start-game', () => startStoryGame(selectedStoryChoice));
+bindClick('btn-continue-saved', () => {
+  document.getElementById('home-screen')?.classList.remove('open');
+  setPaused(false);
+  renderAll();
+});
 bindClick('btn-gen-box', generateBox);
 bindClick('upg-gen', () => buyUpgrade('gen'));
 bindClick('upg-price', () => buyUpgrade('price'));
@@ -642,15 +686,13 @@ bindClick('upg-drone', () => buyUpgrade('drone'));
 bindClick('btn-pvz-upgrade', buyNextPvzLevel);
 bindClick('btn-dream-build', upgradeDreamStage);
 bindClick('btn-sound', () => { state.soundOn = !state.soundOn; const el = document.getElementById('btn-sound'); if (el) el.textContent = state.soundOn ? '🔊' : '🔇'; saveGame(); });
-bindClick('btn-lang', () => { currentLang = currentLang === 'ru' ? 'en' : 'ru'; localStorage.setItem('pvz_lang', currentLang); renderAll(); });
+bindClick('btn-lang', toggleGameLang);
+bindClick('btn-lang-toggle', toggleGameLang);
 bindClick('btn-settings', () => document.getElementById('settings-modal')?.classList.add('open'));
+bindClick('btn-open-settings', () => document.getElementById('settings-modal')?.classList.add('open'));
 bindClick('btn-close-settings', () => document.getElementById('settings-modal')?.classList.remove('open'));
-bindClick('btn-leaderboard', () => {
-  const list = [{ name: 'Алексей К.', score: 48200 }, { name: 'Марина ПВЗ', score: 31500 }, { name: state.playerNick || t('Вы', 'You'), score: state.stars * 100 + state.coins, me: true }, { name: 'Дмитрий В.', score: 4900 }].sort((a, b) => b.score - a.score);
-  const lbEl = document.getElementById('leaderboard-list');
-  if (lbEl) lbEl.innerHTML = list.map((r, i) => `<div class="lb-row ${r.me ? 'me' : ''}"><span>#${i + 1} ${r.name}</span><span>${r.score.toLocaleString('ru-RU')} ⭐</span></div>`).join('');
-  document.getElementById('leaderboard-modal')?.classList.add('open');
-});
+bindClick('btn-leaderboard', openLeaderboardModal);
+bindClick('btn-open-leaderboard', openLeaderboardModal);
 bindClick('btn-close-lb', () => document.getElementById('leaderboard-modal')?.classList.remove('open'));
 bindClick('btn-reset-save', () => { localStorage.removeItem(SAVE_KEY); location.reload(); });
 bindClick('btn-close-gift', () => { document.getElementById('gift-modal')?.classList.remove('open'); setPaused(false); });
@@ -664,14 +706,19 @@ window.addEventListener('keydown', e => { if (e.code === 'Space' && activeStory)
 (async function bootstrap() {
   await initYandexSDK();
   renderStartStories();
-  const startModal = document.getElementById('start-modal') || document.querySelector('.story-card')?.closest('.modal-overlay');
+  const homeScreen = document.getElementById('home-screen');
+  const langBtn = document.getElementById('btn-lang-toggle');
+  if (langBtn) langBtn.textContent = currentLang.toUpperCase();
+
   if (loadGame()) {
-    if (startModal) startModal.classList.remove('open');
+    const nickInput = document.getElementById('input-nickname');
+    if (nickInput && state.playerNick) nickInput.value = state.playerNick;
+    const btnContinue = document.getElementById('btn-continue-saved');
+    if (btnContinue) btnContinue.style.display = 'block';
     if (!state.customers.length) { spawnCustomer(); spawnCustomer(); }
     if (!state.orders.length) refillOrders();
     renderAll();
-  } else {
-    if (startModal) startModal.classList.add('open');
   }
+  if (homeScreen) homeScreen.classList.add('open');
   requestAnimationFrame(gameLoop);
 })();
