@@ -21,10 +21,7 @@ function showToast(msg) {
   el._t = setTimeout(() => el.classList.remove('show'), 2400);
 }
 
-function bindClick(id, handler) {
-  const el = document.getElementById(id);
-  if (el) el.onclick = handler;
-}
+function bindClick(id, handler) { const el = document.getElementById(id); if (el) el.onclick = handler; }
 
 const SVG_ICONS = {
   1: `<svg viewBox="0 0 64 64" fill="none"><rect x="6" y="14" width="52" height="36" rx="6" fill="#FDE68A" stroke="#92400E" stroke-width="3"/><path d="M8 16L32 35L56 16" stroke="#92400E" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="34" r="6" fill="#EF4444" stroke="#7F1D1D" stroke-width="2"/><rect x="13" y="40" width="14" height="4" rx="2" fill="#D97706"/></svg>`,
@@ -43,9 +40,7 @@ function getItemSvgHtml(lvl, isMini = false) {
   return '<span class="' + wrapClass + '"><img src="item_' + lvl + '.webp" alt="" onerror="this.parentElement.innerHTML=\'' + fallbackSvg + '\'" /></span>';
 }
 
-const UI_ICONS = {
-  star: '<img src="icon_star.webp" alt="" class="ui-inline-icon" onerror="this.outerHTML=\'⭐\'" />'
-};
+const UI_ICONS = { star: '<img src="icon_star.webp" alt="" class="ui-inline-icon" onerror="this.outerHTML=\'⭐\'" />' };
 const ITEMS_CONFIG = {
   1: { name: 'Бандероль', nameEn: 'Parcel', basePrice: 12, stars: 1 },
   2: { name: 'Коробка', nameEn: 'Box', basePrice: 30, stars: 2 },
@@ -122,7 +117,6 @@ const PVZ_CHAPTERS = {
     ]
   }
 };
-
 let activeStory = null;
 
 function renderStoryStep() {
@@ -167,6 +161,7 @@ function playPvzStory(lvl) {
   renderStoryStep();
   document.getElementById('story-modal').classList.add('open');
 }
+
 const STORIES = {
   car: {
     id: 'car', name: 'Ретро-машина мечты', nameEn: 'Dream Retro Car', icon: '🚗',
@@ -278,6 +273,7 @@ const audioEngine = {
 };
 
 function saveGame() { state.lastSaveTs = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+
 function loadGame() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
@@ -296,7 +292,6 @@ function loadGame() {
     return true;
   } catch (e) { return false; }
 }
-
 function getPriceMult() { return (1 + (state.priceLvl - 1) * 0.25) * (1 + state.stageIndex * 0.08); }
 function getPatienceDuration() { return 24 + (state.speedLvl - 1) * 4; }
 function getGenSpawnLevel() { return Math.min(getMaxAllowedItemLvl(state.pvzLevel), state.genLvl >= 4 ? 2 : 1); }
@@ -347,6 +342,7 @@ function spawnCustomer(forceVip = false) {
     itemLvl, isVip, patience: maxPat, maxPatience: maxPat
   });
 }
+
 function refillOrders() {
   const maxLvl = getMaxAllowedItemLvl(state.pvzLevel);
   const existingLvls = new Set(state.orders.map(o => o.itemLvl));
@@ -457,7 +453,6 @@ function handleCellPointerDown(e, idx) {
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
 }
-
 function moveGhost(x, y) {
   if (!ghostEl) return;
   ghostEl.style.left = (x - ghostEl.offsetWidth / 2) + 'px';
@@ -470,10 +465,7 @@ function moveGhost(x, y) {
 function dropOnCell(from, to) {
   const a = state.cells[from], b = state.cells[to];
   if (!a) return;
-  if (!b) {
-    state.cells[to] = a; state.cells[from] = null;
-    audioEngine.sfxClick(); saveGame(); renderAll(); return;
-  }
+  if (!b) { state.cells[to] = a; state.cells[from] = null; audioEngine.sfxClick(); saveGame(); renderAll(); return; }
   if (a.lvl === b.lvl) {
     const maxAllowed = getMaxAllowedItemLvl(state.pvzLevel);
     if (a.lvl >= maxAllowed) {
@@ -489,10 +481,7 @@ function dropOnCell(from, to) {
       const targetCell = document.querySelector(`.cell[data-idx="${to}"]`);
       if (targetCell) { targetCell.classList.add('merge-pop'); setTimeout(() => targetCell.classList.remove('merge-pop'), 260); }
     }
-  } else {
-    state.cells[to] = a; state.cells[from] = b;
-    audioEngine.sfxClick(); saveGame(); renderAll();
-  }
+  } else { state.cells[to] = a; state.cells[from] = b; audioEngine.sfxClick(); saveGame(); renderAll(); }
 }
 
 function setPaused(val) { isPaused = val; }
@@ -503,10 +492,7 @@ function runDroneStep() {
   const byLvl = {};
   state.cells.forEach((c, i) => { if (c && c.lvl < maxAllowed) (byLvl[c.lvl] = byLvl[c.lvl] || []).push(i); });
   for (const lvlStr of Object.keys(byLvl).sort((a, b) => Number(b) - Number(a))) {
-    if (byLvl[lvlStr].length >= 2) {
-      dropOnCell(byLvl[lvlStr][0], byLvl[lvlStr][1]);
-      return;
-    }
+    if (byLvl[lvlStr].length >= 2) { dropOnCell(byLvl[lvlStr][0], byLvl[lvlStr][1]); return; }
   }
   const freeCount = state.cells.filter(c => !c).length;
   if (freeCount >= 2 && state.energy > 2) generateBox();
@@ -515,11 +501,9 @@ function gameLoop(ts) {
   if (!lastFrameTs) lastFrameTs = ts;
   const dt = Math.min(0.25, (ts - lastFrameTs) / 1000);
   lastFrameTs = ts;
-
   if (!isPaused && state.storyId) {
     if (state.energy < state.maxEnergy && Date.now() - state.lastEnergyTs >= state.energyRegenMs) {
-      state.energy++; state.lastEnergyTs = Date.now();
-      renderEnergyOnly();
+      state.energy++; state.lastEnergyTs = Date.now(); renderEnergyOnly();
     }
     if (state.droneLvl > 0) {
       const interval = Math.max(1.8, 6.5 - state.droneLvl * 0.7);
@@ -538,21 +522,16 @@ function gameLoop(ts) {
     if (state.customers.length < 3 && Math.random() < dt * 0.45) { spawnCustomer(); renderCustomers(); }
     updateCustomerBars();
   }
-  rafId = requestAnimationFrame(gameLoop);
+  requestAnimationFrame(gameLoop);
 }
 
-function renderEnergyOnly() {
-  const el = document.getElementById('btn-gen-val');
-  if (el) el.textContent = '⚡ ' + state.energy + '/' + state.maxEnergy;
-}
-
+function renderEnergyOnly() { const el = document.getElementById('btn-gen-val'); if (el) el.textContent = '⚡ ' + state.energy + '/' + state.maxEnergy; }
 function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
 
 function renderAll() {
   if (!state.storyId) return;
   const story = STORIES[state.storyId] || STORIES.car;
   const tier = PVZ_TIERS[state.pvzLevel] || PVZ_TIERS[1];
-
   setText('hud-coins', state.coins.toLocaleString('ru-RU'));
   setText('hud-stars', state.stars.toLocaleString('ru-RU'));
   setText('hud-pvz-lvl', t('Ур.', 'Lv.') + state.pvzLevel);
@@ -562,7 +541,6 @@ function renderAll() {
   if (questFill) questFill.style.width = Math.min(100, (state.dailyDone / state.dailyGoal) * 100) + '%';
   const bgImg = document.getElementById('pvz-bg-img');
   if (bgImg && bgImg.getAttribute('src') !== tier.bg) bgImg.src = tier.bg;
-
   const done = state.stageIndex >= story.stages.length;
   const curStage = done ? story.stages[story.stages.length - 1] : story.stages[state.stageIndex];
   const dreamImg = document.getElementById('dream-stage-img');
@@ -572,13 +550,11 @@ function renderAll() {
   setText('dream-bonus-badge', '+' + (state.stageIndex * 8) + '% ' + t('доход', 'income'));
   const dreamFill = document.getElementById('dream-progress-fill');
   if (dreamFill) dreamFill.style.width = Math.min(100, (state.stageIndex / story.stages.length) * 100) + '%';
-
   const btnDream = document.getElementById('btn-dream-build') || document.getElementById('btn-dream-upgrade');
   if (btnDream) {
     if (done) { btnDream.textContent = '🏆 ' + t('Готово!', 'Done!'); btnDream.disabled = true; }
     else { btnDream.innerHTML = UI_ICONS.star + ' ' + curStage.stars; btnDream.disabled = state.stars < curStage.stars; }
   }
-
   renderCustomers();
   const ordersEl = document.getElementById('orders-list');
   if (ordersEl) {
@@ -587,7 +563,6 @@ function renderAll() {
       return `<div class="order-card"><div class="order-item-icon">${getItemSvgHtml(o.itemLvl, true)}</div><div class="order-info"><div class="order-name">${itemName(cfg)} (Ур.${o.itemLvl})</div><div class="order-reward">+${o.rewardCoins}🪙 +${o.rewardStars}⭐</div></div></div>`;
     }).join('');
   }
-
   const grid = document.getElementById('merge-grid');
   if (grid) {
     grid.innerHTML = '';
@@ -603,22 +578,16 @@ function renderAll() {
       grid.appendChild(cell);
     }
   }
-
   renderEnergyOnly();
   ['gen', 'price', 'speed', 'drone'].forEach(type => {
     const btn = document.getElementById('upg-' + type);
     const cost = getUpgradeCost(type);
-    if (btn) {
-      const costEl = btn.querySelector('.upg-cost');
-      if (costEl) costEl.textContent = cost + '🪙';
-      btn.disabled = state.coins < cost;
-    }
+    if (btn) { const costEl = btn.querySelector('.upg-cost'); if (costEl) costEl.textContent = cost + '🪙'; btn.disabled = state.coins < cost; }
   });
   setText('lvl-gen', t('Ур.', 'Lv.') + state.genLvl);
   setText('lvl-price', t('Ур.', 'Lv.') + state.priceLvl);
   setText('lvl-speed', t('Ур.', 'Lv.') + state.speedLvl);
   setText('lvl-drone', state.droneLvl > 0 ? t('Ур.', 'Lv.') + state.droneLvl : t('Выкл', 'Off'));
-
   const nextTier = PVZ_TIERS[state.pvzLevel + 1];
   const btnPvz = document.getElementById('btn-pvz-upgrade');
   if (btnPvz) {
@@ -626,17 +595,10 @@ function renderAll() {
     else { btnPvz.textContent = '🏢 ' + nextTier.costCoins + '🪙'; btnPvz.disabled = state.coins < nextTier.costCoins; }
   }
 }
-
 function renderCustomers() {
   const box = document.getElementById('customers-list') || document.getElementById('customers-row');
   if (!box) return;
-  box.innerHTML = state.customers.map(c => `
-    <div class="customer-card ${c.isVip ? 'vip' : ''}" data-cid="${c.id}">
-      ${c.isVip ? '<span class="vip-tag">VIP</span>' : ''}
-      <img src="${c.avatar}" class="customer-avatar" alt="" />
-      <div class="customer-want">${getItemSvgHtml(c.itemLvl, true)}<span>Ур.${c.itemLvl}</span></div>
-      <div class="patience-bar"><div class="patience-fill" style="width:${Math.max(0, (c.patience / c.maxPatience) * 100)}%"></div></div>
-    </div>`).join('');
+  box.innerHTML = state.customers.map(c => `<div class="customer-card ${c.isVip ? 'vip' : ''}" data-cid="${c.id}">${c.isVip ? '<span class="vip-tag">VIP</span>' : ''}<img src="${c.avatar}" class="customer-avatar" alt="" /><div class="customer-want">${getItemSvgHtml(c.itemLvl, true)}<span>Ур.${c.itemLvl}</span></div><div class="patience-bar"><div class="patience-fill" style="width:${Math.max(0, (c.patience / c.maxPatience) * 100)}%"></div></div></div>`).join('');
 }
 
 function updateCustomerBars() {
@@ -668,10 +630,7 @@ function startStoryGame(storyId, customNick = null) {
 function renderStartStories() {
   const keys = ['car', 'flat', 'estate'];
   document.querySelectorAll('.story-card').forEach((card, idx) => {
-    card.onclick = () => {
-      const id = card.dataset.story || card.dataset.id || card.dataset.dream || keys[idx] || 'car';
-      startStoryGame(id);
-    };
+    card.onclick = () => { const id = card.dataset.story || card.dataset.id || card.dataset.dream || keys[idx] || 'car'; startStoryGame(id); };
   });
 }
 
@@ -687,11 +646,7 @@ bindClick('btn-lang', () => { currentLang = currentLang === 'ru' ? 'en' : 'ru'; 
 bindClick('btn-settings', () => document.getElementById('settings-modal')?.classList.add('open'));
 bindClick('btn-close-settings', () => document.getElementById('settings-modal')?.classList.remove('open'));
 bindClick('btn-leaderboard', () => {
-  const list = [
-    { name: 'Алексей К.', score: 48200 }, { name: 'Марина ПВЗ', score: 31500 },
-    { name: state.playerNick || t('Вы', 'You'), score: state.stars * 100 + state.coins, me: true },
-    { name: 'Дмитрий В.', score: 4900 }
-  ].sort((a, b) => b.score - a.score);
+  const list = [{ name: 'Алексей К.', score: 48200 }, { name: 'Марина ПВЗ', score: 31500 }, { name: state.playerNick || t('Вы', 'You'), score: state.stars * 100 + state.coins, me: true }, { name: 'Дмитрий В.', score: 4900 }].sort((a, b) => b.score - a.score);
   const lbEl = document.getElementById('leaderboard-list');
   if (lbEl) lbEl.innerHTML = list.map((r, i) => `<div class="lb-row ${r.me ? 'me' : ''}"><span>#${i + 1} ${r.name}</span><span>${r.score.toLocaleString('ru-RU')} ⭐</span></div>`).join('');
   document.getElementById('leaderboard-modal')?.classList.add('open');
@@ -704,9 +659,7 @@ bindClick('btn-claim-gift', () => { document.getElementById('gift-modal')?.class
 const storyBox = document.querySelector('.story-comic-box');
 if (storyBox) storyBox.addEventListener('click', advanceStory);
 bindClick('btn-skip-story', e => { e.stopPropagation(); closeStoryModal(); });
-window.addEventListener('keydown', e => {
-  if (e.code === 'Space' && activeStory) { e.preventDefault(); advanceStory(); }
-});
+window.addEventListener('keydown', e => { if (e.code === 'Space' && activeStory) { e.preventDefault(); advanceStory(); } });
 
 (async function bootstrap() {
   await initYandexSDK();
@@ -720,5 +673,5 @@ window.addEventListener('keydown', e => {
   } else {
     if (startModal) startModal.classList.add('open');
   }
-  rafId = requestAnimationFrame(gameLoop);
+  requestAnimationFrame(gameLoop);
 })();
