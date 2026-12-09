@@ -1,3 +1,4 @@
+/* global YaGames */
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
 document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
@@ -233,9 +234,9 @@ let state = {
 let ysdk = null, ysdkPlayer = null, isPaused = false, pausedTime = 0, lastFrameTs = 0, rafId = null;
 
 async function initYandexSDK() {
-  if (typeof YaGames === 'undefined') return;
+  if (!window.YaGames) return;
   try {
-    ysdk = await YaGames.init();
+    ysdk = await window.YaGames.init();
     if (ysdk.environment?.i18n?.lang && !localStorage.getItem('pvz_lang')) {
       currentLang = ysdk.environment.i18n.lang === 'en' ? 'en' : 'ru';
     }
@@ -247,6 +248,7 @@ async function initYandexSDK() {
     ysdk.features?.LoadingAPI?.ready?.();
   } catch (e) {}
 }
+
 
 function tryShowInterstitial() {
   if (!ysdk?.adv?.showFullscreenAdv) return;
