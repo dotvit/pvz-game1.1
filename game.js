@@ -278,8 +278,8 @@ function getDreamVisualSvg(storyId, stage) {
   const totalStages = story.stages.length || 12;
   const safeStage = Math.min(totalStages, Math.max(0, stage));
 
-  const baseSrc = 'dream_' + storyId + '_0.webp';
-  const currentSrc = safeStage === 0 ? baseSrc : 'dream_' + storyId + '_' + safeStage + '.webp';
+  const baseSrc = storyId + '_base.webp';
+  const currentSrc = safeStage === 0 ? baseSrc : storyId + '_' + safeStage + '.webp';
 
   if (safeStage < totalStages) {
     const preloadImg = new Image();
@@ -294,7 +294,7 @@ function getDreamVisualSvg(storyId, stage) {
 
   return (
     '<div class="dream-layered-scene">' +
-      '<img src="' + baseSrc + '" alt="" class="dream-layer-img" style="z-index:1;" onerror="this.style.display=\'none\'" />' +
+      '<img src="' + baseSrc + '" alt="" class="dream-layer-img" style="z-index:1;" onerror="this.src=\'dream_' + storyId + '_final.webp\'" />' +
       '<img src="' + currentSrc + '" alt="" class="dream-layer-img" style="z-index:2;" onerror="this.style.display=\'none\'" />' +
       '<div class="dream-dots-bar">' + dotsHtml + '</div>' +
     '</div>'
@@ -341,6 +341,32 @@ function setPaused(paused) {
   saveGame();
 }
 
+function renderInlineStats() {
+  const s = state.stats, story = getStoryConfig();
+  const sumEl = document.getElementById('stats-summary');
+  const listEl = document.getElementById('stats-items-list');
+  if (!sumEl || !listEl) return;
+
+  sumEl.innerHTML =
+    '<div class="stat-card-mini"><span>' + t('Игрок', 'Player') + '</span><strong>' + (state.nickname || 'Guest') + '</strong></div>' +
+    '<div class="stat-card-mini"><span>' + t('Время в игре', 'Playtime') + '</span><strong>' + formatPlayTime(s.playTimeSec) + '</strong></div>' +
+    '<div class="stat-card-mini"><span>' + t('Заработано', 'Total Earned') + '</span><strong>' + s.totalCoinsEarned.toLocaleString() + ' ' + UI_ICONS.coin + '</strong></div>' +
+    '<div class="stat-card-mini"><span>' + t('Заказов выдано', 'Orders Served') + '</span><strong>' + s.totalServed + '</strong></div>' +
+    '<div class="stat-card-mini"><span>VIP</span><strong>' + s.vipServed + ' 👑</strong></div>' +
+    '<div class="stat-card-mini"><span>' + storyName(story) + '</span><strong>' + state.dreamStage + ' / ' + story.stages.length + '</strong></div>';
+
+  let itemsHtml = '';
+  for (let lvl = 1; lvl <= 8; lvl++) {
+    itemsHtml +=
+      '<div class="stat-item-tile">' +
+        '<div style="width:38px;height:38px;display:flex;align-items:center;justify-content:center;">' + getItemSvgHtml(lvl, false) + '</div>' +
+        '<div class="stat-item-tile-name">' + itemName(ITEMS_CONFIG[lvl]) + '</div>' +
+        '<div class="stat-item-tile-val">' + (s.itemsDelivered[lvl] || 0) + ' ' + t('шт.', 'pcs') + '</div>' +
+      '</div>';
+  }
+  listEl.innerHTML = itemsHtml;
+}
+
 function openSettingsModal(inGame = false) {
   if (inGame) setPaused(true);
   document.getElementById('chk-music').checked = state.settings.musicEnabled;
@@ -350,9 +376,16 @@ function openSettingsModal(inGame = false) {
 
   const hintEl = document.getElementById('pause-hint-text');
   const actionsEl = document.getElementById('ingame-settings-actions');
+  const statsSec = document.getElementById('inline-stats-section');
+  const titleEl = document.getElementById('settings-modal-title');
+
+  if (titleEl) titleEl.textContent = inGame ? t('⚙️ Настройки и Статистика', '⚙️ Settings & Stats') : t('⚙️ Настройки звука', '⚙️ Sound Settings');
   if (hintEl) hintEl.style.display = inGame ? 'block' : 'none';
   if (actionsEl) actionsEl.style.display = inGame ? 'flex' : 'none';
-
+  if (statsSec) {
+    statsSec.style.display = inGame ? 'block' : 'none';
+    if (inGame) renderInlineStats();
+  }
   document.getElementById('settings-modal').classList.add('open');
 }
 
@@ -361,10 +394,9 @@ function closeSettingsModal() {
   saveGame();
   const homeOpen = document.getElementById('home-screen').classList.contains('open');
   const dreamOpen = document.getElementById('dream-modal').classList.contains('open');
-  const statsOpen = document.getElementById('stats-modal').classList.contains('open');
   const lbOpen = document.getElementById('leaderboard-modal').classList.contains('open');
   const giftOpen = document.getElementById('gift-modal').classList.contains('open');
-  if (!homeOpen && !dreamOpen && !statsOpen && !lbOpen && !giftOpen && state.storyId) {
+  if (!homeOpen && !dreamOpen && !lbOpen && !giftOpen && state.storyId) {
     setPaused(false);
   }
 }
@@ -734,26 +766,6 @@ function openLeaderboardModal(inGame = false) {
   listEl.innerHTML = board.map((r, i) => '<div class="stat-item-row" style="' + (r.isMe ? 'border:2px solid #16a34a; background:#ecfdf5;' : '') + '"><span>#' + (i + 1) + ' ' + r.name + '</span><strong style="color:#b45309;">' + r.score.toLocaleString() + ' ' + UI_ICONS.coin + '</strong></div>').join('');
   const m = document.getElementById('leaderboard-modal'); if (m) m.classList.add('open');
 }
-
-function openStatsModal() {
-  document.getElementById('settings-modal').classList.remove('open');
-  setPaused(true);
-  const s = state.stats, story = getStoryConfig();
-  document.getElementById('stats-summary').innerHTML =
-    '<div class="stat-card-mini"><span>' + t('Игрок', 'Player') + '</span><strong>' + (state.nickname || 'Guest') + '</strong></div>' +
-    '<div class="stat-card-mini"><span>' + t('Время в игре', 'Playtime') + '</span><strong>' + formatPlayTime(s.playTimeSec) + '</strong></div>' +
-    '<div class="stat-card-mini"><span>' + t('Заработано', 'Total Earned') + '</span><strong>' + s.totalCoinsEarned.toLocaleString() + ' ' + UI_ICONS.coin + '</strong></div>' +
-    '<div class="stat-card-mini"><span>' + t('Заказов выдано', 'Orders Served') + '</span><strong>' + s.totalServed + '</strong></div>' +
-    '<div class="stat-card-mini"><span>VIP</span><strong>' + s.vipServed + ' 👑</strong></div>' +
-    '<div class="stat-card-mini"><span>' + storyName(story) + '</span><strong>' + state.dreamStage + ' / ' + story.stages.length + '</strong></div>';
-
-  let itemsHtml = '';
-  for (let lvl = 1; lvl <= 8; lvl++) {
-    itemsHtml += '<div class="stat-item-row"><span>' + getItemSvgHtml(lvl, true) + itemName(ITEMS_CONFIG[lvl]) + '</span><span>' + (s.itemsDelivered[lvl] || 0) + '</span></div>';
-  }
-  document.getElementById('stats-items-list').innerHTML = itemsHtml;
-  document.getElementById('stats-modal').classList.add('open');
-}
 function getSupplierGiftCoins() {
   return Math.max(80, Math.round(110 * Math.pow(2.15, state.pvzLevel - 1) * (1 + getDreamBonus())));
 }
@@ -850,11 +862,9 @@ function renderHeader() {
 
   const story = getStoryConfig(), btnDream = document.getElementById('btn-dream-action');
   const sidePreview = document.getElementById('dream-side-preview');
-
-  if (sidePreview) {
-    const safeSt = Math.min(story.stages.length, Math.max(0, state.dreamStage));
-    const previewSrc = 'dream_' + story.id + '_' + safeSt + '.webp';
-    sidePreview.innerHTML = '<img src="' + previewSrc + '" alt="" onerror="this.src=\'dream_' + story.id + '_0.webp\'" />';
+  if (sidePreview && sidePreview.dataset.story !== story.id) {
+    sidePreview.dataset.story = story.id;
+    sidePreview.innerHTML = '<img src="dream_' + story.id + '_final.webp" alt="" onerror="this.src=\'' + story.id + '_12.webp\'" />';
   }
 
   if (btnDream) {
@@ -903,7 +913,6 @@ function renderClients() {
       card.innerHTML = '<span style="color:var(--text-muted); font-size:12px; font-weight:800; margin:auto;">' + t('Ожидание...', 'Waiting...') + '</span>';
       row.appendChild(card); return;
     }
-    const cfg = ITEMS_CONFIG[client.reqLvl];
     const hasItem = state.grid.some((cellObj, i) => i < state.unlockedCells && cellObj && cellObj.lvl === client.reqLvl);
     const pct = Math.max(0, (client.patience / client.maxPatience) * 100);
     card.className = 'client-card' + (client.isVip ? ' vip' : '') + (hasItem ? ' ready' : '');
@@ -912,14 +921,13 @@ function renderClients() {
       (client.isVip ? '<span class="vip-badge">VIP</span>' : '') +
       '<div class="client-portrait">' + renderAvatarHtml(client.avatar) + '</div>' +
       '<div class="client-footer">' +
-        '<div class="client-want-line">' + getItemSvgHtml(client.reqLvl, true) + '<span>' + itemName(cfg) + '</span></div>' +
+        '<div class="client-want-badge">' + getItemSvgHtml(client.reqLvl, false) + '</div>' +
         '<div class="client-reward-line">+' + getItemReward(client.reqLvl, client.isVip).toLocaleString() + ' ' + UI_ICONS.coin + '</div>' +
       '</div>' +
       '<div class="patience-bar"><div class="patience-fill" id="patience-' + idx + '" style="width:' + pct + '%; background:' + (pct < 30 ? '#ef4444' : '#16a34a') + '"></div></div>';
     row.appendChild(card);
   });
 }
-
 
 function renderGrid() {
   const gridEl = document.getElementById('warehouse-grid');
@@ -938,7 +946,6 @@ function renderGrid() {
     cell.className = 'cell' + (isLocked ? ' locked' : '') + (isSelected ? ' selected' : '') + (isMergeHint ? ' merge-hint' : '');
     cell.dataset.idx = i;
     if (isLocked) { cell.innerHTML = ''; gridEl.appendChild(cell); continue; }
-
     cell.onpointerdown = e => {
       e.preventDefault(); if (isPaused) return;
       if (state.grid[i] !== null) {
@@ -1091,14 +1098,11 @@ function applyLanguage(lang) {
   setText('#boosts-header-label', 'Бусты', 'Boosts');
   setText('#btn-close-dream', '← Назад к игре', '← Back to Game');
   setText('#btn-resume-settings', '▶ Продолжить смену', '▶ Resume Shift');
-  setText('#btn-stats', '📊 Статистика ПВЗ', '📊 Pickup Point Stats');
   setText('#btn-new-game', '🏠 На главную / Сменить мечту', '🏠 Home / Change Goal');
-  setText('#btn-reset-save', 'Сбросить прогресс', 'Reset Progress');
-  setText('#settings-modal h2', '⚙️ Настройки и Пауза', '⚙️ Settings & Pause');
+  setText('#stats-items-heading', 'ВЫДАНО ПО ТОВАРАМ', 'ITEMS DELIVERED');
   setText('#pause-hint-text', 'Игра на паузе. Таймеры остановлены, прогресс сохранён.', 'Game is paused. Timers are stopped, progress saved.');
   setText('#leaderboard-modal h2', '🏆 Рейтинг миллионеров', '🏆 Top Earners');
   setText('#leaderboard-modal p', 'Топ игроков по общей сумме заработанных монет', 'Top players by total coins earned');
-  setText('#stats-modal h2', '📊 Статистика ПВЗ', '📊 Pickup Point Stats');
 
   const settingLabels = document.querySelectorAll('#settings-modal .setting-row label');
   if (settingLabels[0] && settingLabels[0].lastChild) settingLabels[0].lastChild.textContent = isEn ? ' 🎵 Background Music' : ' 🎵 Фоновая музыка';
@@ -1125,7 +1129,6 @@ function startStoryGame(storyId, customNick = null) {
   state.settings = savedSettings;
   spawnBox(); spawnBox(); spawnClient();
   document.getElementById('home-screen').classList.remove('open');
-  document.getElementById('stats-modal').classList.remove('open');
   audioEngine.init(); audioEngine.startMusic();
   setPaused(false); saveGame(); renderAll();
   showToast('🎯 ' + nickToUse + ' — ' + storyName(STORIES[storyId]));
@@ -1186,17 +1189,12 @@ bindClick('btn-hud-plus', () => { if (!spawnBox()) showToast(t('Склад за�
 bindClick('btn-ad-x2', () => showRewardedAd(() => { state.boosts.x2Until = Date.now() + 60000; showToast('x2 (60s)!'); renderAll(); }));
 bindClick('btn-ad-drone', () => showRewardedAd(() => { state.boosts.droneUntil = Date.now() + 30000; state.droneCooldown = 0; showToast('🤖 (30s)!'); renderAll(); }));
 
-bindClick('btn-stats', openStatsModal);
-bindClick('btn-close-stats', () => { document.getElementById('stats-modal').classList.remove('open'); setPaused(false); });
-
 function askNewGame() {
   if (!confirm(t('Вернуться на главную и начать новую игру?', 'Return to Home and start a new game?'))) return;
   document.getElementById('settings-modal').classList.remove('open');
-  document.getElementById('stats-modal').classList.remove('open');
   openHomeScreen(false);
 }
 bindClick('btn-new-game', askNewGame);
-bindClick('btn-reset-save', askNewGame);
 
 applyLanguage(currentLang);
 if (loadGame()) { renderAll(); openHomeScreen(true); } else { openHomeScreen(false); }
