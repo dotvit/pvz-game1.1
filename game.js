@@ -1068,7 +1068,9 @@ function applyLanguage(lang) {
 
 function openHomeScreen(allowContinue = false) {
   setPaused(true);
-  const home = document.getElementById('home-screen'), nickInput = document.getElementById('input-nickname'), btnCont = document.getElementById('btn-continue-saved');
+  const home = document.getElementById('home-screen');
+  const nickInput = document.getElementById('input-nickname');
+  const btnCont = document.getElementById('btn-continue-saved');
   if (nickInput && state.nickname) nickInput.value = state.nickname;
   if (btnCont) btnCont.style.display = allowContinue ? 'block' : 'none';
   if (home) home.classList.add('open');
@@ -1080,10 +1082,16 @@ function startStoryGame(storyId, customNick = null) {
   localStorage.removeItem(SAVE_KEY);
   state = defaultState(storyId, nickToUse);
   state.settings = savedSettings;
-  spawnBox(); spawnBox(); spawnClient();
-  document.getElementById('home-screen').classList.remove('open');
-  audioEngine.init(); audioEngine.startMusic();
-  saveGame(); renderAll();
+  spawnBox();
+  spawnBox();
+  spawnClient();
+  const home = document.getElementById('home-screen');
+  if (home) home.classList.remove('open');
+  audioEngine.init();
+  audioEngine.startMusic();
+  setPaused(false);
+  saveGame();
+  renderAll();
   playPvzCutscene(1);
 }
 
@@ -1098,18 +1106,30 @@ function startStoryGame(storyId, customNick = null) {
 
 bindClick('btn-lang-ru', () => applyLanguage('ru'));
 bindClick('btn-lang-en', () => applyLanguage('en'));
+
 bindClick('btn-start-game', () => {
   const nickInput = document.getElementById('input-nickname');
-  const res = validateNickname(nickInput ? nickInput.value : '');
+  const rawVal = nickInput ? nickInput.value : '';
+  const res = rawVal.trim() ? validateNickname(rawVal) : { ok: true, nick: 'Player_PVZ' };
   const errEl = document.getElementById('nick-error');
-  if (!res.ok) { if (errEl) { errEl.textContent = res.msg; errEl.style.display = 'block'; } return; }
+  if (!res.ok) {
+    if (errEl) { errEl.textContent = res.msg; errEl.style.display = 'block'; }
+    return;
+  }
   if (errEl) errEl.style.display = 'none';
   startStoryGame(selectedStoryOnHome, res.nick);
 });
+
 bindClick('btn-continue-saved', () => {
-  document.getElementById('home-screen').classList.remove('open');
-  audioEngine.init(); audioEngine.startMusic(); setPaused(false);
-  collectOfflineEarnings(); renderAll();
+  const home = document.getElementById('home-screen');
+  if (home) home.classList.remove('open');
+  if (!state.board.some(v => v !== null)) { spawnBox(); spawnBox(); }
+  if (state.clients.length === 0) spawnClient();
+  audioEngine.init();
+  audioEngine.startMusic();
+  setPaused(false);
+  collectOfflineEarnings();
+  renderAll();
 });
 
 bindClick('cutscene-modal', e => {
@@ -1121,10 +1141,15 @@ bindClick('btn-open-settings', () => openSettingsModal(false));
 bindClick('btn-game-settings', () => openSettingsModal(true));
 bindClick('btn-close-settings', closeSettingsModal);
 bindClick('btn-resume-settings', closeSettingsModal);
-document.getElementById('chk-music').onchange = e => { state.settings.musicEnabled = e.target.checked; saveGame(); };
-document.getElementById('rng-music').oninput = e => { state.settings.musicVolume = Number(e.target.value); saveGame(); };
-document.getElementById('chk-sfx').onchange = e => { state.settings.sfxEnabled = e.target.checked; saveGame(); };
-document.getElementById('rng-sfx').oninput = e => { state.settings.sfxVolume = Number(e.target.value); audioEngine.sfxClick(); saveGame(); };
+
+const chkMusic = document.getElementById('chk-music');
+if (chkMusic) chkMusic.onchange = e => { state.settings.musicEnabled = e.target.checked; saveGame(); };
+const rngMusic = document.getElementById('rng-music');
+if (rngMusic) rngMusic.oninput = e => { state.settings.musicVolume = Number(e.target.value); saveGame(); };
+const chkSfx = document.getElementById('chk-sfx');
+if (chkSfx) chkSfx.onchange = e => { state.settings.sfxEnabled = e.target.checked; saveGame(); };
+const rngSfx = document.getElementById('rng-sfx');
+if (rngSfx) rngSfx.oninput = e => { state.settings.sfxVolume = Number(e.target.value); audioEngine.sfxClick(); saveGame(); };
 
 bindClick('btn-open-leaderboard', () => openLeaderboardModal(false));
 bindClick('btn-hud-leaderboard', () => openLeaderboardModal(true));
