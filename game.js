@@ -644,7 +644,9 @@ function startStoryGame(storyId, customNick = null) {
     soundOn: state.soundOn, lastSaveTs: Date.now()
   };
   spawnCustomer(); spawnCustomer(); refillOrders();
-  document.getElementById('start-modal').classList.remove('open');
+    const startModal = document.querySelector('.story-card')?.closest('.modal-overlay');
+  if (startModal) startModal.classList.remove('open');
+
   setPaused(false); saveGame(); renderAll();
   showToast('🎯 ' + nickToUse + ' — ' + storyName(STORIES[storyId]));
   playPvzStory(1);
