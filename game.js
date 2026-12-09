@@ -995,7 +995,7 @@ function renderClients() {
     card.dataset.clientIdx = idx;
     if (!client) {
       card.className = 'client-card';
-      card.innerHTML = '<div class="client-empty">' + t('Ожидание...', 'Waiting...') + '</div>';
+      card.innerHTML = '<span style="color:var(--text-muted); font-size:12px; font-weight:800; margin:auto;">' + t('Ожидание...', 'Waiting...') + '</span>';
       row.appendChild(card); return;
     }
     const hasItem = state.grid.some((cellObj, i) => i < state.unlockedCells && cellObj && cellObj.lvl === client.reqLvl);
@@ -1003,14 +1003,15 @@ function renderClients() {
     card.className = 'client-card' + (client.isVip ? ' vip' : '') + (hasItem ? ' ready' : '');
     card.onpointerdown = e => { e.preventDefault(); if (!isPaused) fulfillClient(idx); };
     card.innerHTML =
-      (client.isVip ? '<span class="vip-tag">VIP</span>' : '') +
-      '<div class="client-avatar">' + renderAvatarHtml(client.avatar) + '</div>' +
-      '<div class="client-pay">+' + getItemReward(client.reqLvl, client.isVip).toLocaleString() + ' ' + UI_ICONS.coin + '</div>' +
-      '<div class="client-want-row">' + getItemSvgHtml(client.reqLvl, false) + '</div>' +
-      '<div class="patience-bar"><div class="patience-fill" id="patience-' + idx + '" style="width:' + pct + '%;background:' + (pct < 30 ? '#ef4444' : '#16a34a') + '"></div></div>';
+      (client.isVip ? '<span class="vip-badge">VIP</span>' : '') +
+      '<div class="client-portrait">' + renderAvatarHtml(client.avatar) + '</div>' +
+      '<div class="client-reward-corner">+' + getItemReward(client.reqLvl, client.isVip).toLocaleString() + ' ' + UI_ICONS.coin + '</div>' +
+      '<div class="client-want-corner">' + getItemSvgHtml(client.reqLvl, false) + '</div>' +
+      '<div class="patience-bar"><div class="patience-fill" id="patience-' + idx + '" style="width:' + pct + '%; background:' + (pct < 30 ? '#ef4444' : '#16a34a') + '"></div></div>';
     row.appendChild(card);
   });
 }
+
 
 function renderGrid() {
   const gridEl = document.getElementById('warehouse-grid');
@@ -1028,7 +1029,7 @@ function renderGrid() {
 
     cell.className = 'cell' + (isLocked ? ' locked' : '') + (isSelected ? ' selected' : '') + (isMergeHint ? ' merge-hint' : '');
     cell.dataset.idx = i;
-    if (isLocked) { cell.innerHTML = '<span style="font-size:18px;opacity:0.4;">🔒</span>'; gridEl.appendChild(cell); continue; }
+    if (isLocked) { cell.innerHTML = ''; gridEl.appendChild(cell); continue; }
     cell.onpointerdown = e => {
       e.preventDefault(); if (isPaused) return;
       if (state.grid[i] !== null) {
@@ -1042,14 +1043,15 @@ function renderGrid() {
       const item = document.createElement('div');
       item.className = 'item' + (isGolden ? ' golden' : '') + (isMerged ? ' just-merged' : '');
       item.innerHTML =
-        (isGolden ? '<span class="gold-star">★</span>' : '') +
+        (isGolden ? '<span class="golden-tag">★</span>' : '') +
         getItemSvgHtml(cellObj.lvl, false) +
-        '<span class="lvl-pill">' + t('Ур.', 'Lv.') + cellObj.lvl + '</span>';
+        '<span class="item-lvl-pill">' + t('Ур.', 'Lv.') + cellObj.lvl + '</span>';
       cell.appendChild(item);
     }
     gridEl.appendChild(cell);
   }
 }
+
 
 function renderUpgrades() {
   const list = document.getElementById('upgrades-list');
@@ -1061,9 +1063,9 @@ function renderUpgrades() {
     const card = document.createElement('div');
     card.className = 'upg-card';
     card.innerHTML =
-      '<div class="upg-icon"><img src="' + tr.img + '" alt="" onerror="this.outerHTML=\'' + tr.emoji + '\'" /></div>' +
-      '<div class="upg-name">' + t(tr.ru, tr.en) + '</div>' +
-      '<div class="upg-lvl">' + t('Ур.', 'Lv.') + ' ' + u.lvl + '/' + u.max + '</div>' +
+      '<div class="upg-card-icon"><img src="' + tr.img + '" alt="" onerror="this.outerHTML=\'<span style=\\\'font-size:22px;\\\'>' + tr.emoji + '</span>\'" /></div>' +
+      '<div class="upg-card-title">' + t(tr.ru, tr.en) + '</div>' +
+      '<div class="upg-card-sub">' + u.lvl + '/' + u.max + '</div>' +
       '<button class="btn-upg-buy" ' + (isMax || state.coins < cost ? 'disabled' : '') + '>' +
         (isMax ? t('МАКС', 'MAX') : cost.toLocaleString() + ' ' + UI_ICONS.coin) +
       '</button>';
@@ -1078,6 +1080,7 @@ function renderUpgrades() {
     list.appendChild(card);
   });
 }
+
 
 function renderAll() { renderHeader(); renderClients(); renderGrid(); renderUpgrades(); }
 
