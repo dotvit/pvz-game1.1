@@ -553,15 +553,20 @@ function renderEnergyOnly() {
   if (el) el.textContent = '⚡ ' + state.energy + '/' + state.maxEnergy;
 }
 
+function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
+
 function renderAll() {
   if (!state.storyId) return;
-  const story = STORIES[state.storyId], tier = PVZ_TIERS[state.pvzLevel] || PVZ_TIERS[1];
-  document.getElementById('hud-coins').textContent = state.coins.toLocaleString('ru-RU');
-  document.getElementById('hud-stars').textContent = state.stars.toLocaleString('ru-RU');
-  document.getElementById('hud-pvz-lvl').textContent = t('Ур.', 'Lv.') + state.pvzLevel;
-  document.getElementById('pvz-badge-text').textContent = tierName(tier);
-  document.getElementById('quest-text').textContent = t('Смена: ', 'Shift: ') + state.dailyDone + '/' + state.dailyGoal;
-  document.getElementById('quest-fill').style.width = Math.min(100, (state.dailyDone / state.dailyGoal) * 100) + '%';
+  const story = STORIES[state.storyId] || STORIES.car;
+  const tier = PVZ_TIERS[state.pvzLevel] || PVZ_TIERS[1];
+
+  setText('hud-coins', state.coins.toLocaleString('ru-RU'));
+  setText('hud-stars', state.stars.toLocaleString('ru-RU'));
+  setText('hud-pvz-lvl', t('Ур.', 'Lv.') + state.pvzLevel);
+  setText('pvz-badge-text', tierName(tier));
+  setText('quest-text', t('Смена: ', 'Shift: ') + state.dailyDone + '/' + state.dailyGoal);
+  const questFill = document.getElementById('quest-fill');
+  if (questFill) questFill.style.width = Math.min(100, (state.dailyDone / state.dailyGoal) * 100) + '%';
 
   const bgImg = document.getElementById('pvz-bg-img');
   if (bgImg && bgImg.getAttribute('src') !== tier.bg) bgImg.src = tier.bg;
@@ -570,50 +575,64 @@ function renderAll() {
   const curStage = done ? story.stages[story.stages.length - 1] : story.stages[state.stageIndex];
   const dreamImg = document.getElementById('dream-stage-img');
   if (dreamImg && dreamImg.getAttribute('src') !== curStage.img) dreamImg.src = curStage.img;
-  document.getElementById('dream-stage-name').textContent = done ? t('Мечта исполнена!', 'Dream Achieved!') : stageTitle(curStage);
-  document.getElementById('dream-bonus-badge').textContent = '+' + (state.stageIndex * 8) + '% ' + t('доход', 'income');
-  document.getElementById('dream-progress-fill').style.width = Math.min(100, (state.stageIndex / story.stages.length) * 100) + '%';
+  setText('dream-stage-name', done ? t('Мечта исполнена!', 'Dream Achieved!') : stageTitle(curStage));
+  setText('dream-stage-title', done ? t('Мечта исполнена!', 'Dream Achieved!') : stageTitle(curStage));
+  setText('dream-bonus-badge', '+' + (state.stageIndex * 8) + '% ' + t('доход', 'income'));
+  const dreamFill = document.getElementById('dream-progress-fill');
+  if (dreamFill) dreamFill.style.width = Math.min(100, (state.stageIndex / story.stages.length) * 100) + '%';
 
-  const btnDream = document.getElementById('btn-dream-build');
-  if (done) { btnDream.textContent = '🏆 ' + t('Готово!', 'Done!'); btnDream.disabled = true; }
-  else { btnDream.innerHTML = UI_ICONS.star + ' ' + curStage.stars; btnDream.disabled = state.stars < curStage.stars; }
-
+  const btnDream = document.getElementById('btn-dream-build') || document.getElementById('btn-dream-upgrade');
+  if (btnDream) {
+    if (done) { btnDream.textContent = '🏆 ' + t('Готово!', 'Done!'); btnDream.disabled = true; }
+    else { btnDream.innerHTML = UI_ICONS.star + ' ' + curStage.stars; btnDream.disabled = state.stars < curStage.stars; }
+  }
 
   renderCustomers();
-  document.getElementById('orders-list').innerHTML = state.orders.map(o => {
-    const cfg = ITEMS_CONFIG[o.itemLvl];
-    return `<div class="order-card"><div class="order-item-icon">${getItemSvgHtml(o.itemLvl, true)}</div><div class="order-info"><div class="order-name">${itemName(cfg)} (Ур.${o.itemLvl})</div><div class="order-reward">+${o.rewardCoins}🪙 +${o.rewardStars}⭐</div></div></div>`;
-  }).join('');
+  const ordersEl = document.getElementById('orders-list');
+  if (ordersEl) {
+    ordersEl.innerHTML = state.orders.map(o => {
+      const cfg = ITEMS_CONFIG[o.itemLvl];
+      return `<div class="order-card"><div class="order-item-icon">${getItemSvgHtml(o.itemLvl, true)}</div><div class="order-info"><div class="order-name">${itemName(cfg)} (Ур.${o.itemLvl})</div><div class="order-reward">+${o.rewardCoins}🪙 +${o.rewardStars}⭐</div></div></div>`;
+    }).join('');
+  }
 
   const grid = document.getElementById('merge-grid');
-  grid.innerHTML = '';
-  for (let i = 0; i < 12; i++) {
-    const cell = document.createElement('div');
-    cell.className = 'cell'; cell.dataset.idx = i;
-    const item = state.cells[i];
-    if (item) {
-      const cfg = ITEMS_CONFIG[item.lvl];
-      cell.innerHTML = `${getItemSvgHtml(item.lvl)}<span class="cell-lvl-badge">${item.lvl}</span><span class="cell-name">${itemName(cfg)}</span>`;
-      cell.onpointerdown = e => handleCellPointerDown(e, i);
+  if (grid) {
+    grid.innerHTML = '';
+    for (let i = 0; i < 12; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell'; cell.dataset.idx = i;
+      const item = state.cells[i];
+      if (item) {
+        const cfg = ITEMS_CONFIG[item.lvl];
+        cell.innerHTML = `${getItemSvgHtml(item.lvl)}<span class="cell-lvl-badge">${item.lvl}</span><span class="cell-name">${itemName(cfg)}</span>`;
+        cell.onpointerdown = e => handleCellPointerDown(e, i);
+      }
+      grid.appendChild(cell);
     }
-    grid.appendChild(cell);
   }
 
   renderEnergyOnly();
   ['gen', 'price', 'speed', 'drone'].forEach(type => {
     const btn = document.getElementById('upg-' + type);
     const cost = getUpgradeCost(type);
-    if (btn) { btn.querySelector('.upg-cost').textContent = cost + '🪙'; btn.disabled = state.coins < cost; }
+    if (btn) {
+      const costEl = btn.querySelector('.upg-cost');
+      if (costEl) costEl.textContent = cost + '🪙';
+      btn.disabled = state.coins < cost;
+    }
   });
-  document.getElementById('lvl-gen').textContent = t('Ур.', 'Lv.') + state.genLvl;
-  document.getElementById('lvl-price').textContent = t('Ур.', 'Lv.') + state.priceLvl;
-  document.getElementById('lvl-speed').textContent = t('Ур.', 'Lv.') + state.speedLvl;
-  document.getElementById('lvl-drone').textContent = state.droneLvl > 0 ? t('Ур.', 'Lv.') + state.droneLvl : t('Выкл', 'Off');
+  setText('lvl-gen', t('Ур.', 'Lv.') + state.genLvl);
+  setText('lvl-price', t('Ур.', 'Lv.') + state.priceLvl);
+  setText('lvl-speed', t('Ур.', 'Lv.') + state.speedLvl);
+  setText('lvl-drone', state.droneLvl > 0 ? t('Ур.', 'Lv.') + state.droneLvl : t('Выкл', 'Off'));
 
   const nextTier = PVZ_TIERS[state.pvzLevel + 1];
   const btnPvz = document.getElementById('btn-pvz-upgrade');
-  if (!nextTier) { btnPvz.textContent = '🏢 MAX'; btnPvz.disabled = true; }
-  else { btnPvz.textContent = '🏢 ' + nextTier.costCoins + '🪙'; btnPvz.disabled = state.coins < nextTier.costCoins; }
+  if (btnPvz) {
+    if (!nextTier) { btnPvz.textContent = '🏢 MAX'; btnPvz.disabled = true; }
+    else { btnPvz.textContent = '🏢 ' + nextTier.costCoins + '🪙'; btnPvz.disabled = state.coins < nextTier.costCoins; }
+  }
 }
 
 function renderCustomers() {
