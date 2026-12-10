@@ -1005,9 +1005,9 @@ function openGiftModal() {
     '<button id="btn-close-gift" class="shop-close-btn">✕</button>' +
     '<div class="shop-cards-row">' +
 
-      /* Партия 1: Стандартная */
+      /* Партия 1: Стандарт */
       '<div class="cargo-card">' +
-        '<div class="cargo-waybill"><span class="cargo-barcode">|||| || |||</span><span>' + t('РЕЙС №1', 'BATCH #1') + '</span></div>' +
+        '<div class="cargo-cap blue"><span class="cargo-cap-gloss"></span>' + t('СТАНДАРТ', 'STANDARD') + '</div>' +
         '<div class="cargo-art">' + getItemSvgHtml(2, false) + '</div>' +
         '<div class="cargo-tag-pill">' + UI_ICONS.coin + ' ' + baseCoins.toLocaleString() + '</div>' +
         '<div class="cargo-desc">' + (isReady ? t('Бесплатная машина на складе!', 'Free delivery ready!') : t('Через ', 'In ') + secLeft + t(' сек. или за рекламу', 's or via Ad')) + '</div>' +
@@ -1016,9 +1016,9 @@ function openGiftModal() {
         '</button>' +
       '</div>' +
 
-      /* Партия 2: Оптовая (с ПВЗ Ур.2) */
+      /* Партия 2: Крупный опт */
       '<div class="cargo-card ' + (pack2Unlocked ? '' : 'locked') + '">' +
-        '<div class="cargo-waybill"><span class="cargo-barcode">||| |||| ||</span><span>' + t('ОПТ №2', 'BULK #2') + '</span></div>' +
+        '<div class="cargo-cap purple"><span class="cargo-cap-gloss"></span>' + t('КРУПНЫЙ ОПТ', 'BULK SUPPLY') + '</div>' +
         '<div class="cargo-art">' + getItemSvgHtml(3, false) + '</div>' +
         '<div class="cargo-tag-pill">' + UI_ICONS.coin + ' ' + Math.round(baseCoins * 2.5).toLocaleString() + '</div>' +
         '<div class="cargo-desc">' + t('Крупный опт + 3★ за рекламу!', 'Bulk supply + 3★ for Ad!') + '</div>' +
@@ -1027,9 +1027,9 @@ function openGiftModal() {
         '</button>' +
       '</div>' +
 
-      /* Партия 3: VIP-груз (с ПВЗ Ур.4) */
+      /* Партия 3: VIP-партия */
       '<div class="cargo-card ' + (pack3Unlocked ? '' : 'locked') + '">' +
-        '<div class="cargo-waybill vip-bill"><span class="cargo-barcode">||||| || ||</span><span>' + t('VIP-ГРУЗ', 'VIP CARGO') + '</span></div>' +
+        '<div class="cargo-cap gold"><span class="cargo-cap-gloss"></span>👑 ' + t('VIP-ПАРТИЯ', 'VIP CARGO') + '</div>' +
         '<div class="cargo-art">' + getItemSvgHtml(5, false) + '</div>' +
         '<div class="cargo-tag-pill">' + UI_ICONS.coin + ' ' + Math.round(baseCoins * 5.5).toLocaleString() + '</div>' +
         '<div class="cargo-desc">' + t('VIP-груз + 4★ + Комбо за рекламу!', 'VIP cargo + 4★ + Combo!') + '</div>' +
@@ -1047,6 +1047,7 @@ function openGiftModal() {
 
   document.getElementById('gift-modal').classList.add('open');
 }
+
 
 
 
