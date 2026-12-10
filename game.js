@@ -957,8 +957,12 @@ function openLeaderboardModal(inGame = false) {
 }
 
 function getSupplierGiftCoins() {
-  return Math.max(80, Math.round(110 * Math.pow(2.15, state.pvzLevel - 1) * (1 + getDreamBonus())));
+  const powerVal = getCurrentPowerOrderValue(state.pvzLevel);
+  const totalUpgrades = Object.values(state.upgrades || {}).reduce((sum, u) => sum + (u.lvl || 0), 0);
+  const upgradeFactor = 1 + totalUpgrades * 0.04;
+  return Math.max(110, Math.round(powerVal * 3.5 * upgradeFactor));
 }
+
 
 function grantSupplierGift() {
   const coinsBonus = getSupplierGiftCoins();
