@@ -690,7 +690,7 @@ function spawnClient() {
    state.clients[slot] = { avatar: chosenAvatar, reqLvl, isVip, maxPatience: patience, patience };
   if (isVip) audioEngine.sfxVip();
   renderClients();
-}
+
 }
 
 
