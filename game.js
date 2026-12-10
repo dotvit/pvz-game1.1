@@ -49,14 +49,15 @@ const UI_ICONS = {
 const ITEMS_CONFIG = [
   null,
   { lvl: 1, name: 'Конверт', nameEn: 'Envelope', basePrice: 8, xp: 2, patience: 30 },
-  { lvl: 2, name: 'Коробка', nameEn: 'Box', basePrice: 18, xp: 5, patience: 36 },
-  { lvl: 3, name: 'Чайник', nameEn: 'Kettle', basePrice: 40, xp: 11, patience: 42 },
-  { lvl: 4, name: 'Монитор', nameEn: 'Monitor', basePrice: 90, xp: 24, patience: 50 },
-  { lvl: 5, name: 'Смартфон', nameEn: 'Smartphone', basePrice: 205, xp: 52, patience: 58 },
-  { lvl: 6, name: 'Самокат', nameEn: 'E-Scooter', basePrice: 470, xp: 115, patience: 105 },
-  { lvl: 7, name: 'Игровой ПК', nameEn: 'Gaming PC', basePrice: 1100, xp: 260, patience: 150 },
-  { lvl: 8, name: 'Кинотеатр', nameEn: 'Home Cinema', basePrice: 2800, xp: 620, patience: 210 }
+  { lvl: 2, name: 'Коробка', nameEn: 'Box', basePrice: 20, xp: 5, patience: 36 },
+  { lvl: 3, name: 'Чайник', nameEn: 'Kettle', basePrice: 52, xp: 12, patience: 44 },
+  { lvl: 4, name: 'Монитор', nameEn: 'Monitor', basePrice: 135, xp: 28, patience: 54 },
+  { lvl: 5, name: 'Смартфон', nameEn: 'Smartphone', basePrice: 350, xp: 65, patience: 68 },
+  { lvl: 6, name: 'Самокат', nameEn: 'E-Scooter', basePrice: 900, xp: 150, patience: 115 },
+  { lvl: 7, name: 'Игровой ПК', nameEn: 'Gaming PC', basePrice: 2350, xp: 340, patience: 165 },
+  { lvl: 8, name: 'Кинотеатр', nameEn: 'Home Cinema', basePrice: 6200, xp: 800, patience: 230 }
 ];
+
 
 const PVZ_TIERS = [
   null,
