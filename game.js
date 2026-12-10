@@ -797,14 +797,27 @@ function moveOrMerge(fromIdx, toIdx) {
 function handleCellClick(idx) {
   if (idx >= state.unlockedCells) return;
   const cellObj = state.grid[idx];
-  if (state.selectedIdx === null && cellObj && cellObj.lvl === 1) {
-    const clientSlot = state.clients.findIndex(c => c && c.reqLvl === 1);
-    if (clientSlot !== -1) { fulfillClient(clientSlot, idx); return; }
+
+  if (state.selectedIdx === null && cellObj) {
+    let bestSlot = -1, bestScore = Infinity;
+    state.clients.forEach((c, slotIdx) => {
+      if (!c || c.reqLvl !== cellObj.lvl) return;
+      const score = (c.isVip ? -10000 : 0) + c.patience;
+      if (score < bestScore) { bestScore = score; bestSlot = slotIdx; }
+    });
+    if (bestSlot !== -1) {
+      fulfillClient(bestSlot, idx);
+      return;
+    }
   }
+
   if (state.selectedIdx === null) {
     if (cellObj !== null) { audioEngine.sfxClick(); state.selectedIdx = idx; renderGrid(); }
-  } else if (state.selectedIdx === idx) { state.selectedIdx = null; renderGrid(); }
-  else moveOrMerge(state.selectedIdx, idx);
+  } else if (state.selectedIdx === idx) {
+    state.selectedIdx = null; renderGrid();
+  } else {
+    moveOrMerge(state.selectedIdx, idx);
+  }
 }
 
 const ghostEl = document.createElement('div');
@@ -826,9 +839,32 @@ window.addEventListener('pointermove', e => {
     ghostEl.style.left = e.clientX + 'px'; ghostEl.style.top = e.clientY + 'px';
     document.querySelectorAll('.drop-hover').forEach(el => el.classList.remove('drop-hover'));
     const targetEl = document.elementFromPoint(e.clientX, e.clientY);
-    const hoverTarget = targetEl ? targetEl.closest('.cell:not(.locked)') : null;
+    const hoverTarget = targetEl ? targetEl.closest('.cell:not(.locked), .client-card.ready') : null;
     if (hoverTarget) hoverTarget.classList.add('drop-hover');
   }
+});
+
+window.addEventListener('pointerup', e => {
+  if (!dragState.active) return;
+  const { fromIdx, moved } = dragState;
+  dragState.active = false; dragState.fromIdx = null; dragState.moved = false;
+  ghostEl.style.display = 'none';
+  document.querySelectorAll('.drop-hover, .dragging-source').forEach(el => el.classList.remove('drop-hover', 'dragging-source'));
+  if (!moved) { renderGrid(); handleCellClick(fromIdx); return; }
+
+  const targetEl = document.elementFromPoint(e.clientX, e.clientY);
+  const targetClient = targetEl ? targetEl.closest('.client-card') : null;
+  if (targetClient && targetClient.dataset.clientIdx !== undefined) {
+    fulfillClient(Number(targetClient.dataset.clientIdx), fromIdx);
+    return;
+  }
+
+  const targetCell = targetEl ? targetEl.closest('.cell') : null;
+  if (targetCell && targetCell.dataset.idx !== undefined && fromIdx !== Number(targetCell.dataset.idx)) {
+    moveOrMerge(fromIdx, Number(targetCell.dataset.idx));
+    return;
+  }
+  renderAll();
 });
 
 window.addEventListener('pointerup', e => {
