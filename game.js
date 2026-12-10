@@ -1001,42 +1001,40 @@ function openGiftModal() {
 
   modalBox.className = 'modal-box shop-popup-box';
   modalBox.innerHTML =
-    '<div class="shop-ribbon"><span>' + t('Центр поставок', 'Supply Shop') + '</span></div>' +
+    '<div class="shop-ribbon"><span>' + t('Центр поставок', 'Supply Center') + '</span></div>' +
     '<button id="btn-close-gift" class="shop-close-btn">✕</button>' +
     '<div class="shop-cards-row">' +
 
-      /* Пакет 1: Стандартная поставка */
-      '<div class="shop-card">' +
-        '<div class="shop-awning"><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
-        '<div class="shop-card-art">' + getItemSvgHtml(2, false) + '</div>' +
-        '<div class="shop-amount-pill">' + UI_ICONS.coin + ' ' + baseCoins.toLocaleString() + '</div>' +
-        '<div class="shop-card-desc">' + (isReady ? t('Бесплатная машина на складе!', 'Free supply ready!') : t('Через ', 'In ') + secLeft + t(' сек. или за рекламу', 's or via Ad')) + '</div>' +
+      /* Партия 1: Стандартная */
+      '<div class="cargo-card">' +
+        '<div class="cargo-waybill"><span class="cargo-barcode">|||| || |||</span><span>' + t('РЕЙС №1', 'BATCH #1') + '</span></div>' +
+        '<div class="cargo-art">' + getItemSvgHtml(2, false) + '</div>' +
+        '<div class="cargo-tag-pill">' + UI_ICONS.coin + ' ' + baseCoins.toLocaleString() + '</div>' +
+        '<div class="cargo-desc">' + (isReady ? t('Бесплатная машина на складе!', 'Free delivery ready!') : t('Через ', 'In ') + secLeft + t(' сек. или за рекламу', 's or via Ad')) + '</div>' +
         '<button id="btn-pack-1" class="shop-action-btn ' + (isReady ? 'green' : 'gold') + '">' +
           (isReady ? t('Бесплатно', 'Free') : '📺 ' + t('Открыть', 'Open')) +
         '</button>' +
       '</div>' +
 
-      /* Пакет 2: Крупный опт (с ПВЗ Ур.2) */
-      '<div class="shop-card ' + (pack2Unlocked ? '' : 'locked') + '">' +
-        '<div class="shop-awning"><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
-        (!pack2Unlocked ? '<div class="shop-lock-hint">' + t('Развивай ПВЗ, чтобы открыть!', 'Upgrade Point to unlock!') + '</div>' : '') +
-        '<div class="shop-card-art">' + getItemSvgHtml(3, false) + '</div>' +
-        '<div class="shop-amount-pill">' + UI_ICONS.coin + ' ' + Math.round(baseCoins * 2.5).toLocaleString() + '</div>' +
-        '<div class="shop-card-desc">' + t('Крупный опт + 3★ за рекламу!', 'Bulk supply + 3★ for Ad!') + '</div>' +
+      /* Партия 2: Оптовая (с ПВЗ Ур.2) */
+      '<div class="cargo-card ' + (pack2Unlocked ? '' : 'locked') + '">' +
+        '<div class="cargo-waybill"><span class="cargo-barcode">||| |||| ||</span><span>' + t('ОПТ №2', 'BULK #2') + '</span></div>' +
+        '<div class="cargo-art">' + getItemSvgHtml(3, false) + '</div>' +
+        '<div class="cargo-tag-pill">' + UI_ICONS.coin + ' ' + Math.round(baseCoins * 2.5).toLocaleString() + '</div>' +
+        '<div class="cargo-desc">' + t('Крупный опт + 3★ за рекламу!', 'Bulk supply + 3★ for Ad!') + '</div>' +
         '<button id="btn-pack-2" class="shop-action-btn ' + (pack2Unlocked ? 'green' : 'gray') + '" ' + (pack2Unlocked ? '' : 'disabled') + '>' +
-          (pack2Unlocked ? '📺 ' + t('Забрать', 'Claim') : t('ПВЗ Ур. 2', 'Point Lv. 2')) +
+          (pack2Unlocked ? '📺 ' + t('Забрать', 'Claim') : '🔒 ' + t('ПВЗ Ур. 2', 'Point Lv. 2')) +
         '</button>' +
       '</div>' +
 
-      /* Пакет 3: VIP-контейнер (с ПВЗ Ур.4) */
-      '<div class="shop-card ' + (pack3Unlocked ? '' : 'locked') + '">' +
-        '<div class="shop-awning"><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
-        (!pack3Unlocked ? '<div class="shop-lock-hint">' + t('Развивай ПВЗ, чтобы открыть!', 'Upgrade Point to unlock!') + '</div>' : '') +
-        '<div class="shop-card-art">' + getItemSvgHtml(5, false) + '</div>' +
-        '<div class="shop-amount-pill">' + UI_ICONS.coin + ' ' + Math.round(baseCoins * 5.5).toLocaleString() + '</div>' +
-        '<div class="shop-card-desc">' + t('VIP-груз + Комбо за рекламу!', 'VIP cargo + Combo for Ad!') + '</div>' +
+      /* Партия 3: VIP-груз (с ПВЗ Ур.4) */
+      '<div class="cargo-card ' + (pack3Unlocked ? '' : 'locked') + '">' +
+        '<div class="cargo-waybill vip-bill"><span class="cargo-barcode">||||| || ||</span><span>' + t('VIP-ГРУЗ', 'VIP CARGO') + '</span></div>' +
+        '<div class="cargo-art">' + getItemSvgHtml(5, false) + '</div>' +
+        '<div class="cargo-tag-pill">' + UI_ICONS.coin + ' ' + Math.round(baseCoins * 5.5).toLocaleString() + '</div>' +
+        '<div class="cargo-desc">' + t('VIP-груз + 4★ + Комбо за рекламу!', 'VIP cargo + 4★ + Combo!') + '</div>' +
         '<button id="btn-pack-3" class="shop-action-btn ' + (pack3Unlocked ? 'green' : 'gray') + '" ' + (pack3Unlocked ? '' : 'disabled') + '>' +
-          (pack3Unlocked ? '📺 ' + t('Забрать', 'Claim') : t('ПВЗ Ур. 4', 'Point Lv. 4')) +
+          (pack3Unlocked ? '📺 ' + t('Забрать', 'Claim') : '🔒 ' + t('ПВЗ Ур. 4', 'Point Lv. 4')) +
         '</button>' +
       '</div>' +
 
@@ -1049,6 +1047,7 @@ function openGiftModal() {
 
   document.getElementById('gift-modal').classList.add('open');
 }
+
 
 
 let lastRenderedCoins = 0;
