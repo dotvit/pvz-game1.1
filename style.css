@@ -461,3 +461,110 @@ button, input { font-family: 'Balsamiq Sans', 'Rubik', 'Nunito', cursive, sans-s
   .boost-tile { padding: 4px 2px; font-size: 9.5px; }
   .boost-tile img { width: 32px; height: 32px; }
 }
+/* Крупная и сочная игровая типографика */
+.coin-pill-val {
+  font-size: clamp(18px, 1.8vw, 22px);
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+}
+
+.pvz-pill-top {
+  font-size: clamp(11px, 1.1vw, 13px);
+  letter-spacing: -0.01em;
+}
+
+.btn-pvz-up {
+  font-size: clamp(12px, 1.15vw, 14px);
+  padding: 6px 13px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.quest-title {
+  font-size: clamp(15px, 1.45vw, 17px);
+  letter-spacing: -0.01em;
+}
+
+.quest-count {
+  font-size: clamp(14px, 1.35vw, 16px);
+}
+
+.btn-quest-claim {
+  font-size: clamp(13px, 1.3vw, 15px);
+  padding: 8px 16px;
+}
+
+/* Крупные награды на карточках клиентов */
+.client-reward-corner {
+  font-size: clamp(13px, 1.25vw, 15px);
+  padding: 2px 8px;
+  letter-spacing: -0.02em;
+}
+
+.vip-badge {
+  font-size: 10.5px;
+  padding: 2px 6px;
+}
+
+/* Плашка уровня на товарах в лотке */
+.item-lvl-pill {
+  font-size: clamp(11px, 1.05vw, 13px);
+  padding: 1px 10px;
+  letter-spacing: -0.01em;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* Правая колонка: генератор, бусты и мечта */
+.gen-top-row, .card-header-label {
+  font-size: clamp(12px, 1.15vw, 14px);
+}
+
+.combo-tag {
+  font-size: clamp(12px, 1.15vw, 14px);
+}
+
+.btn-spawn-box {
+  font-size: clamp(12px, 1.15vw, 14px);
+  padding: 6px 8px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.boost-tile {
+  font-size: clamp(12px, 1.15vw, 13.5px);
+  line-height: 1.15;
+}
+
+.dream-mini-title {
+  font-size: clamp(12px, 1.15vw, 13.5px);
+}
+
+.btn-gold-mini {
+  font-size: clamp(11px, 1.05vw, 12.5px);
+  padding: 4px 8px;
+}
+
+/* Нижняя полка улучшений */
+.upg-card-title {
+  font-size: clamp(12.5px, 1.2vw, 14.5px);
+  letter-spacing: -0.02em;
+}
+
+.upg-card-sub {
+  font-size: clamp(11px, 1.05vw, 12.5px);
+}
+
+.btn-upg-buy {
+  font-size: clamp(12.5px, 1.25vw, 14.5px);
+  padding: 5px 6px;
+  letter-spacing: -0.02em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Безопасный масштаб шрифтов для низких мобильных экранов */
+@media (max-height: 540px) and (orientation: landscape) {
+  .coin-pill-val { font-size: 16px; }
+  .quest-title { font-size: 13px; }
+  .client-reward-corner { font-size: 11px; padding: 1px 6px; }
+  .item-lvl-pill { font-size: 9.5px; padding: 1px 6px; }
+  .upg-card-title { font-size: 10.5px; }
+  .btn-upg-buy { font-size: 11px; padding: 3px 4px; }
+}
