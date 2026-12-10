@@ -245,10 +245,16 @@ function getCurrentPowerOrderValue(pvzLvl = 1) {
   const maxAllowed = getMaxAllowedItemLvl(pvzLvl);
   const base = ITEMS_CONFIG[maxAllowed].basePrice;
   const pvzBonus = 1 + ((PVZ_TIERS[Math.min(PVZ_TIERS.length - 1, pvzLvl)] || {}).bonus || 0);
-  const dreamBonus = (typeof state !== 'undefined' && state) ? (1 + getDreamBonus()) : 1;
-  const marginMult = (typeof state !== 'undefined' && state) ? getMarginMultiplier() : 1;
+  const dreamBonus = (typeof state !== 'undefined' && state && state.dreamStage > 0)
+    ? (1 + (STORIES[state.storyId] || STORIES.car).stages[Math.min(11, state.dreamStage - 1)].bonus)
+    : 1;
+  const marginLvl = (typeof state !== 'undefined' && state && state.upgrades && state.upgrades.margin)
+    ? state.upgrades.margin.lvl
+    : 1;
+  const marginMult = (1 + (marginLvl - 1) * 0.18) * Math.pow(1.45, Math.floor((marginLvl - 1) / 10));
   return Math.round(base * pvzBonus * dreamBonus * marginMult);
 }
+
 
 function generateQuest(questNumber = 1, pvzLvl = 1) {
   const maxAllowed = getMaxAllowedItemLvl(pvzLvl);
