@@ -1029,6 +1029,7 @@ function openGiftModal() {
   document.getElementById('gift-modal').classList.add('open');
 }
 
+
 let lastRenderedCoins = 0;
 
 function renderHeader() {
