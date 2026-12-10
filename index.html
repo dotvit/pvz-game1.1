@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://gstatic.com" crossorigin />
   <link href="https://googleapis.com" rel="stylesheet" />
   <script src="/sdk.js"></script>
-  <link rel="stylesheet" href="style.css?v=30" />
+  <link rel="stylesheet" href="style.css?v=36" />
 </head>
 <body>
   <div id="bg-layer" class="bg-lvl-1"></div>
@@ -25,11 +25,11 @@
       <div class="pvz-pill">
         <div class="pvz-pill-top">
           <span id="pvz-location-name">ПВЗ УР.1: ГАРАЖ</span>
-          <span id="rep-val" class="pvz-pill-rep">0/90 ⭐</span>
+          <span id="rep-val" class="pvz-pill-rep">0/180 ⭐</span>
         </div>
         <div class="rep-bar"><div id="rep-fill" class="rep-fill"></div></div>
       </div>
-      <button id="btn-pvz-upgrade" class="btn-pvz-up" disabled>Ур.2: 350 💰</button>
+      <button id="btn-pvz-upgrade" class="btn-pvz-up" disabled>Ур.2: 750 💰</button>
       <div class="hud-actions">
         <button id="btn-hud-gift" class="hud-btn btn-hud-blue" title="Подарок"><span class="hud-btn-gloss"></span><img src="icon_gift.webp" alt="" onerror="this.outerHTML='🎁'" /></button>
         <button id="btn-hud-leaderboard" class="hud-btn btn-hud-gold" title="Рейтинг"><span class="hud-btn-gloss"></span><img src="icon_trophy.webp" alt="" onerror="this.outerHTML='🏆'" /></button>
@@ -48,7 +48,6 @@
       </div>
       <button id="btn-quest-claim" class="btn-quest-claim" disabled>+60 💰</button>
     </div>
-
     <main class="middle-stage">
       <section id="clients-row" class="clients-col"></section>
       <section class="board-col">
@@ -82,6 +81,7 @@
 
     <footer id="upgrades-list" class="bottom-shelf"></footer>
   </div>
+
   <div id="home-screen" class="modal-overlay open">
     <div class="start-box">
       <div class="home-top-bar">
@@ -109,7 +109,6 @@
       </div>
     </div>
   </div>
-
   <div id="dream-modal" class="modal-overlay">
     <div class="dream-fullscreen-box">
       <div class="modal-header"><h2 id="dream-modal-title">🚗 Мечта</h2><div id="dream-modal-coins" style="color:#fde047;font-weight:900;"></div></div>
@@ -136,12 +135,14 @@
         <div class="setting-row"><label><input id="chk-music" type="checkbox" checked /> 🎵 Фоновая музыка</label><input id="rng-music" type="range" min="0" max="100" value="50" /></div>
         <div class="setting-row"><label><input id="chk-sfx" type="checkbox" checked /> 🔊 Звуковые эффекты</label><input id="rng-sfx" type="range" min="0" max="100" value="80" /></div>
       </div>
-      <div id="inline-stats-section" style="margin-top:10px;text-align:left;">
+
+      <div id="inline-stats-section" style="display:none; margin-top:12px;">
         <div id="stats-summary" class="stats-summary"></div>
-        <div id="stats-items-heading" style="font-size:11px;font-weight:900;margin:8px 0 4px;">ВЫДАНО ПО ТОВАРАМ</div>
+        <div id="stats-items-heading" style="font-size:11px;font-weight:900;color:var(--text-muted);margin:10px 0 6px;text-align:left;">ВЫДАНО ПО ТОВАРАМ</div>
         <div id="stats-items-list" class="stats-items-grid-large"></div>
       </div>
-      <div id="ingame-settings-actions" style="display:flex;flex-direction:column;gap:6px;margin-top:10px;">
+
+      <div id="ingame-settings-actions" style="display:none; flex-direction:column; gap:8px; margin-top:12px;">
         <button id="btn-resume-settings" class="btn-green-main">▶ Продолжить смену</button>
         <button id="btn-new-game" class="btn-danger-soft">🏠 На главную / Сменить мечту</button>
       </div>
@@ -151,39 +152,43 @@
   <div id="leaderboard-modal" class="modal-overlay">
     <div class="modal-box light-modal">
       <div class="modal-header"><h2>🏆 Рейтинг миллионеров</h2><button id="btn-close-leaderboard" class="btn-close">✕</button></div>
-      <p style="font-size:11px;color:var(--text-muted);margin:0 0 8px;">Топ игроков по общей сумме заработанных монет</p>
+      <p style="font-size:11px;color:var(--text-muted);margin:0 0 10px;">Топ игроков по общей сумме заработанных монет</p>
       <div id="leaderboard-list" class="stats-items-list"></div>
     </div>
   </div>
 
   <div id="gift-modal" class="modal-overlay">
     <div class="modal-box light-modal">
-      <div class="modal-header"><h2 id="gift-modal-title">🎁 Подарок</h2><button id="btn-close-gift" class="btn-close">✕</button></div>
-      <p id="gift-modal-desc" style="font-size:13px;line-height:1.4;margin:8px 0 14px;"></p>
-      <button id="btn-claim-gift" class="btn-green-main">Забрать подарок</button>
+      <div class="modal-header"><h2 id="gift-modal-title">🎁 Поставка от партнёра</h2><button id="btn-close-gift" class="btn-close">✕</button></div>
+      <div id="gift-modal-desc"></div>
+      <button id="btn-claim-gift" class="btn-green-main">🎁 Забрать поставку</button>
     </div>
   </div>
 
   <div id="story-modal" class="modal-overlay">
-  <div class="story-comic-box">
-    <button id="btn-skip-story" class="btn-skip-story">Пропустить ⏭</button>
-    <div class="story-comic-art">
-      <img id="story-comic-img" src="story_pvz_1.webp" alt="">
-      <div id="story-chapter-badge" class="story-chapter-badge">ГЛАВА 1</div>
-    </div>
-    <div class="story-comic-dialog">
-      <div id="story-speaker-name" class="story-speaker-name">Степаныч</div>
-      <div id="story-dialog-text" class="story-dialog-text"></div>
-      <div class="story-comic-footer">
-        <div id="story-comic-dots" class="story-comic-dots"></div>
-        <button id="btn-story-next" class="btn-story-next">Далее ▶</button>
+    <div class="story-comic-box">
+      <button id="btn-skip-story" class="btn-skip-story">Пропустить ⏭</button>
+      <div class="story-comic-art">
+        <img id="story-comic-img" src="story_pvz_1.webp" alt="" />
+        <div id="story-chapter-badge" class="story-chapter-badge">ГЛАВА 1</div>
+      </div>
+      <div class="story-comic-dialog">
+        <div id="story-speaker-name" class="story-speaker-name">Степаныч</div>
+        <div id="story-dialog-text" class="story-dialog-text"></div>
+        <div class="story-comic-footer">
+          <div id="story-comic-dots" class="story-comic-dots"></div>
+          <button id="btn-story-next" class="btn-story-next">Далее ▶</button>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
+  <div id="rotate-hint">
+    <div style="font-size:48px;margin-bottom:10px;">📱🔄</div>
+    <h2 style="margin:0 0 6px;">Поверните устройство горизонтально</h2>
+    <p style="margin:0;font-size:13px;opacity:0.85;">Игра рассчитана на альбомную ориентацию экрана</p>
+  </div>
 
-  <div id="rotate-hint"><div style="font-size:42px;margin-bottom:10px;">📱🔄</div><h2>Поверните устройство горизонтально</h2></div>
-  <script src="game.js?v=30"></script>
+  <script src="game.js?v=36"></script>
 </body>
 </html>
