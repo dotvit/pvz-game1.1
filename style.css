@@ -568,3 +568,139 @@ button, input { font-family: 'Balsamiq Sans', 'Rubik', 'Nunito', cursive, sans-s
   .upg-card-title { font-size: 10.5px; }
   .btn-upg-buy { font-size: 11px; padding: 3px 4px; }
 }
+/* Анимация пружинистого вылета для всех модальных окон */
+@keyframes popupBounceIn {
+  0% { opacity: 0; transform: scale(0.72) translateY(18px); }
+  70% { opacity: 1; transform: scale(1.03) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-overlay.open .modal-box,
+.modal-overlay.open .shop-popup-box {
+  animation: popupBounceIn 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Витринный поп-ап в стиле «Острова слияний» */
+.shop-popup-box {
+  position: relative;
+  width: min(94vw, 760px);
+  padding: 28px 14px 14px;
+  text-align: center;
+}
+
+.shop-ribbon {
+  position: relative;
+  display: inline-block;
+  margin: 0 auto 14px;
+  padding: 8px 34px;
+  background: linear-gradient(180deg, #ff7b72 0%, #e0483e 55%, #b82d24 100%);
+  border: 2.5px solid #8a1c15;
+  border-radius: 12px;
+  box-shadow: 0 5px 0 #7a1711, 0 10px 20px rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+.shop-ribbon::before, .shop-ribbon::after {
+  content: ""; position: absolute; top: 8px; width: 22px; height: 100%;
+  background: #b82d24; border: 2px solid #7a1711; z-index: -1;
+}
+.shop-ribbon::before { left: -16px; border-radius: 6px 0 0 6px; transform: skewY(8deg); }
+.shop-ribbon::after { right: -16px; border-radius: 0 6px 6px 0; transform: skewY(-8deg); }
+.shop-ribbon span {
+  font-size: clamp(18px, 2.2vw, 24px); font-weight: 900; color: #ffffff;
+  text-shadow: 0 2px 0 #7a1711, 0 3px 6px rgba(0, 0, 0, 0.4);
+  letter-spacing: -0.01em;
+}
+
+.shop-close-btn {
+  position: absolute; top: 26px; right: 14px;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(180deg, #f87171, #dc2626);
+  border: 2.5px solid #ffffff; color: #ffffff;
+  font-size: 16px; font-weight: 900; cursor: pointer;
+  box-shadow: 0 4px 0 #991b1b, 0 6px 12px rgba(0, 0, 0, 0.4);
+}
+
+.shop-cards-row {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+}
+
+.shop-card {
+  position: relative; overflow: hidden;
+  background: linear-gradient(180deg, #fffdf8 0%, #f5e2c4 100%);
+  border: 3.5px solid #c9864c;
+  border-radius: 20px;
+  padding: 0 10px 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  box-shadow: 0 8px 0 #7c471e, 0 14px 24px rgba(0, 0, 0, 0.5), inset 0 2px 0 #ffffff;
+}
+
+/* Полосатый козырёк сверху карточки */
+.shop-awning {
+  width: calc(100% + 20px); height: 24px; margin-bottom: 6px;
+  display: grid; grid-template-columns: repeat(6, 1fr);
+}
+.shop-awning i {
+  display: block; height: 100%; border-radius: 0 0 10px 10px;
+  box-shadow: 0 3px 0 rgba(120, 53, 15, 0.25);
+}
+.shop-awning i:nth-child(odd) { background: linear-gradient(180deg, #ff857a, #e85348); }
+.shop-awning i:nth-child(even) { background: linear-gradient(180deg, #fff8eb, #f3dec0); }
+
+.shop-card-art {
+  width: 84px; height: 84px; margin: 2px 0;
+  display: flex; align-items: center; justify-content: center;
+  filter: drop-shadow(0 6px 8px rgba(62, 34, 15, 0.35));
+}
+.shop-card-art .svg-item-wrap { width: 80px; height: 80px; }
+
+.shop-amount-pill {
+  width: 100%; padding: 5px 8px; margin: 4px 0 6px;
+  background: linear-gradient(180deg, #c28e5c 0%, #9c6838 100%);
+  border: 2px solid #784920; border-radius: 11px;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.3);
+  font-size: clamp(16px, 1.8vw, 20px); font-weight: 900; color: #ffffff;
+  text-shadow: 0 2px 0 #593212;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+
+.shop-card-desc {
+  font-size: 12px; font-weight: 800; color: var(--text-dark);
+  line-height: 1.2; min-height: 30px; margin-bottom: 8px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.shop-action-btn {
+  width: 100%; padding: 9px 8px; border-radius: 13px; border: 2px solid rgba(255, 255, 255, 0.6);
+  font-size: clamp(14px, 1.5vw, 17px); font-weight: 900; color: #ffffff;
+  cursor: pointer; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+  transition: transform 0.1s;
+}
+.shop-action-btn:active:not(:disabled) { transform: translateY(2px); }
+.shop-action-btn.green {
+  background: linear-gradient(180deg, #74e848 0%, #38b814 100%);
+  box-shadow: 0 4px 0 #1f7a08, inset 0 2px 0 rgba(255, 255, 255, 0.55);
+}
+.shop-action-btn.gold {
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+  color: #451a03; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  box-shadow: 0 4px 0 #b45309, inset 0 2px 0 rgba(255, 255, 255, 0.7);
+}
+.shop-action-btn.gray {
+  background: linear-gradient(180deg, #a8a29e 0%, #78716c 100%);
+  box-shadow: 0 4px 0 #44403c; cursor: not-allowed;
+}
+
+/* Заблокированная карточка как на референсе */
+.shop-card.locked { filter: saturate(0.45) brightness(0.92); }
+.shop-lock-hint {
+  position: absolute; top: 30px; left: 8px; right: 8px; z-index: 5;
+  font-size: 11px; font-weight: 900; color: #5c3416;
+  background: rgba(255, 250, 240, 0.88); border-radius: 8px; padding: 2px 6px;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .shop-popup-box { padding: 14px 10px 10px; }
+  .shop-ribbon { margin-bottom: 8px; padding: 5px 24px; }
+  .shop-card-art, .shop-card-art .svg-item-wrap { width: 52px; height: 52px; }
+  .shop-card-desc { font-size: 10px; min-height: 22px; margin-bottom: 5px; }
+  .shop-action-btn { padding: 6px 6px; font-size: 13px; }
+}
