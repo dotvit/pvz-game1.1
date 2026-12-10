@@ -241,30 +241,43 @@ const UPG_I18N = {
   scanner: { ru: 'Авто-сканер', en: 'Auto-Scanner', img: 'upg_scanner.webp', emoji: '📟' },
   offline: { ru: 'Оффлайн-доход', en: 'Offline Income', img: 'upg_offline.webp', emoji: '⏳' }
 };
+function getCurrentPowerOrderValue(pvzLvl = 1) {
+  const maxAllowed = getMaxAllowedItemLvl(pvzLvl);
+  const base = ITEMS_CONFIG[maxAllowed].basePrice;
+  const pvzBonus = 1 + ((PVZ_TIERS[Math.min(PVZ_TIERS.length - 1, pvzLvl)] || {}).bonus || 0);
+  const dreamBonus = (typeof state !== 'undefined' && state) ? (1 + getDreamBonus()) : 1;
+  const marginMult = (typeof state !== 'undefined' && state) ? getMarginMultiplier() : 1;
+  return Math.round(base * pvzBonus * dreamBonus * marginMult);
+}
+
 function generateQuest(questNumber = 1, pvzLvl = 1) {
   const maxAllowed = getMaxAllowedItemLvl(pvzLvl);
-  const scale = Math.pow(1.24, questNumber - 1);
+  const powerVal = getCurrentPowerOrderValue(pvzLvl);
+  const nextTier = PVZ_TIERS[pvzLvl + 1];
+  const baseRepReward = nextTier ? Math.max(12, Math.round(nextTier.reqRep * 0.14)) : Math.round(150 * Math.pow(1.2, questNumber - 1));
+
   const types = ['serve_any', 'merge', 'serve_item'];
-  if (questNumber >= 3) types.push('vip');
+  if (questNumber >= 3 && pvzLvl >= 2) types.push('vip');
   const type = types[(questNumber - 1) % types.length];
 
   if (type === 'merge') {
-    const target = Math.min(30, Math.max(4, Math.round(4 + questNumber * 1.3)));
-    return { num: questNumber, type, target, progress: 0, titleRu: 'Сделать слияний: ' + target, titleEn: 'Make merges: ' + target, rewardCoins: Math.round(55 * scale), rewardXp: Math.round(12 * scale) };
+    const target = Math.min(28, Math.max(4, Math.round(4 + questNumber * 1.1)));
+    return { num: questNumber, type, target, progress: 0, titleRu: 'Сделать слияний: ' + target, titleEn: 'Make merges: ' + target, rewardCoins: Math.round(powerVal * 2.8), rewardXp: baseRepReward };
   }
   if (type === 'vip') {
-    const target = Math.min(6, Math.max(1, Math.floor(questNumber / 3)));
-    return { num: questNumber, type, target, progress: 0, titleRu: 'Обслужить VIP-клиентов: ' + target, titleEn: 'Serve VIP clients: ' + target, rewardCoins: Math.round(115 * scale), rewardXp: Math.round(24 * scale) };
+    const target = Math.min(4, Math.max(1, Math.floor(questNumber / 4) + 1));
+    return { num: questNumber, type, target, progress: 0, titleRu: 'Обслужить VIP-клиентов: ' + target, titleEn: 'Serve VIP clients: ' + target, rewardCoins: Math.round(powerVal * 4.8), rewardXp: Math.round(baseRepReward * 1.4) };
   }
   if (type === 'serve_item') {
     const reqLvl = Math.min(maxAllowed, Math.max(1, 1 + (questNumber % maxAllowed)));
     const cfg = ITEMS_CONFIG[reqLvl];
-    const target = Math.max(2, Math.round(4 - reqLvl * 0.25 + questNumber * 0.3));
-    return { num: questNumber, type, reqLvl, target, progress: 0, titleRu: 'Выдать ' + cfg.name + ': ' + target + ' шт.', titleEn: 'Deliver ' + cfg.nameEn + ': ' + target, rewardCoins: Math.round(68 * scale), rewardXp: Math.round(15 * scale) };
+    const target = Math.max(2, Math.round(4 - reqLvl * 0.25 + questNumber * 0.2));
+    return { num: questNumber, type, reqLvl, target, progress: 0, titleRu: 'Выдать ' + cfg.name + ': ' + target + ' шт.', titleEn: 'Deliver ' + cfg.nameEn + ': ' + target, rewardCoins: Math.round(powerVal * 3.4), rewardXp: Math.round(baseRepReward * 1.15) };
   }
-  const target = Math.min(25, Math.max(3, Math.round(3 + questNumber * 1.1)));
-  return { num: questNumber, type: 'serve_any', target, progress: 0, titleRu: 'Выдать любых заказов: ' + target, titleEn: 'Complete orders: ' + target, rewardCoins: Math.round(60 * scale), rewardXp: Math.round(14 * scale) };
+  const target = Math.min(24, Math.max(3, Math.round(3 + questNumber * 0.9)));
+  return { num: questNumber, type: 'serve_any', target, progress: 0, titleRu: 'Выдать любых заказов: ' + target, titleEn: 'Complete orders: ' + target, rewardCoins: Math.round(powerVal * 3.0), rewardXp: baseRepReward };
 }
+
 const audioEngine = {
   ctx: null, bgmTimer: null, step: 0,
   init() {
