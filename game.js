@@ -48,26 +48,28 @@ const UI_ICONS = {
 };
 const ITEMS_CONFIG = [
   null,
-  { lvl: 1, name: 'Конверт', nameEn: 'Envelope', basePrice: 8, xp: 2, patience: 30 },
-  { lvl: 2, name: 'Коробка', nameEn: 'Box', basePrice: 20, xp: 5, patience: 36 },
-  { lvl: 3, name: 'Чайник', nameEn: 'Kettle', basePrice: 52, xp: 12, patience: 44 },
-  { lvl: 4, name: 'Монитор', nameEn: 'Monitor', basePrice: 135, xp: 28, patience: 54 },
-  { lvl: 5, name: 'Смартфон', nameEn: 'Smartphone', basePrice: 350, xp: 65, patience: 68 },
-  { lvl: 6, name: 'Самокат', nameEn: 'E-Scooter', basePrice: 900, xp: 150, patience: 115 },
-  { lvl: 7, name: 'Игровой ПК', nameEn: 'Gaming PC', basePrice: 2350, xp: 340, patience: 165 },
-  { lvl: 8, name: 'Кинотеатр', nameEn: 'Home Cinema', basePrice: 6200, xp: 800, patience: 230 }
+  { lvl: 1, name: 'Конверт', nameEn: 'Envelope', basePrice: 8, xp: 1, patience: 30 },
+  { lvl: 2, name: 'Коробка', nameEn: 'Box', basePrice: 20, xp: 3, patience: 36 },
+  { lvl: 3, name: 'Чайник', nameEn: 'Kettle', basePrice: 52, xp: 7, patience: 44 },
+  { lvl: 4, name: 'Монитор', nameEn: 'Monitor', basePrice: 135, xp: 15, patience: 54 },
+  { lvl: 5, name: 'Смартфон', nameEn: 'Smartphone', basePrice: 350, xp: 32, patience: 68 },
+  { lvl: 6, name: 'Самокат', nameEn: 'E-Scooter', basePrice: 900, xp: 70, patience: 115 },
+  { lvl: 7, name: 'Игровой ПК', nameEn: 'Gaming PC', basePrice: 2350, xp: 150, patience: 165 },
+  { lvl: 8, name: 'Кинотеатр', nameEn: 'Home Cinema', basePrice: 6200, xp: 320, patience: 230 }
 ];
+
 
 
 const PVZ_TIERS = [
   null,
   { lvl: 1, name: 'Гараж', nameEn: 'Garage', maxItemLvl: 2, bonus: 0, reqRep: 0, costCoins: 0 },
-  { lvl: 2, name: 'Подвал', nameEn: 'Basement', maxItemLvl: 3, bonus: 0.12, reqRep: 90, costCoins: 350 },
-  { lvl: 3, name: 'У метро', nameEn: 'Subway Hub', maxItemLvl: 4, bonus: 0.25, reqRep: 380, costCoins: 1800 },
-  { lvl: 4, name: 'Точка в ЖК', nameEn: 'City Point', maxItemLvl: 5, bonus: 0.40, reqRep: 1400, costCoins: 7500 },
-  { lvl: 5, name: 'Флагман ТЦ', nameEn: 'Mall Flagship', maxItemLvl: 6, bonus: 0.60, reqRep: 4800, costCoins: 26000 },
-  { lvl: 6, name: 'Мега-хаб', nameEn: 'Mega Hub', maxItemLvl: 8, bonus: 0.90, reqRep: 15000, costCoins: 85000 }
+  { lvl: 2, name: 'Подвал', nameEn: 'Basement', maxItemLvl: 3, bonus: 0.15, reqRep: 180, costCoins: 750 },
+  { lvl: 3, name: 'У метро', nameEn: 'Subway Hub', maxItemLvl: 4, bonus: 0.30, reqRep: 950, costCoins: 5500 },
+  { lvl: 4, name: 'Точка в ЖК', nameEn: 'City Point', maxItemLvl: 5, bonus: 0.50, reqRep: 4200, costCoins: 38000 },
+  { lvl: 5, name: 'Флагман ТЦ', nameEn: 'Mall Flagship', maxItemLvl: 6, bonus: 0.75, reqRep: 16500, costCoins: 240000 },
+  { lvl: 6, name: 'Мега-хаб', nameEn: 'Mega Hub', maxItemLvl: 8, bonus: 1.10, reqRep: 58000, costCoins: 1400000 }
 ];
+
 
 const AVATARS = [
   { img: 'avatar_1.webp', emoji: '🧑' },
@@ -270,29 +272,30 @@ function generateQuest(questNumber = 1, pvzLvl = 1) {
   const maxAllowed = getMaxAllowedItemLvl(pvzLvl);
   const powerVal = getCurrentPowerOrderValue(pvzLvl);
   const nextTier = PVZ_TIERS[pvzLvl + 1];
-  const baseRepReward = nextTier ? Math.max(12, Math.round(nextTier.reqRep * 0.14)) : Math.round(150 * Math.pow(1.2, questNumber - 1));
+  const baseRepReward = nextTier ? Math.max(5, Math.round(nextTier.reqRep * 0.035)) : Math.round(80 * Math.pow(1.18, questNumber - 1));
 
   const types = ['serve_any', 'merge', 'serve_item'];
   if (questNumber >= 3 && pvzLvl >= 2) types.push('vip');
   const type = types[(questNumber - 1) % types.length];
 
   if (type === 'merge') {
-    const target = Math.min(28, Math.max(4, Math.round(4 + questNumber * 1.1)));
-    return { num: questNumber, type, target, progress: 0, titleRu: 'Сделать слияний: ' + target, titleEn: 'Make merges: ' + target, rewardCoins: Math.round(powerVal * 2.8), rewardXp: baseRepReward };
+    const target = Math.min(45, Math.max(8, Math.round(7 + questNumber * 1.6)));
+    return { num: questNumber, type, target, progress: 0, titleRu: 'Сделать слияний: ' + target, titleEn: 'Make merges: ' + target, rewardCoins: Math.round(powerVal * 2.5), rewardXp: baseRepReward };
   }
   if (type === 'vip') {
-    const target = Math.min(4, Math.max(1, Math.floor(questNumber / 4) + 1));
-    return { num: questNumber, type, target, progress: 0, titleRu: 'Обслужить VIP-клиентов: ' + target, titleEn: 'Serve VIP clients: ' + target, rewardCoins: Math.round(powerVal * 4.8), rewardXp: Math.round(baseRepReward * 1.4) };
+    const target = Math.min(5, Math.max(1, Math.floor(questNumber / 4) + 1));
+    return { num: questNumber, type, target, progress: 0, titleRu: 'Обслужить VIP-клиентов: ' + target, titleEn: 'Serve VIP clients: ' + target, rewardCoins: Math.round(powerVal * 4.2), rewardXp: Math.round(baseRepReward * 1.4) };
   }
   if (type === 'serve_item') {
     const reqLvl = Math.min(maxAllowed, Math.max(1, 1 + (questNumber % maxAllowed)));
     const cfg = ITEMS_CONFIG[reqLvl];
-    const target = Math.max(2, Math.round(4 - reqLvl * 0.25 + questNumber * 0.2));
-    return { num: questNumber, type, reqLvl, target, progress: 0, titleRu: 'Выдать ' + cfg.name + ': ' + target + ' шт.', titleEn: 'Deliver ' + cfg.nameEn + ': ' + target, rewardCoins: Math.round(powerVal * 3.4), rewardXp: Math.round(baseRepReward * 1.15) };
+    const target = Math.max(3, Math.round(6 - reqLvl * 0.35 + questNumber * 0.35));
+    return { num: questNumber, type, reqLvl, target, progress: 0, titleRu: 'Выдать ' + cfg.name + ': ' + target + ' шт.', titleEn: 'Deliver ' + cfg.nameEn + ': ' + target, rewardCoins: Math.round(powerVal * 3.0), rewardXp: Math.round(baseRepReward * 1.15) };
   }
-  const target = Math.min(24, Math.max(3, Math.round(3 + questNumber * 0.9)));
-  return { num: questNumber, type: 'serve_any', target, progress: 0, titleRu: 'Выдать любых заказов: ' + target, titleEn: 'Complete orders: ' + target, rewardCoins: Math.round(powerVal * 3.0), rewardXp: baseRepReward };
+  const target = Math.min(35, Math.max(6, Math.round(5 + questNumber * 1.4)));
+  return { num: questNumber, type: 'serve_any', target, progress: 0, titleRu: 'Выдать любых заказов: ' + target, titleEn: 'Complete orders: ' + target, rewardCoins: Math.round(powerVal * 2.6), rewardXp: baseRepReward };
 }
+
 
 const audioEngine = {
   ctx: null, bgmTimer: null, step: 0,
