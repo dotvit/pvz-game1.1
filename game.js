@@ -590,7 +590,6 @@ function getUpgradeCost(key) {
   return Math.floor(base * Math.pow(rate, lvl - 1) * tierJump);
 }
 
-}
 function getSpawnInterval() { return Math.max(0.35, 4.0 * Math.pow(0.952, state.upgrades.speed.lvl - 1)); }
 function getScannerInterval() { return Math.max(0.4, 6.0 * Math.pow(0.945, Math.max(0, state.upgrades.scanner.lvl - 1))); }
 function getScannerMaxItemLvl() { const lvl = state.upgrades.scanner.lvl; return lvl >= 36 ? 4 : (lvl >= 20 ? 3 : 2); }
