@@ -277,9 +277,11 @@ button, input { font-family: 'Balsamiq Sans', 'Rubik', 'Nunito', cursive, sans-s
 .shop-cards-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 
 .cargo-card { position: relative; overflow: hidden; background: linear-gradient(180deg, #fffdf7 0%, #f3dec0 100%); border: 3.5px solid #b87a3d; border-bottom-width: 6px; border-radius: 18px; padding: 0 12px 14px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; box-shadow: 0 12px 24px rgba(34, 18, 6, 0.55), inset 0 2px 0 #ffffff; }
-.cargo-waybill { width: calc(100% + 24px); padding: 6px 12px; margin-bottom: 6px; background: linear-gradient(180deg, #e6c697 0%, #cfa56e 100%); border-bottom: 2px dashed #8c5a2b; font-size: 11px; font-weight: 900; color: #4a2c11; display: flex; align-items: center; justify-content: space-between; }
-.cargo-waybill.vip-bill { background: linear-gradient(180deg, #fde68a 0%, #f59e0b 100%); border-bottom-color: #92400e; color: #451a03; }
-.cargo-barcode { font-family: monospace; font-weight: 900; letter-spacing: -1px; opacity: 0.65; }
+.cargo-cap { position: relative; width: calc(100% + 24px); padding: 9px 10px; margin-bottom: 8px; font-size: 13px; font-weight: 900; color: #ffffff; letter-spacing: 0.03em; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); border-bottom: 3px solid rgba(0, 0, 0, 0.28); display: flex; align-items: center; justify-content: center; gap: 5px; }
+.cargo-cap-gloss { position: absolute; top: 0; left: 0; right: 0; height: 48%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0)); pointer-events: none; }
+.cargo-cap.blue { background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%); }
+.cargo-cap.purple { background: linear-gradient(180deg, #c084fc 0%, #7e22ce 100%); }
+.cargo-cap.gold { background: linear-gradient(180deg, #fde047 0%, #d97706 100%); color: #451a03; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65); }
 .cargo-art { width: 104px; height: 104px; margin: 4px 0; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 6px 8px rgba(62, 34, 15, 0.32)); }
 .cargo-art .svg-item-wrap { width: 98px; height: 98px; }
 .cargo-tag-pill { width: 100%; padding: 6px 10px; margin: 4px 0 6px; background: linear-gradient(180deg, #b8824d 0%, #8f5c2d 100%); border: 2px solid #6b4019; border-radius: 11px; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.3); font-size: clamp(16px, 1.8vw, 20px); font-weight: 900; color: #ffffff; text-shadow: 0 2px 0 #4a290c; display: flex; align-items: center; justify-content: center; gap: 5px; }
