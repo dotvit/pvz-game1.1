@@ -79,7 +79,12 @@ const AVATARS = [
 ];
 const VIP_AVATAR = { img: 'avatar_vip.webp', emoji: '👑' };
 
+[...AVATARS, VIP_AVATAR].forEach(a => {
+  if (a && a.img) { const img = new Image(); img.src = a.img; }
+});
+
 function renderAvatarHtml(avatarData) {
+
   if (!avatarData) return '🧑';
   if (typeof avatarData === 'string') return avatarData;
   return '<img src="' + avatarData.img + '" alt="" class="client-avatar-img" onerror="this.outerHTML=\'' + avatarData.emoji + '\'" />';
