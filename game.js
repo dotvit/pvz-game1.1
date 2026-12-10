@@ -964,16 +964,17 @@ function getSupplierGiftCoins() {
 }
 
 
-function grantSupplierGift() {
-  const coinsBonus = getSupplierGiftCoins();
+function grantSupplierGift(mult = 1, goldenCount = 2, extraCombo = 0) {
+  const coinsBonus = Math.round(getSupplierGiftCoins() * mult);
   state.coins += coinsBonus;
   state.stats.totalCoinsEarned += coinsBonus;
-  state.nextGiftTime = Date.now() + 180000;
+  if (mult === 1) state.nextGiftTime = Date.now() + 180000;
+  if (extraCombo > 0) state.comboEnergy = Math.min(100, state.comboEnergy + extraCombo);
 
   let spawnedGolden = 0;
-  for (let i = 0; i < state.unlockedCells && spawnedGolden < 2; i++) {
+  for (let i = 0; i < state.unlockedCells && spawnedGolden < goldenCount; i++) {
     if (state.grid[i] === null) {
-      state.grid[i] = { lvl: 1, goldenUntil: Date.now() + 12000 };
+      state.grid[i] = { lvl: 1, goldenUntil: Date.now() + 14000 };
       spawnedGolden++;
     }
   }
@@ -990,42 +991,62 @@ function openGiftModal() {
   setPaused(true);
   const now = Date.now();
   const isReady = now >= (state.nextGiftTime || 0);
-  const coinsBonus = getSupplierGiftCoins();
-  const descEl = document.getElementById('gift-modal-desc');
-  const btnClaim = document.getElementById('btn-claim-gift');
+  const baseCoins = getSupplierGiftCoins();
+  const modalBox = document.querySelector('#gift-modal .modal-box');
+  if (!modalBox) return;
 
-  document.getElementById('gift-modal-title').textContent = t('🎁 Поставка от партнёра', '🎁 Partner Supply');
+  const secLeft = Math.max(0, Math.ceil((state.nextGiftTime - now) / 1000));
+  const pack2Unlocked = state.pvzLevel >= 2;
+  const pack3Unlocked = state.pvzLevel >= 4;
 
-  const cardsHtml =
-    '<div class="gift-hero-box">' +
-      '<div class="gift-hero-glow"></div>' +
-      getItemSvgHtml(2, false) +
-    '</div>' +
-    '<div class="gift-rewards-grid">' +
-      '<div class="gift-reward-card gold">' +
-        '<div class="gift-reward-icon">' + UI_ICONS.coin + '</div>' +
-        '<div class="gift-reward-val">+' + coinsBonus.toLocaleString() + '</div>' +
-        '<div class="gift-reward-lbl">' + t('Монеты в кассу', 'Cash Bonus') + '</div>' +
+  modalBox.className = 'modal-box shop-popup-box';
+  modalBox.innerHTML =
+    '<div class="shop-ribbon"><span>' + t('Центр поставок', 'Supply Shop') + '</span></div>' +
+    '<button id="btn-close-gift" class="shop-close-btn">✕</button>' +
+    '<div class="shop-cards-row">' +
+
+      /* Пакет 1: Стандартная поставка */
+      '<div class="shop-card">' +
+        '<div class="shop-awning"><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
+        '<div class="shop-card-art">' + getItemSvgHtml(2, false) + '</div>' +
+        '<div class="shop-amount-pill">' + UI_ICONS.coin + ' ' + baseCoins.toLocaleString() + '</div>' +
+        '<div class="shop-card-desc">' + (isReady ? t('Бесплатная машина на складе!', 'Free supply ready!') : t('Через ', 'In ') + secLeft + t(' сек. или за рекламу', 's or via Ad')) + '</div>' +
+        '<button id="btn-pack-1" class="shop-action-btn ' + (isReady ? 'green' : 'gold') + '">' +
+          (isReady ? t('Бесплатно', 'Free') : '📺 ' + t('Открыть', 'Open')) +
+        '</button>' +
       '</div>' +
-      '<div class="gift-reward-card">' +
-        '<div class="gift-reward-icon">★</div>' +
-        '<div class="gift-reward-val">2 ' + t('шт.', 'pcs') + '</div>' +
-        '<div class="gift-reward-lbl">' + t('Золотые посылки', 'Golden Boxes') + '</div>' +
+
+      /* Пакет 2: Крупный опт (с ПВЗ Ур.2) */
+      '<div class="shop-card ' + (pack2Unlocked ? '' : 'locked') + '">' +
+        '<div class="shop-awning"><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
+        (!pack2Unlocked ? '<div class="shop-lock-hint">' + t('Развивай ПВЗ, чтобы открыть!', 'Upgrade Point to unlock!') + '</div>' : '') +
+        '<div class="shop-card-art">' + getItemSvgHtml(3, false) + '</div>' +
+        '<div class="shop-amount-pill">' + UI_ICONS.coin + ' ' + Math.round(baseCoins * 2.5).toLocaleString() + '</div>' +
+        '<div class="shop-card-desc">' + t('Крупный опт + 3★ за рекламу!', 'Bulk supply + 3★ for Ad!') + '</div>' +
+        '<button id="btn-pack-2" class="shop-action-btn ' + (pack2Unlocked ? 'green' : 'gray') + '" ' + (pack2Unlocked ? '' : 'disabled') + '>' +
+          (pack2Unlocked ? '📺 ' + t('Забрать', 'Claim') : t('ПВЗ Ур. 2', 'Point Lv. 2')) +
+        '</button>' +
       '</div>' +
+
+      /* Пакет 3: VIP-контейнер (с ПВЗ Ур.4) */
+      '<div class="shop-card ' + (pack3Unlocked ? '' : 'locked') + '">' +
+        '<div class="shop-awning"><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
+        (!pack3Unlocked ? '<div class="shop-lock-hint">' + t('Развивай ПВЗ, чтобы открыть!', 'Upgrade Point to unlock!') + '</div>' : '') +
+        '<div class="shop-card-art">' + getItemSvgHtml(5, false) + '</div>' +
+        '<div class="shop-amount-pill">' + UI_ICONS.coin + ' ' + Math.round(baseCoins * 5.5).toLocaleString() + '</div>' +
+        '<div class="shop-card-desc">' + t('VIP-груз + Комбо за рекламу!', 'VIP cargo + Combo for Ad!') + '</div>' +
+        '<button id="btn-pack-3" class="shop-action-btn ' + (pack3Unlocked ? 'green' : 'gray') + '" ' + (pack3Unlocked ? '' : 'disabled') + '>' +
+          (pack3Unlocked ? '📺 ' + t('Забрать', 'Claim') : t('ПВЗ Ур. 4', 'Point Lv. 4')) +
+        '</button>' +
+      '</div>' +
+
     '</div>';
 
-  if (isReady) {
-    descEl.innerHTML = cardsHtml + '<div class="gift-status-pill ready">' + t('✅ Груз прибыл на склад и готов к выдаче!', '✅ Supply arrived and ready to claim!') + '</div>';
-    btnClaim.className = 'btn-green-main';
-    btnClaim.textContent = t('🎁 Забрать поставку', '🎁 Claim Supply');
-    btnClaim.onclick = () => grantSupplierGift();
-  } else {
-    const secLeft = Math.ceil((state.nextGiftTime - now) / 1000);
-    descEl.innerHTML = cardsHtml + '<div class="gift-status-pill wait">' + t('⏳ Бесплатная машина через: ', '⏳ Free truck in: ') + '<b>' + secLeft + t(' сек.</b>', 's</b>') + '</div>';
-    btnClaim.className = 'btn-green-main btn-gift-ad';
-    btnClaim.textContent = t('📺 Вызвать экспресс-доставку (реклама)', '📺 Express Delivery (Ad)');
-    btnClaim.onclick = () => showRewardedAd(() => grantSupplierGift());
-  }
+  bindClick('btn-close-gift', () => { document.getElementById('gift-modal').classList.remove('open'); setPaused(false); });
+  bindClick('btn-pack-1', () => isReady ? grantSupplierGift(1, 2, 0) : showRewardedAd(() => grantSupplierGift(1, 2, 0)));
+  if (pack2Unlocked) bindClick('btn-pack-2', () => showRewardedAd(() => grantSupplierGift(2.5, 3, 25)));
+  if (pack3Unlocked) bindClick('btn-pack-3', () => showRewardedAd(() => grantSupplierGift(5.5, 4, 60)));
+
   document.getElementById('gift-modal').classList.add('open');
 }
 
