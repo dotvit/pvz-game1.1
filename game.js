@@ -687,13 +687,10 @@ function spawnClient() {
   const patience = isVip ? Math.round(cfg.patience * 0.8) : cfg.patience;
   const chosenAvatar = isVip ? VIP_AVATAR : AVATARS[Math.floor(Math.random() * AVATARS.length)];
 
-  state.clients[slot] = { avatar: chosenAvatar, reqLvl, isVip, maxPatience: patience, patience };
+   state.clients[slot] = { avatar: chosenAvatar, reqLvl, isVip, maxPatience: patience, patience };
   if (isVip) audioEngine.sfxVip();
-  if (reqLvl >= 2) {
-    const existingIdx = state.grid.findIndex((cellObj, i) => i < state.unlockedCells && cellObj && cellObj.lvl === reqLvl);
-    if (existingIdx !== -1) { fulfillClient(slot, existingIdx); return; }
-  }
   renderClients();
+}
 }
 
 
