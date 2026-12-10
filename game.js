@@ -563,7 +563,14 @@ function getComboMultiplier() { return 1 + Math.floor(state.comboEnergy / 25) * 
 function getUpgradeCost(key) {
   const u = state.upgrades[key];
   const lvl = (key === 'scanner' || key === 'offline') ? u.lvl + 1 : u.lvl;
-  return Math.floor(u.baseCost * Math.pow(1.26, lvl - 1));
+  const rates = { speed: 1.32, cells: 1.85, margin: 1.34, scanner: 1.36, offline: 1.33 };
+  const bases = { speed: 65, cells: 250, margin: 120, scanner: 600, offline: 350 };
+  const rate = rates[key] || 1.32;
+  const base = bases[key] || u.baseCost;
+  const tierJump = Math.pow(1.45, Math.floor((lvl - 1) / 10));
+  return Math.floor(base * Math.pow(rate, lvl - 1) * tierJump);
+}
+
 }
 function getSpawnInterval() { return Math.max(0.35, 4.0 * Math.pow(0.952, state.upgrades.speed.lvl - 1)); }
 function getScannerInterval() { return Math.max(0.4, 6.0 * Math.pow(0.945, Math.max(0, state.upgrades.scanner.lvl - 1))); }
