@@ -77,13 +77,23 @@ const AVATARS = [
   { img: 'avatar_3.webp', emoji: '🧔' },
   { img: 'avatar_4.webp', emoji: '👵' },
   { img: 'avatar_5.webp', emoji: '🧑‍💻' },
-  { img: 'avatar_6.webp', emoji: '👱‍♀️' }
+  { img: 'avatar_6.webp', emoji: '👱‍♀️' },
+  { img: 'avatar_7.webp', emoji: '🧢' },
+  { img: 'avatar_8.webp', emoji: '👩‍💼' },
+  { img: 'avatar_9.webp', emoji: '🎧' },
+  { img: 'avatar_10.webp', emoji: '👴' },
+  { img: 'avatar_11.webp', emoji: '👩‍👧' },
+  { img: 'avatar_12.webp', emoji: '☕' }
 ];
-const VIP_AVATAR = { img: 'avatar_vip.webp', emoji: '👑' };
+const VIP_AVATARS = [
+  { img: 'avatar_vip.webp', emoji: '👑' },
+  { img: 'avatar_vip_2.webp', emoji: '🕶️' }
+];
 
-[...AVATARS, VIP_AVATAR].forEach(a => {
+[...AVATARS, ...VIP_AVATARS].forEach(a => {
   if (a && a.img) { const img = new Image(); img.src = a.img; }
 });
+
 
 function renderAvatarHtml(avatarData) {
 
@@ -692,7 +702,12 @@ function spawnClient() {
 
   const cfg = ITEMS_CONFIG[reqLvl];
   const patience = isVip ? Math.round(cfg.patience * 0.8) : cfg.patience;
-  const chosenAvatar = isVip ? VIP_AVATAR : AVATARS[Math.floor(Math.random() * AVATARS.length)];
+    const activeImgs = state.clients.filter(Boolean).map(c => c.avatar && c.avatar.img);
+  const pool = isVip ? VIP_AVATARS : AVATARS;
+  const available = pool.filter(a => !activeImgs.includes(a.img));
+  const finalPool = available.length > 0 ? available : pool;
+  const chosenAvatar = finalPool[Math.floor(Math.random() * finalPool.length)];
+
 
    state.clients[slot] = { avatar: chosenAvatar, reqLvl, isVip, maxPatience: patience, patience };
   if (isVip) audioEngine.sfxVip();
