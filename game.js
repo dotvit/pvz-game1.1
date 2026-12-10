@@ -769,17 +769,7 @@ function fulfillClient(slotIdx, preferredItemIdx = null) {
   return true;
 }
 
-function tryAutoDeliverItem(cellIdx) {
-  const cellObj = state.grid[cellIdx];
-  if (!cellObj || cellObj.lvl <= 1) return false;
-  let bestSlot = -1, bestScore = Infinity;
-  state.clients.forEach((c, idx) => {
-    if (!c || c.reqLvl !== cellObj.lvl) return;
-    const score = (c.isVip ? -10000 : 0) + c.patience;
-    if (score < bestScore) { bestScore = score; bestSlot = idx; }
-  });
-  return bestSlot !== -1 ? fulfillClient(bestSlot, cellIdx) : false;
-}
+
 
 function moveOrMerge(fromIdx, toIdx) {
   if (fromIdx === toIdx || toIdx >= state.unlockedCells || fromIdx >= state.unlockedCells) return;
@@ -1035,6 +1025,7 @@ function openGiftModal() {
   document.getElementById('gift-modal').classList.add('open');
 }
 
+let lastRenderedCoins = 0;
 
 function renderHeader() {
   const bgEl = document.getElementById('bg-layer');
