@@ -624,10 +624,32 @@ function spawnClient() {
   const slot = state.clients.findIndex(c => c === null);
   if (slot === -1) return;
   const maxAllowed = getMaxAllowedItemLvl(state.pvzLevel);
-  const isVip = state.pvzLevel >= 2 && Math.random() < 0.22;
-  const reqLvl = isVip ? maxAllowed : Math.floor(Math.random() * maxAllowed) + 1;
+  const hasTopOrderInQueue = state.clients.some(c => c && c.reqLvl === maxAllowed);
+  const effectiveMax = (hasTopOrderInQueue && maxAllowed > 1) ? maxAllowed - 1 : maxAllowed;
+
+  const isVip = state.pvzLevel >= 2 && !hasTopOrderInQueue && Math.random() < 0.20;
+  let reqLvl = 1;
+
+  if (isVip) {
+    const minVipLvl = Math.max(2, maxAllowed - 1);
+    reqLvl = minVipLvl + Math.floor(Math.random() * (maxAllowed - minVipLvl + 1));
+  } else {
+    const weights = [];
+    let totalWeight = 0;
+    for (let l = 1; l <= effectiveMax; l++) {
+      const w = (effectiveMax - l + 1.4);
+      weights.push(w);
+      totalWeight += w;
+    }
+    let roll = Math.random() * totalWeight;
+    for (let i = 0; i < weights.length; i++) {
+      roll -= weights[i];
+      if (roll <= 0) { reqLvl = i + 1; break; }
+    }
+  }
+
   const cfg = ITEMS_CONFIG[reqLvl];
-  const patience = isVip ? Math.round(cfg.patience * 0.75) : cfg.patience;
+  const patience = isVip ? Math.round(cfg.patience * 0.8) : cfg.patience;
   const chosenAvatar = isVip ? VIP_AVATAR : AVATARS[Math.floor(Math.random() * AVATARS.length)];
 
   state.clients[slot] = { avatar: chosenAvatar, reqLvl, isVip, maxPatience: patience, patience };
@@ -638,6 +660,7 @@ function spawnClient() {
   }
   renderClients();
 }
+
 
 function animateItemFlight(fromCellIdx, toClientIdx, itemLvl, rewardAmount) {
   const fromCell = document.querySelector('.cell[data-idx="' + fromCellIdx + '"]');
