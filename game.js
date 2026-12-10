@@ -1145,11 +1145,17 @@ function renderClients() {
   state.clients.forEach((client, idx) => {
     const card = document.createElement('div');
     card.dataset.clientIdx = idx;
-    if (!client) {
-      card.className = 'client-card';
-      card.innerHTML = '<span style="color:var(--text-muted); font-size:12px; font-weight:800; margin:auto;">' + t('Ожидание...', 'Waiting...') + '</span>';
+        if (!client) {
+      card.className = 'client-card empty-slot';
+      card.innerHTML =
+        '<div class="client-wait-box">' +
+          '<span class="client-wait-badge">' + t('ОКНО №', 'DESK #') + (idx + 1) + '</span>' +
+          '<div class="client-wait-icon">📦</div>' +
+          '<div class="client-wait-text">' + t('Ожидание...', 'Waiting...') + '</div>' +
+        '</div>';
       row.appendChild(card); return;
     }
+
     const hasItem = state.grid.some((cellObj, i) => i < state.unlockedCells && cellObj && cellObj.lvl === client.reqLvl);
     const pct = Math.max(0, (client.patience / client.maxPatience) * 100);
     card.className = 'client-card' + (client.isVip ? ' vip' : '') + (hasItem ? ' ready' : '');
