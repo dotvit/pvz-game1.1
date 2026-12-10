@@ -1000,20 +1000,41 @@ function openGiftModal() {
   const descEl = document.getElementById('gift-modal-desc');
   const btnClaim = document.getElementById('btn-claim-gift');
 
-  document.getElementById('gift-modal-title').textContent = t('🎁 Подарок от поставщика', '🎁 Supplier Gift');
+  document.getElementById('gift-modal-title').textContent = t('🎁 Поставка от партнёра', '🎁 Partner Supply');
+
+  const cardsHtml =
+    '<div class="gift-hero-box">' +
+      '<div class="gift-hero-glow"></div>' +
+      getItemSvgHtml(2, false) +
+    '</div>' +
+    '<div class="gift-rewards-grid">' +
+      '<div class="gift-reward-card gold">' +
+        '<div class="gift-reward-icon">' + UI_ICONS.coin + '</div>' +
+        '<div class="gift-reward-val">+' + coinsBonus.toLocaleString() + '</div>' +
+        '<div class="gift-reward-lbl">' + t('Монеты в кассу', 'Cash Bonus') + '</div>' +
+      '</div>' +
+      '<div class="gift-reward-card">' +
+        '<div class="gift-reward-icon">★</div>' +
+        '<div class="gift-reward-val">2 ' + t('шт.', 'pcs') + '</div>' +
+        '<div class="gift-reward-lbl">' + t('Золотые посылки', 'Golden Boxes') + '</div>' +
+      '</div>' +
+    '</div>';
+
   if (isReady) {
-    descEl.innerHTML = t('Бесплатный бонус готов: <b>+', 'Free bonus ready: <b>+') + coinsBonus.toLocaleString() + ' 💰</b>' + t(' + золотые посылки на склад!', ' + golden boxes!');
-    btnClaim.textContent = t('🎁 Забрать бесплатно', '🎁 Claim Free');
+    descEl.innerHTML = cardsHtml + '<div class="gift-status-pill ready">' + t('✅ Груз прибыл на склад и готов к выдаче!', '✅ Supply arrived and ready to claim!') + '</div>';
+    btnClaim.className = 'btn-green-main';
+    btnClaim.textContent = t('🎁 Забрать поставку', '🎁 Claim Supply');
     btnClaim.onclick = () => grantSupplierGift();
   } else {
     const secLeft = Math.ceil((state.nextGiftTime - now) / 1000);
-    descEl.innerHTML = t('Бесплатный подарок через <b>', 'Free gift in <b>') + secLeft + t(' сек.</b> Или откройте прямо сейчас на <b>+', ' sec.</b> Or open right now for <b>+') + coinsBonus.toLocaleString() + ' 💰</b>!';
-    btnClaim.textContent = t('📺 Открыть сейчас (реклама)', '📺 Open Now (Ad)');
+    descEl.innerHTML = cardsHtml + '<div class="gift-status-pill wait">' + t('⏳ Бесплатная машина через: ', '⏳ Free truck in: ') + '<b>' + secLeft + t(' сек.</b>', 's</b>') + '</div>';
+    btnClaim.className = 'btn-green-main btn-gift-ad';
+    btnClaim.textContent = t('📺 Вызвать экспресс-доставку (реклама)', '📺 Express Delivery (Ad)');
     btnClaim.onclick = () => showRewardedAd(() => grantSupplierGift());
   }
   document.getElementById('gift-modal').classList.add('open');
 }
-let lastRenderedCoins = 0;
+
 
 function renderHeader() {
   const bgEl = document.getElementById('bg-layer');
