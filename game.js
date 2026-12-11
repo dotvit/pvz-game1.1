@@ -633,6 +633,40 @@ function spawnClient() {
   if (isVip) audioEngine.sfxVip();
   renderClients();
 }
+function flyCoinsToWallet(startX, startY, count = 4, onArrive = null) {
+  const walletEl = document.querySelector('.coin-pill-icon') || document.getElementById('coins-val');
+  if (!walletEl) { if (onArrive) onArrive(); return; }
+  const wRect = walletEl.getBoundingClientRect();
+  const targetX = wRect.left + wRect.width / 2;
+  const targetY = wRect.top + wRect.height / 2;
+
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const coin = document.createElement('div');
+      coin.className = 'flying-coin-orb';
+      coin.innerHTML = UI_ICONS.coin;
+      const spreadX = (Math.random() - 0.5) * 34;
+      const spreadY = (Math.random() - 0.5) * 24;
+      coin.style.left = (startX + spreadX) + 'px';
+      coin.style.top = (startY + spreadY) + 'px';
+      document.body.appendChild(coin);
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          coin.style.left = targetX + 'px';
+          coin.style.top = targetY + 'px';
+          coin.style.transform = 'translate(-50%, -50%) scale(0.65)';
+        });
+      });
+
+      setTimeout(() => {
+        coin.remove();
+        if (i === 0 && onArrive) onArrive();
+      }, 480);
+    }, i * 65);
+  }
+}
+
 function animateItemFlight(fromCellIdx, toClientIdx, itemLvl, rewardAmount) {
   const fromCell = document.querySelector('.cell[data-idx="' + fromCellIdx + '"]');
   const toCard = document.querySelector('.client-card[data-client-idx="' + toClientIdx + '"]');
@@ -660,8 +694,11 @@ function animateItemFlight(fromCellIdx, toClientIdx, itemLvl, rewardAmount) {
     coinPop.textContent = '+' + rewardAmount.toLocaleString() + ' 💰';
     document.body.appendChild(coinPop);
     setTimeout(() => coinPop.remove(), 750);
-  }, 360);
+
+    flyCoinsToWallet(endX, endY, 4);
+  }, 340);
 }
+
 
 function fulfillClient(slotIdx, preferredItemIdx = null) {
   const client = state.clients[slotIdx];
@@ -907,6 +944,7 @@ function openGiftModal() {
   if (pack3Unlocked) bindClick('btn-pack-3', () => showRewardedAd(() => grantSupplierGift(5.5, 4, 60)));
   document.getElementById('gift-modal').classList.add('open');
 }
+let pendingMonthBonus = 0;
 
 function openMonthReportModal() {
   setPaused(true);
@@ -915,6 +953,8 @@ function openMonthReportModal() {
   const r = (state.rating || 4.8).toFixed(2);
   const isTopRating = state.rating >= 4.85;
   const bonusCoins = isTopRating ? Math.round(getCurrentPowerOrderValue(state.pvzLevel) * 4) : 0;
+  pendingMonthBonus = bonusCoins;
+
   if (bonusCoins > 0) {
     state.coins += bonusCoins;
     state.stats.totalCoinsEarned += bonusCoins;
@@ -966,18 +1006,50 @@ function renderDreamModal() {
     }
   }
 }
-let lastRenderedCoins = 0;
+let displayedCoins = 0;
+let coinAnimFrame = null;
 
-function renderHeader() {
+function animateCoinCounter(targetVal) {
   const coinsEl = document.getElementById('coins-val');
-  if (coinsEl) {
-    coinsEl.textContent = state.coins.toLocaleString();
-    if (state.coins > lastRenderedCoins) {
-      coinsEl.classList.remove('coin-bump'); void coinsEl.offsetWidth; coinsEl.classList.add('coin-bump');
-      setTimeout(() => coinsEl.classList.remove('coin-bump'), 220);
+  if (!coinsEl) return;
+  if (displayedCoins === 0 && targetVal > 0) {
+    displayedCoins = targetVal;
+    coinsEl.textContent = displayedCoins.toLocaleString();
+    return;
+  }
+  if (displayedCoins === targetVal) {
+    coinsEl.textContent = targetVal.toLocaleString();
+    return;
+  }
+
+  coinsEl.classList.remove('coin-bump');
+  void coinsEl.offsetWidth;
+  coinsEl.classList.add('coin-bump');
+
+  if (coinAnimFrame) cancelAnimationFrame(coinAnimFrame);
+  const startVal = displayedCoins;
+  const startTime = performance.now();
+  const duration = 420;
+
+  function step(now) {
+    const progress = Math.min(1, (now - startTime) / duration);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    displayedCoins = Math.round(startVal + (targetVal - startVal) * ease);
+    coinsEl.textContent = displayedCoins.toLocaleString();
+    if (progress < 1) {
+      coinAnimFrame = requestAnimationFrame(step);
+    } else {
+      displayedCoins = targetVal;
+      coinsEl.textContent = targetVal.toLocaleString();
+      coinsEl.classList.remove('coin-bump');
     }
   }
-  lastRenderedCoins = state.coins;
+  coinAnimFrame = requestAnimationFrame(step);
+}
+
+function renderHeader() {
+  animateCoinCounter(state.coins);
+
 
   const curTier = getCurrentPvzTier(), nextTier = getNextPvzTier();
   const bgLayer = document.getElementById('bg-layer');
@@ -1345,10 +1417,28 @@ bindClick('btn-close-leaderboard', () => {
 bindClick('btn-hud-gift', openGiftModal);
 bindClick('btn-close-gift', () => { document.getElementById('gift-modal').classList.remove('open'); setPaused(false); });
 bindClick('btn-close-month-report', () => {
+  const modalBox = document.querySelector('#month-report-modal .modal-box');
+  const rect = modalBox ? modalBox.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+
   state.monthStats = { month: (state.monthStats.month || 1) + 1, day: 1, dayTimer: 0, coins: 0, served: 0, fastServed: 0, lost: 0 };
   document.getElementById('month-report-modal').classList.remove('open');
-  saveGame(); renderAll(); setPaused(false);
+  saveGame();
+  setPaused(false);
+  renderClients(); renderGrid(); renderUpgrades();
+
+  if (pendingMonthBonus > 0) {
+    pendingMonthBonus = 0;
+    flyCoinsToWallet(cx, cy, 6, () => {
+      audioEngine.sfxCoin();
+      renderHeader();
+    });
+  } else {
+    renderHeader();
+  }
 });
+
 
 bindClick('dream-banner', e => { if (!e.target || e.target.id !== 'btn-dream-action') openDreamModal(); });
 bindClick('btn-close-dream', () => { document.getElementById('dream-modal').classList.remove('open'); setPaused(false); });
