@@ -14,11 +14,11 @@
 
 html, body {
   margin: 0; padding: 0; width: 100vw; height: 100dvh; overflow: hidden;
-  font-family: 'Balsamiq Sans', 'Rubik', 'Nunito', cursive, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Nunito', 'Rubik', sans-serif;
   color: var(--text-dark); overscroll-behavior: none; user-select: none; -webkit-user-select: none;
 }
 
-button, input { font-family: 'Balsamiq Sans', 'Rubik', 'Nunito', cursive, sans-serif; }
+  font-family: -apple-system, BlinkMacSystemFont, 'Nunito', 'Rubik', sans-serif;
 
 #bg-layer {
   position: fixed; inset: 0; z-index: 0;
@@ -364,111 +364,96 @@ button, input { font-family: 'Balsamiq Sans', 'Rubik', 'Nunito', cursive, sans-s
 @keyframes floatCoinUp { 0% { opacity: 1; transform: translate(-50%, -40%); } 100% { opacity: 0; transform: translate(-50%, -165%); } }
 #rotate-hint { display: none; position: fixed; inset: 0; background: #2c1a0e; z-index: 9999; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; color: #fef3c7; }
 /* Вертикальная (портретная) раскладка для iPhone и Android */
+/* Вертикальная (портретная) раскладка для iPhone и Android */
 @media (orientation: portrait) {
   #rotate-hint { display: none !important; }
 
   #app {
     padding: max(6px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
-    gap: 5px;
+    gap: 4px;
     justify-content: space-between;
   }
 
-  .top-hud {
-    flex-wrap: wrap;
-    gap: 5px;
-  }
+  .top-hud { flex-wrap: wrap; gap: 4px; }
   .coin-pill { padding: 2px 5px 2px 8px; gap: 5px; }
-  .coin-pill-val { font-size: 16px; }
+  .coin-pill-val { font-size: 15px; }
   .btn-plus-coin { width: 22px; height: 22px; font-size: 14px; }
-  .hud-btn { width: 34px; height: 34px; padding: 4px; }
-  .btn-pvz-up { padding: 5px 9px; font-size: 11px; }
-  .pvz-pill {
-    order: 3;
-    flex: 1 1 100%;
-    max-width: none;
-    padding: 4px 12px;
-  }
+  .hud-btn { width: 32px; height: 32px; padding: 4px; }
+  .btn-pvz-up { padding: 5px 8px; font-size: 10.5px; }
+  .pvz-pill { order: 3; flex: 1 1 100%; max-width: none; padding: 4px 10px; }
 
-  .quest-banner {
-    padding: 6px 10px;
-    border-radius: 14px;
-    gap: 8px;
-  }
-  .quest-badge-icon { width: 34px; height: 34px; }
-  .quest-title { font-size: 13px; margin-bottom: 3px; }
-  .quest-count { font-size: 12px; }
-  .btn-quest-claim { padding: 5px 10px; font-size: 12px; }
+  .quest-banner { padding: 5px 9px; border-radius: 13px; gap: 7px; }
+  .quest-badge-icon { width: 30px; height: 30px; }
+  .quest-title { font-size: 12px; margin-bottom: 2px; }
+  .quest-count { font-size: 11px; }
+  .btn-quest-claim { padding: 4px 9px; font-size: 11px; }
 
-  /* Центральная сцена перестраивается в вертикальную колонку */
   .middle-stage {
     flex-direction: column;
-    justify-content: center;
-    gap: 6px;
+    justify-content: space-evenly;
+    gap: 5px;
     width: 100%;
   }
 
-  /* 1. Клиенты сверху в 1 ряд (3 колонки) */
+  /* 1. Клиенты в 1 ряд с крупными портретами */
   .clients-col {
     width: 100%;
-    height: 92px;
-    max-height: 92px;
+    height: 86px;
+    max-height: 86px;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: 1fr;
     gap: 6px;
   }
-  .client-card { padding: 4px; border-radius: 12px; }
-  .client-reward-corner { left: 5px; bottom: 7px; font-size: 11px; padding: 1px 6px; }
-  .client-want-corner, .client-want-corner .svg-item-wrap { width: 38px; height: 38px; right: 3px; bottom: 5px; }
+  .client-card { padding: 3px; border-radius: 11px; }
+  .client-avatar-img { object-fit: cover; object-position: center 15%; }
+  .client-reward-corner { left: 4px; bottom: 6px; font-size: 10.5px; padding: 1px 5px; }
+  .client-want-corner, .client-want-corner .svg-item-wrap { width: 34px; height: 34px; right: 2px; bottom: 4px; }
 
-  /* 2. Большой склад по центру экрана */
+  /* 2. Склад по центру с запасом места снизу */
   .board-col {
-    width: min(88vw, 42dvh);
-    height: min(88vw, 42dvh);
+    width: min(76vw, 35dvh);
+    height: min(76vw, 35dvh);
     max-height: none;
     margin: 0 auto;
   }
-  .wooden-tray { padding: 7px; border-radius: 18px; border-width: 3px; }
-  .grid { padding: 5px; gap: 5px; border-radius: 13px; }
-  .svg-item-wrap { width: 48px; height: 48px; }
-  .item-lvl-pill { font-size: 9.5px; padding: 1px 7px; }
+  .wooden-tray { padding: 6px; border-radius: 16px; border-width: 3px; }
+  .grid { padding: 4px; gap: 4px; border-radius: 12px; }
+  .svg-item-wrap { width: 42px; height: 42px; }
+  .item-lvl-pill { font-size: 9px; padding: 1px 6px; }
 
-  /* 3. Генератор, бусты и мечта в 1 строку под складом */
+  /* 3. Генератор, бусты и мечта без наезда */
   .right-col {
     width: 100%;
     height: auto;
     max-height: none;
     display: grid;
-    grid-template-columns: 1.05fr 1.1fr 0.95fr;
-    gap: 6px;
+    grid-template-columns: 1fr 1.15fr 0.95fr;
+    gap: 5px;
     align-items: stretch;
   }
-  .cream-card { padding: 5px 6px; border-radius: 12px; }
-  .generator-card { padding-top: 4px; justify-content: space-between; }
-  .gen-icon-wrap { width: 52px; height: 52px; margin: -12px 0 -4px; }
-  .gen-top-row, .card-header-label, .combo-tag { font-size: 10.5px; }
-  .btn-spawn-box { padding: 4px 5px; font-size: 10.5px; }
+  .cream-card { padding: 4px 5px; border-radius: 11px; }
+  .generator-card { padding-top: 2px; justify-content: space-between; }
+  .gen-icon-wrap { width: 42px; height: 42px; margin: -6px 0 -2px; }
+  .gen-top-row, .card-header-label, .combo-tag { font-size: 10px; }
+  .btn-spawn-box { padding: 4px; font-size: 10px; }
 
   .boosts-grid { gap: 4px; }
-  .boost-tile { padding: 4px 2px; font-size: 9.5px; }
-  .boost-tile img { width: 28px; height: 28px; }
+  .boost-tile { padding: 3px 2px; font-size: 9px; }
+  .boost-tile img { width: 24px; height: 24px; }
 
   .dream-card-mini { min-height: 0; }
-  .dream-mini-img { min-height: 42px; }
-  .dream-mini-title { font-size: 10px; }
-  .btn-gold-mini { font-size: 9.5px; padding: 3px 5px; }
+  .dream-mini-img { min-height: 36px; }
+  .dream-mini-title { font-size: 9.5px; }
+  .btn-gold-mini { font-size: 9px; padding: 2px 5px; }
 
-  /* 4. Нижняя полка улучшений */
-  .bottom-shelf {
-    gap: 5px;
-    padding-top: 8px;
-  }
-  .upg-card { padding: 3px 3px 5px; border-radius: 11px; }
-  .upg-card-icon { width: 42px; height: 42px; margin-top: -12px; }
-  .upg-card-title { font-size: 10px; }
-  .upg-card-sub { font-size: 9px; }
-  .btn-upg-buy { font-size: 10.5px; padding: 4px 3px; }
+  /* 4. Нижняя полка улучшений с чистым отступом сверху */
+  .bottom-shelf { gap: 4px; padding-top: 4px; }
+  .upg-card { padding: 3px 2px 4px; border-radius: 10px; }
+  .upg-card-icon { width: 34px; height: 34px; margin-top: -6px; margin-bottom: 0; }
+  .upg-card-title { font-size: 9.5px; }
+  .upg-card-sub { font-size: 8.5px; }
+  .btn-upg-buy { font-size: 10px; padding: 3px 2px; }
 
-  /* Адаптация витрины Центра поставок в портрете */
   .shop-cards-row { gap: 6px; }
   .cargo-card { padding: 0 6px 8px; border-radius: 14px; }
   .cargo-cap { font-size: 10px; padding: 6px 4px; }
