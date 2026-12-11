@@ -1,3 +1,20 @@
+@font-face {
+  font-family: 'GameNunito';
+  src: url('nunito-bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'GameNunito';
+  src: url('nunito-black.ttf') format('truetype');
+  font-weight: 800 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+
 :root {
   --cream: #fdf6e7;
   --cream-dark: #f2e3c6;
