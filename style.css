@@ -712,18 +712,19 @@ html, body {
 .client-portrait.door-portrait {
   padding: 0;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: inset 0 0 12px rgba(45, 22, 6, 0.45);
+  display: block;
+  position: relative;
 }
 
 .desk-waiting-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: fill;
   display: block;
 }
+
 
 
 
