@@ -35,7 +35,8 @@ html, body {
   color: var(--text-dark); overscroll-behavior: none; user-select: none; -webkit-user-select: none;
 }
 
-  font-family: -apple-system, BlinkMacSystemFont, 'Nunito', 'Rubik', sans-serif;
+    font-family: 'GameNunito', -apple-system, BlinkMacSystemFont, sans-serif;
+
 
 #bg-layer {
   position: fixed; inset: 0; z-index: 0;
