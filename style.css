@@ -764,6 +764,19 @@ button, input {
   transform: none !important;
   display: block !important;
 }
+.client-portrait.door-portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: radial-gradient(circle at 55% 50%, rgba(34, 18, 6, 0.12) 0%, rgba(28, 15, 5, 0.48) 100%);
+  pointer-events: none;
+}
+
+.client-portrait.door-portrait img.door-waiting-img,
+.client-portrait.door-portrait img.desk-waiting-img {
+  filter: brightness(0.78) contrast(0.96);
+}
 
 
 
