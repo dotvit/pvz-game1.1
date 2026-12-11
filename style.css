@@ -744,6 +744,26 @@ button, input {
   transform: none !important;
   display: block !important;
 }
+.client-portrait.door-portrait {
+  padding: 0 !important;
+  overflow: hidden !important;
+  position: relative !important;
+  display: block !important;
+}
+
+.client-portrait.door-portrait img.door-waiting-img,
+.client-portrait.door-portrait img.desk-waiting-img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  object-position: 62% 55% !important;
+  transform: none !important;
+  display: block !important;
+}
 
 
 
