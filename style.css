@@ -31,14 +31,16 @@
 
 html, body {
   margin: 0; padding: 0; width: 100vw; height: 100dvh; overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, 'Nunito', 'Rubik', sans-serif;
+  font-family: 'GameNunito', -apple-system, BlinkMacSystemFont, 'Nunito', 'Rubik', sans-serif;
   color: var(--text-dark); overscroll-behavior: none; user-select: none; -webkit-user-select: none;
 }
 
-    font-family: 'GameNunito', -apple-system, BlinkMacSystemFont, sans-serif;
-
+button, input {
+  font-family: 'GameNunito', -apple-system, BlinkMacSystemFont, 'Nunito', 'Rubik', sans-serif;
+}
 
 #bg-layer {
+
   position: fixed; inset: 0; z-index: 0;
   background-size: cover; background-position: center; background-repeat: no-repeat;
   transition: background-image 0.6s ease-in-out; background-color: #d9b88f;
