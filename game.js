@@ -1,44 +1,39 @@
-document.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
-document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
+const SAVE_KEY = 'pvz_tycoon_save_v10';
+let currentLang = localStorage.getItem('pvz_lang') || 'ru';
+const t = (ru, en) => (currentLang === 'en' ? en : ru);
 
-const SAVE_KEY = 'pvz_merge_save_v7';
-let currentLang = localStorage.getItem('pvz_lang') || ((navigator.language || '').startsWith('en') ? 'en' : 'ru');
+const bindClick = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
 
-function t(ru, en) { return currentLang === 'en' ? en : ru; }
-function itemName(cfg) { return currentLang === 'en' && cfg.nameEn ? cfg.nameEn : cfg.name; }
-function tierName(tier) { return currentLang === 'en' && tier.nameEn ? tier.nameEn : tier.name; }
-function storyName(story) { return currentLang === 'en' && story.nameEn ? story.nameEn : story.name; }
-function stageTitle(stage) { return currentLang === 'en' && stage.titleEn ? stage.titleEn : stage.title; }
-
+let toastTimer = null;
 function showToast(msg) {
   const el = document.getElementById('toast');
   if (!el) return;
   el.textContent = msg;
   el.classList.add('show');
-  clearTimeout(el._t);
-  el._t = setTimeout(() => el.classList.remove('show'), 2400);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
-function bindClick(id, handler) {
-  const el = document.getElementById(id);
-  if (el) el.onclick = handler;
-}
-const SVG_ICONS = {
-  1: `<svg viewBox="0 0 64 64" fill="none"><rect x="6" y="14" width="52" height="36" rx="6" fill="#FDE68A" stroke="#92400E" stroke-width="3"/><path d="M8 16L32 35L56 16" stroke="#92400E" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="34" r="6" fill="#EF4444" stroke="#7F1D1D" stroke-width="2"/><rect x="13" y="40" width="14" height="4" rx="2" fill="#D97706"/></svg>`,
-  2: `<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="20" width="48" height="32" rx="5" fill="#60A5FA" stroke="#1E3A8A" stroke-width="3"/><rect x="6" y="14" width="52" height="10" rx="3" fill="#93C5FD" stroke="#1E3A8A" stroke-width="3"/><rect x="27" y="14" width="10" height="38" fill="#FBBF24" stroke="#92400E" stroke-width="2"/><rect x="13" y="34" width="10" height="8" rx="1.5" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="1.5"/></svg>`,
-  3: `<svg viewBox="0 0 64 64" fill="none"><path d="M18 22H44L48 50H14L18 22Z" fill="#34D399" stroke="#064E3B" stroke-width="3"/><path d="M44 26C52 26 54 32 54 37C54 42 50 45 46 45" stroke="#064E3B" stroke-width="4" stroke-linecap="round"/><path d="M16 28L8 24L15 35" fill="#A7F3D0" stroke="#064E3B" stroke-width="3"/><rect x="22" y="15" width="18" height="7" rx="3" fill="#059669" stroke="#064E3B" stroke-width="3"/><circle cx="31" cy="36" r="5" fill="#FEF08A"/></svg>`,
-  4: `<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="10" width="48" height="34" rx="5" fill="#1F2937" stroke="#111827" stroke-width="3"/><rect x="13" y="15" width="38" height="24" rx="2" fill="#A78BFA"/><path d="M15 35L25 24L33 31L41 21L49 35H15Z" fill="#DDD6FE"/><rect x="27" y="44" width="10" height="8" fill="#4B5563" stroke="#111827" stroke-width="2"/><rect x="19" y="51" width="26" height="5" rx="2.5" fill="#6B7280" stroke="#111827" stroke-width="2"/></svg>`,
-  5: `<svg viewBox="0 0 64 64" fill="none"><rect x="17" y="6" width="30" height="52" rx="6" fill="#F59E0B" stroke="#78350F" stroke-width="3"/><rect x="21" y="12" width="22" height="38" rx="2" fill="#1E293B"/><circle cx="32" cy="28" r="7" fill="#38BDF8"/><path d="M29 28L31 30L35 26" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/><rect x="28" y="8" width="8" height="2" rx="1" fill="#78350F"/></svg>`,
-  6: `<svg viewBox="0 0 64 64" fill="none"><path d="M36 12H44L48 46" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/><path d="M16 47H48" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/><path d="M18 45H44" stroke="#F87171" stroke-width="3" stroke-linecap="round"/><circle cx="15" cy="49" r="6" fill="#334155" stroke="#0F172A" stroke-width="2.5"/><circle cx="49" cy="49" r="6" fill="#334155" stroke="#0F172A" stroke-width="2.5"/></svg>`,
-  7: `<svg viewBox="0 0 64 64" fill="none"><rect x="14" y="8" width="36" height="48" rx="5" fill="#1E293B" stroke="#0F172A" stroke-width="3"/><rect x="19" y="13" width="26" height="32" rx="3" fill="#0F172A" stroke="#F472B6" stroke-width="2"/><circle cx="32" cy="23" r="6" fill="#EC4899" stroke="#FBCFE8" stroke-width="2"/><circle cx="32" cy="37" r="5" fill="#8B5CF6" stroke="#DDD6FE" stroke-width="2"/><rect x="22" y="49" width="12" height="3" rx="1.5" fill="#38BDF8"/><circle cx="42" cy="50.5" r="2" fill="#10B981"/></svg>`,
-  8: `<svg viewBox="0 0 64 64" fill="none"><rect x="12" y="10" width="40" height="24" rx="3" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/><path d="M16 29L24 19L31 25L39 16L48 29H16Z" fill="#7DD3FC"/><rect x="6" y="22" width="6" height="24" rx="2" fill="#334155" stroke="#0F172A" stroke-width="2"/><rect x="52" y="22" width="6" height="24" rx="2" fill="#334155" stroke="#0F172A" stroke-width="2"/><rect x="16" y="40" width="32" height="6" rx="2" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/></svg>`
-};
+let ysdk = null, player = null, lb = null;
+(async function initYandexSDK() {
+  try {
+    if (window.YaGames && typeof window.YaGames.init === 'function') {
+      ysdk = await window.YaGames.init();
+      const envLang = ysdk.environment && ysdk.environment.i18n && ysdk.environment.i18n.lang;
+      if (envLang && !localStorage.getItem('pvz_lang')) {
+        applyLanguage(envLang === 'ru' || envLang === 'be' || envLang === 'kk' || envLang === 'uk' ? 'ru' : 'en');
+      }
+      if (ysdk.features && ysdk.features.LoadingAPI) ysdk.features.LoadingAPI.ready();
+      try { player = await ysdk.getPlayer({ scopes: false }); } catch (e) {}
+      try { lb = await ysdk.getLeaderboards(); } catch (e) {}
+    }
+  } catch (e) {}
+})();
 
-function getItemSvgHtml(lvl, isMini = false) {
-  const wrapClass = isMini ? 'svg-mini-wrap' : 'svg-item-wrap';
-  const fallbackSvg = (SVG_ICONS[lvl] || '').replace(/"/g, '&quot;');
-  return '<span class="' + wrapClass + '"><img src="item_' + lvl + '.webp" alt="" onerror="this.parentElement.innerHTML=\'' + fallbackSvg + '\'" /></span>';
+function submitScoreToLeaderboard() {
+  if (lb && typeof lb.setLeaderboardScore === 'function') {
+    try { lb.setLeaderboardScore('pvz_richest_players', Math.floor(state.stats.totalCoinsEarned || 0)); } catch (e) {}
+  }
 }
 
 const UI_ICONS = {
@@ -46,6 +41,29 @@ const UI_ICONS = {
   star: '<img src="icon_star.webp" alt="" class="ui-inline-icon" onerror="this.outerHTML=\'⭐\'" />',
   fire: '<img src="icon_fire.webp" alt="" class="ui-inline-icon" onerror="this.outerHTML=\'🔥\'" />'
 };
+
+const AVATARS = [
+  { img: 'avatar_1.webp', emoji: '🧑' }, { img: 'avatar_2.webp', emoji: '👩' },
+  { img: 'avatar_3.webp', emoji: '🧔' }, { img: 'avatar_4.webp', emoji: '👵' },
+  { img: 'avatar_5.webp', emoji: '🧑‍💻' }, { img: 'avatar_6.webp', emoji: '👱‍♀️' },
+  { img: 'avatar_7.webp', emoji: '🧢' }, { img: 'avatar_8.webp', emoji: '👩‍💼' },
+  { img: 'avatar_9.webp', emoji: '🎧' }, { img: 'avatar_10.webp', emoji: '👴' },
+  { img: 'avatar_11.webp', emoji: '👩‍👧' }, { img: 'avatar_12.webp', emoji: '☕' }
+];
+const VIP_AVATARS = [
+  { img: 'avatar_vip.webp', emoji: '👑' }, { img: 'avatar_vip_2.webp', emoji: '🕶️' }
+];
+
+[...AVATARS, ...VIP_AVATARS].forEach(a => { if (a && a.img) { const img = new Image(); img.src = a.img; } });
+for (let i = 1; i <= 8; i++) { const img = new Image(); img.src = 'item_' + i + '.webp'; }
+for (let d = 1; d <= 6; d++) { const img = new Image(); img.src = 'door_pvz_' + d + '.webp'; }
+
+function renderAvatarHtml(avatarData) {
+  if (!avatarData) return '🧑';
+  if (typeof avatarData === 'string') return avatarData;
+  return '<img src="' + avatarData.img + '" alt="" class="client-avatar-img" onerror="this.outerHTML=\'' + avatarData.emoji + '\'" />';
+}
+
 const ITEMS_CONFIG = [
   null,
   { lvl: 1, name: 'Конверт', nameEn: 'Envelope', basePrice: 8, xp: 1, patience: 30 },
@@ -57,207 +75,90 @@ const ITEMS_CONFIG = [
   { lvl: 7, name: 'Игровой ПК', nameEn: 'Gaming PC', basePrice: 2350, xp: 150, patience: 165 },
   { lvl: 8, name: 'Кинотеатр', nameEn: 'Home Cinema', basePrice: 6200, xp: 320, patience: 230 }
 ];
-
-
-
 const PVZ_TIERS = [
   null,
   { lvl: 1, name: 'Гараж', nameEn: 'Garage', maxItemLvl: 2, bonus: 0, reqRep: 0, costCoins: 0 },
-  { lvl: 2, name: 'Подвал', nameEn: 'Basement', maxItemLvl: 3, bonus: 0.15, reqRep: 180, costCoins: 750 },
-  { lvl: 3, name: 'У метро', nameEn: 'Subway Hub', maxItemLvl: 4, bonus: 0.30, reqRep: 950, costCoins: 5500 },
-  { lvl: 4, name: 'Точка в ЖК', nameEn: 'City Point', maxItemLvl: 5, bonus: 0.50, reqRep: 4200, costCoins: 38000 },
-  { lvl: 5, name: 'Флагман ТЦ', nameEn: 'Mall Flagship', maxItemLvl: 6, bonus: 0.75, reqRep: 16500, costCoins: 240000 },
-  { lvl: 6, name: 'Мега-хаб', nameEn: 'Mega Hub', maxItemLvl: 8, bonus: 1.10, reqRep: 58000, costCoins: 1400000 }
+  { lvl: 2, name: 'Подвал', nameEn: 'Basement', maxItemLvl: 3, bonus: 0.15, reqRep: 0, costCoins: 750 },
+  { lvl: 3, name: 'У метро', nameEn: 'Subway Hub', maxItemLvl: 4, bonus: 0.30, reqRep: 0, costCoins: 5500 },
+  { lvl: 4, name: 'Точка в ЖК', nameEn: 'City Point', maxItemLvl: 5, bonus: 0.50, reqRep: 0, costCoins: 38000 },
+  { lvl: 5, name: 'Флагман ТЦ', nameEn: 'Mall Flagship', maxItemLvl: 6, bonus: 0.75, reqRep: 0, costCoins: 240000 },
+  { lvl: 6, name: 'Мега-хаб', nameEn: 'Mega Hub', maxItemLvl: 8, bonus: 1.10, reqRep: 0, costCoins: 1400000 }
 ];
 
-
-const AVATARS = [
-  { img: 'avatar_1.webp', emoji: '🧑' },
-  { img: 'avatar_2.webp', emoji: '👩' },
-  { img: 'avatar_3.webp', emoji: '🧔' },
-  { img: 'avatar_4.webp', emoji: '👵' },
-  { img: 'avatar_5.webp', emoji: '🧑‍💻' },
-  { img: 'avatar_6.webp', emoji: '👱‍♀️' },
-  { img: 'avatar_7.webp', emoji: '🧢' },
-  { img: 'avatar_8.webp', emoji: '👩‍💼' },
-  { img: 'avatar_9.webp', emoji: '🎧' },
-  { img: 'avatar_10.webp', emoji: '👴' },
-  { img: 'avatar_11.webp', emoji: '👩‍👧' },
-  { img: 'avatar_12.webp', emoji: '☕' }
-];
-const VIP_AVATARS = [
-  { img: 'avatar_vip.webp', emoji: '👑' },
-  { img: 'avatar_vip_2.webp', emoji: '🕶️' }
-];
-
-[...AVATARS, ...VIP_AVATARS].forEach(a => {
-  if (a && a.img) { const img = new Image(); img.src = a.img; }
-});
-
-
-function renderAvatarHtml(avatarData) {
-
-  if (!avatarData) return '🧑';
-  if (typeof avatarData === 'string') return avatarData;
-  return '<img src="' + avatarData.img + '" alt="" class="client-avatar-img" onerror="this.outerHTML=\'' + avatarData.emoji + '\'" />';
-}
-
-function getMaxAllowedItemLvl(pvzLvl = 1) { return (PVZ_TIERS[Math.min(PVZ_TIERS.length - 1, pvzLvl)] || {}).maxItemLvl || 2; }
-const PVZ_CHAPTERS = {
-  1: {
-    img: 'story_pvz_1.webp', badgeRu: 'ГЛАВА 1 • СТАРЫЙ ГАРАЖ', badgeEn: 'CHAPTER 1 • OLD GARAGE',
-    lines: [
-      { ru: 'Ну что, напарник, вот наш первый пункт выдачи! Пока тут только старый гараж и пара полок.', en: 'Well partner, here is our first pickup point! Just an old garage and a couple of shelves for now.' },
-      { ru: 'Перетаскивай одинаковые посылки друг на друга — так мы укрупняем заказы для клиентов!', en: 'Drag matching parcels onto each other — that is how we upgrade orders for our customers!' },
-      { ru: 'Не заставляй гостей ждать у стойки. Заработаем монеты — переедем в место получше!', en: 'Do not keep guests waiting. Earn coins and we will move to a better spot!' }
-    ]
-  },
-  2: {
-    img: 'story_pvz_2.webp', badgeRu: 'ГЛАВА 2 • ПРОСТОРНЫЙ ПОДВАЛ', badgeEn: 'CHAPTER 2 • BASEMENT HUB',
-    lines: [
-      { ru: 'Очередь в гараж уже выстроилась до самой дороги! Пора расширяться.', en: 'The line outside the garage reaches the road! Time to expand.' },
-      { ru: 'Мы сняли просторное цокольное помещение с крепкими стеллажами. Места хватит всем!', en: 'We rented a spacious basement with sturdy racks. Plenty of room for everyone!' },
-      { ru: 'Теперь нам доверяют крупную бытовую технику — в заказах появились чайники!', en: 'Suppliers now trust us with appliances — kettles are unlocked in orders!' }
-    ]
-  },
-  3: {
-    img: 'story_pvz_3.webp', badgeRu: 'ГЛАВА 3 • ПАВИЛЬОН У МЕТРО', badgeEn: 'CHAPTER 3 • SUBWAY PAVILION',
-    lines: [
-      { ru: 'О твоём безупречном сервисе заговорил весь район. Пора выходить на свет!', en: 'The whole district talks about your great service. Time to step into the spotlight!' },
-      { ru: 'Светлый павильон с панорамными окнами у выхода из метро — поток гостей вырастет в разы.', en: 'A bright pavilion right at the subway exit — customer traffic is about to skyrocket.' },
-      { ru: 'К нам начали заходить щедрые VIP-клиенты, а на склад поступили мониторы!', en: 'Generous VIP guests are arriving, and monitors are now available!' }
-    ]
-  },
-  4: {
-    img: 'story_pvz_4.webp', badgeRu: 'ГЛАВА 4 • ТОЧКА В ЭЛИТНОМ ЖК', badgeEn: 'CHAPTER 4 • RESIDENTIAL TOWER',
-    lines: [
-      { ru: 'Конкуренты поставили через дорогу бездушный постамат, но жители ЖК выбрали наш живой сервис!', en: 'Rivals placed a soulless parcel locker across the street, but residents chose our warm service!' },
-      { ru: 'Открываем дизайнерский филиал прямо на первом этаже башни.', en: 'Opening our designer branch right on the ground floor of the tower.' },
-      { ru: 'Теперь в заказах доступны топовые смартфоны — держи марку!', en: 'Top-tier smartphones are now unlocked in orders — keep up the great work!' }
-    ]
-  },
-  5: {
-    img: 'story_pvz_5.webp', badgeRu: 'ГЛАВА 5 • ФЛАГМАН В ТЦ', badgeEn: 'CHAPTER 5 • MALL FLAGSHIP',
-    lines: [
-      { ru: 'О нашем ПВЗ вышел репортаж в городских новостях! Нас знает весь город.', en: 'Local news aired a story about our pickup point! The whole city knows us now.' },
-      { ru: 'Администрация главного ТЦ отдала нам центральный атриум со скоростными лентами.', en: 'The main mall gave us the central atrium with high-speed conveyor belts.' },
-      { ru: 'Ассортимент снова вырос: разблокированы электросамокаты!', en: 'Our catalog grew again: electric scooters are now unlocked!' }
-    ]
-  },
-  6: {
-    img: 'story_pvz_6.webp', badgeRu: 'ГЛАВА 6 • МЕГА-ХАБ БУДУЩЕГО', badgeEn: 'CHAPTER 6 • FUTURE MEGA-HUB',
-    lines: [
-      { ru: 'Стеклянный купол, рой дронов-доставщиков в небе и статус главного логистического хаба страны!', en: 'A glass dome, delivery drones in the sky, and the status of the country’s main logistics hub!' },
-      { ru: 'Мы прошли путь от старого гаража до вершины логистической империи.', en: 'We came all the way from an old garage to the top of a logistics empire.' },
-      { ru: 'Открыты все категории товаров, включая игровые ПК и домашние кинотеатры!', en: 'All item categories are unlocked, including gaming PCs and home theaters!' }
-    ]
-  }
+const PVZ_STORIES = {
+  1: { img: 'story_pvz_1.webp', chapterRu: 'ГЛАВА 1 • СТАРЫЙ ГАРАЖ', chapterEn: 'CHAPTER 1 • OLD GARAGE', slides: [
+    { speakerRu: 'Степаныч (наставник)', speakerEn: 'Stepanich (Mentor)', textRu: 'Ну что, племяш, принимай хозяйство! Гараж старенький, зато аренда копейки. Объединяй посылки и выдавай людям без задержек!', textEn: 'Welcome aboard, kid! The garage is old, but rent is cheap. Merge parcels and serve customers fast!' },
+    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'Следи за рейтингом ПВЗ и не заставляй гостей ждать у двери. Накопишь капитал — переедем в место поприличнее!', textEn: 'Watch your pickup point rating and keep guests happy. Save enough cash and we will move to a better spot!' }
+  ]},
+  2: { img: 'story_pvz_2.webp', chapterRu: 'ГЛАВА 2 • УЮТНЫЙ ПОДВАЛ', chapterEn: 'CHAPTER 2 • COZY BASEMENT', slides: [
+    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'Ого, да у нас теперь сухой подвал в жилом доме! Поставили стеллажи, повесили вывеску — и технику к нам повезли.', textEn: 'Look at us now — a dry basement right under an apartment building! Shelves are up, and electronics are arriving.' }
+  ]},
+  3: { img: 'story_pvz_3.webp', chapterRu: 'ГЛАВА 3 • ПАВИЛЬОН У МЕТРО', chapterEn: 'CHAPTER 3 • SUBWAY HUB', slides: [
+    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'Вышли на красную линию у самого метро! Поток людей бешеный, зато теперь возят мониторы и крупную электронику.', textEn: 'Right next to the subway exit! Huge foot traffic, and now we handle monitors and larger electronics.' }
+  ]},
+  4: { img: 'story_pvz_4.webp', chapterRu: 'ГЛАВА 4 • ТОЧКА В НОВОМ ЖК', chapterEn: 'CHAPTER 4 • CITY POINT', slides: [
+    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'Панорамные окна, новый ЖК! Местный постамат напротив уже нервно мигает — люди идут к нам за живым сервисом.', textEn: 'Panoramic windows in a brand-new complex! The automated locker across the street is jealous of our service.' }
+  ]},
+  5: { img: 'story_pvz_5.webp', chapterRu: 'ГЛАВА 5 • ФЛАГМАН В ТЦ', chapterEn: 'CHAPTER 5 • MALL FLAGSHIP', slides: [
+    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'Мы в главном торговом центре города! Сюда заезжают на электросамокатах и забирают дорогие VIP-заказы.', textEn: 'We made it to the city’s flagship mall! Customers ride in on e-scooters for high-end VIP deliveries.' }
+  ]},
+  6: { img: 'story_pvz_6.webp', chapterRu: 'ГЛАВА 6 • ЛОГИСТИЧЕСКИЙ МЕГА-ХАБ', chapterEn: 'CHAPTER 6 • MEGA HUB', slides: [
+    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'От старого гаража до главного логистического центра страны! Весь каталог открыт — ты настоящий магнат ПВЗ!', textEn: 'From an old garage to the country’s premier logistics hub! The entire catalog is unlocked — you are a true tycoon!' }
+  ]}
 };
-let activeStory = null;
 
-function renderStoryStep() {
-  if (!activeStory) return;
-  const { ch, idx } = activeStory;
-  const isEn = currentLang === 'en';
-  document.getElementById('story-chapter-badge').innerText = isEn ? ch.badgeEn : ch.badgeRu;
-  document.getElementById('story-speaker-name').innerText = isEn ? 'Old Gus' : 'Степаныч';
-  document.getElementById('story-dialog-text').innerText = isEn ? ch.lines[idx].en : ch.lines[idx].ru;
-  document.getElementById('btn-skip-story').innerText = isEn ? 'Skip ⏭' : 'Пропустить ⏭';
-  const isLast = idx >= ch.lines.length - 1;
-  document.getElementById('btn-story-next').innerText = isLast ? (isEn ? 'To work! 🚀' : 'За работу! 🚀') : (isEn ? 'Next ▶' : 'Далее ▶');
-  document.getElementById('story-comic-dots').innerHTML = ch.lines.map((_, i) => `<span class="story-dot ${i === idx ? 'active' : ''}"></span>`).join('');
-}
-
-function advanceStory(e) {
-  if (e && e.target && e.target.id === 'btn-skip-story') return;
-  if (!activeStory) return;
-  if (activeStory.idx < activeStory.ch.lines.length - 1) {
-    activeStory.idx++;
-    audioEngine.sfxClick();
-    renderStoryStep();
-  } else {
-    closeStoryModal();
-  }
-}
-
-function closeStoryModal() {
-  activeStory = null;
-  const modal = document.getElementById('story-modal');
-  if (modal) modal.classList.remove('open');
-  if (state.storyId) setPaused(false);
-}
-
-function playPvzStory(lvl) {
-  const ch = PVZ_CHAPTERS[lvl];
-  if (!ch) return;
-  setPaused(true);
-  activeStory = { ch, idx: 0 };
-  const img = document.getElementById('story-comic-img');
-  if (img) img.src = ch.img;
-  renderStoryStep();
-  document.getElementById('story-modal').classList.add('open');
-}
 const STORIES = {
-  car: {
-    id: 'car', name: 'Ретро-машина мечты', nameEn: 'Dream Retro Car', icon: '🚗',
-    stages: [
-      { title: '1. Выкупить кузов классики', titleEn: '1. Buy classic car body', cost: 800, waitSec: 45, bonus: 0.08 },
-      { title: '2. Пескоструй и грунтовка', titleEn: '2. Sandblasting & primer', cost: 2200, waitSec: 60, bonus: 0.16 },
-      { title: '3. Сварка порогов и днища', titleEn: '3. Frame & floor welding', cost: 5500, waitSec: 80, bonus: 0.25 },
-      { title: '4. Спортивная подвеска', titleEn: '4. Sport coilover suspension', cost: 13000, waitSec: 100, bonus: 0.35 },
-      { title: '5. Дисковые тормоза в круг', titleEn: '5. Performance disc brakes', cost: 29000, waitSec: 130, bonus: 0.46 },
-      { title: '6. Контрактный мотор V8', titleEn: '6. Contract V8 engine', cost: 64000, waitSec: 160, bonus: 0.58 },
-      { title: '7. Коробка передач и кардан', titleEn: '7. Gearbox & driveshaft', cost: 135000, waitSec: 190, bonus: 0.72 },
-      { title: '8. Титановый выхлоп', titleEn: '8. Titanium exhaust system', cost: 280000, waitSec: 230, bonus: 0.88 },
-      { title: '9. Кованые диски и слики', titleEn: '9. Forged wheels & tires', cost: 560000, waitSec: 270, bonus: 1.08 },
-      { title: '10. Покраска в красный металлик', titleEn: '10. Metallic red paintjob', cost: 1100000, waitSec: 320, bonus: 1.32 },
-      { title: '11. Кожаный салон и руль', titleEn: '11. Leather interior & wheel', cost: 2100000, waitSec: 380, bonus: 1.65 },
-      { title: '12. Хром-декор и ретро-аудио', titleEn: '12. Chrome trim & retro audio', cost: 4000000, waitSec: 450, bonus: 2.20 }
-    ]
-  },
-  flat: {
-    id: 'flat', name: 'Квартира мечты', nameEn: 'Dream Apartment', icon: '🏢',
-    stages: [
-      { title: '1. Первый взнос за студию', titleEn: '1. Studio down payment', cost: 800, waitSec: 45, bonus: 0.08 },
-      { title: '2. Демонтаж и перегородки', titleEn: '2. Layout & partitions', cost: 2200, waitSec: 60, bonus: 0.16 },
-      { title: '3. Черновая стяжка пола', titleEn: '3. Concrete floor screed', cost: 5500, waitSec: 80, bonus: 0.25 },
-      { title: '4. Медная электропроводка', titleEn: '4. Copper electrical wiring', cost: 13000, waitSec: 100, bonus: 0.35 },
-      { title: '5. Шумоизоляция и тёплый пол', titleEn: '5. Soundproofing & heated floor', cost: 29000, waitSec: 130, bonus: 0.46 },
-      { title: '6. Выравнивание и покраска стен', titleEn: '6. Wall plaster & painting', cost: 64000, waitSec: 160, bonus: 0.58 },
-      { title: '7. Дубовый паркет и двери', titleEn: '7. Oak parquet & doors', cost: 135000, waitSec: 190, bonus: 0.72 },
-      { title: '8. Ванная и тропический душ', titleEn: '8. Bathroom & rain shower', cost: 280000, waitSec: 230, bonus: 0.88 },
-      { title: '9. Дизайнерская кухня', titleEn: '9. Designer kitchen set', cost: 560000, waitSec: 270, bonus: 1.08 },
-      { title: '10. Встроенная техника', titleEn: '10. Built-in appliances', cost: 1100000, waitSec: 320, bonus: 1.32 },
-      { title: '11. Мебель в гостиную и спальню', titleEn: '11. Living & bedroom furniture', cost: 2100000, waitSec: 380, bonus: 1.65 },
-      { title: '12. Умный дом и трековый свет', titleEn: '12. Smart home & track lights', cost: 4000000, waitSec: 450, bonus: 2.20 }
-    ]
-  },
-  estate: {
-    id: 'estate', name: 'Загородная усадьба', nameEn: 'Country Estate', icon: '🏡',
-    stages: [
-      { title: '1. Участок у соснового леса', titleEn: '1. Pine forest land plot', cost: 800, waitSec: 45, bonus: 0.08 },
-      { title: '2. Расчистка и геодезия', titleEn: '2. Land clearing & survey', cost: 2200, waitSec: 60, bonus: 0.16 },
-      { title: '3. Скважина, септик и свет', titleEn: '3. Well, septic & power grid', cost: 5500, waitSec: 80, bonus: 0.25 },
-      { title: '4. Монолитный фундамент', titleEn: '4. Monolithic foundation', cost: 13000, waitSec: 100, bonus: 0.35 },
-      { title: '5. Сруб из клееного бруса', titleEn: '5. Glulam timber walls', cost: 29000, waitSec: 130, bonus: 0.46 },
-      { title: '6. Кровля и панорамные окна', titleEn: '6. Roof & panoramic windows', cost: 64000, waitSec: 160, bonus: 0.58 },
-      { title: '7. Котельная и тёплый контур', titleEn: '7. Heating & insulation', cost: 135000, waitSec: 190, bonus: 0.72 },
-      { title: '8. Русская баня на дровах', titleEn: '8. Wood-fired sauna house', cost: 280000, waitSec: 230, bonus: 0.88 },
-      { title: '9. Летняя терраса и барбекю', titleEn: '9. Summer terrace & BBQ', cost: 560000, waitSec: 270, bonus: 1.08 },
-      { title: '10. Ландшафтный дизайн и сад', titleEn: '10. Landscape garden & lawn', cost: 1100000, waitSec: 320, bonus: 1.32 },
-      { title: '11. Подогреваемый бассейн', titleEn: '11. Heated outdoor pool', cost: 2100000, waitSec: 380, bonus: 1.65 },
-      { title: '12. Умные ворота и автополив', titleEn: '12. Smart gates & irrigation', cost: 4000000, waitSec: 450, bonus: 2.20 }
-    ]
-  }
+  car: { id: 'car', name: 'Ретро-машина мечты', nameEn: 'Dream Retro Car', icon: '🚗', stages: [
+    { title: '1. Купить кузов под восстановление', titleEn: '1. Buy Classic Body Shell', cost: 400, waitSec: 15, bonus: 0.08 },
+    { title: '2. Заварить днище и пороги', titleEn: '2. Weld Floor & Sills', cost: 1100, waitSec: 25, bonus: 0.16 },
+    { title: '3. Откапиталить двигатель V6', titleEn: '3. Rebuild V6 Engine', cost: 2800, waitSec: 35, bonus: 0.25 },
+    { title: '4. Перебрать коробку передач', titleEn: '4. Overhaul Gearbox', cost: 6500, waitSec: 45, bonus: 0.36 },
+    { title: '5. Спортивная подвеска и тормоза', titleEn: '5. Sport Suspension & Brakes', cost: 14500, waitSec: 60, bonus: 0.48 },
+    { title: '6. Кованые диски и слики', titleEn: '6. Forged Wheels & Tires', cost: 31000, waitSec: 75, bonus: 0.62 },
+    { title: '7. Новая проводка и оптика', titleEn: '7. Wiring & Retro Headlights', cost: 64000, waitSec: 90, bonus: 0.78 },
+    { title: '8. Грунтовка и покраска металлик', titleEn: '8. Metallic Red Paintjob', cost: 130000, waitSec: 110, bonus: 0.96 },
+    { title: '9. Перетяжка салона кожей', titleEn: '9. Leather Interior Trim', cost: 260000, waitSec: 130, bonus: 1.16 },
+    { title: '10. Деревянный руль и приборы', titleEn: '10. Wood Steering & Gauges', cost: 510000, waitSec: 150, bonus: 1.40 },
+    { title: '11. Хромированные бамперы', titleEn: '11. Chrome Bumpers & Grill', cost: 980000, waitSec: 170, bonus: 1.70 },
+    { title: '12. Выезд на побережье!', titleEn: '12. Coastal Sunset Drive!', cost: 1900000, waitSec: 200, bonus: 2.20 }
+  ]},
+  flat: { id: 'flat', name: 'Квартира мечты', nameEn: 'Dream Apartment', icon: '🏢', stages: [
+    { title: '1. Первый взнос за студию', titleEn: '1. Studio Down Payment', cost: 400, waitSec: 15, bonus: 0.08 },
+    { title: '2. Стяжка пола и проводка', titleEn: '2. Floor Screed & Wiring', cost: 1100, waitSec: 25, bonus: 0.16 },
+    { title: '3. Панорамные окна в пол', titleEn: '3. Panoramic Windows', cost: 2800, waitSec: 35, bonus: 0.25 },
+    { title: '4. Дизайнерский санузел', titleEn: '4. Designer Bathroom', cost: 6500, waitSec: 45, bonus: 0.36 },
+    { title: '5. Дубовый паркет ёлочкой', titleEn: '5. Oak Herringbone Parquet', cost: 14500, waitSec: 60, bonus: 0.48 },
+    { title: '6. Кухня с каменным островом', titleEn: '6. Stone Island Kitchen', cost: 31000, waitSec: 75, bonus: 0.62 },
+    { title: '7. Встроенная техника премиум', titleEn: '7. Built-in Appliances', cost: 64000, waitSec: 90, bonus: 0.78 },
+    { title: '8. Большой велюровый диван', titleEn: '8. Velvet Lounge Sofa', cost: 130000, waitSec: 110, bonus: 0.96 },
+    { title: '9. Умный дом и трековый свет', titleEn: '9. Smart Home & Lighting', cost: 260000, waitSec: 130, bonus: 1.16 },
+    { title: '10. Гардеробная и спальня', titleEn: '10. Master Bedroom Suite', cost: 510000, waitSec: 150, bonus: 1.40 },
+    { title: '11. Лаунж-зона на балконе', titleEn: '11. Balcony Lounge Zone', cost: 980000, waitSec: 170, bonus: 1.70 },
+    { title: '12. Новоселье с видом на город!', titleEn: '12. City View Housewarming!', cost: 1900000, waitSec: 200, bonus: 2.20 }
+  ]},
+  estate: { id: 'estate', name: 'Загородная усадьба', nameEn: 'Country Estate', icon: '🏡', stages: [
+    { title: '1. Участок 15 соток у леса', titleEn: '1. Forest Edge Land Plot', cost: 400, waitSec: 15, bonus: 0.08 },
+    { title: '2. Скважина и монолитный фундамент', titleEn: '2. Water Well & Foundation', cost: 1100, waitSec: 25, bonus: 0.16 },
+    { title: '3. Сруб из клеёного бруса', titleEn: '3. Glulam Timber Walls', cost: 2800, waitSec: 35, bonus: 0.25 },
+    { title: '4. Фальцевая кровля и мансарда', titleEn: '4. Standing Seam Roof', cost: 6500, waitSec: 45, bonus: 0.36 },
+    { title: '5. Тёплые полы и панорама', titleEn: '5. Heated Floors & Glass', cost: 14500, waitSec: 60, bonus: 0.48 },
+    { title: '6. Каминный зал и гостиная', titleEn: '6. Fireplace Living Hall', cost: 31000, waitSec: 75, bonus: 0.62 },
+    { title: '7. Просторная терраса с барбекю', titleEn: '7. BBQ Wooden Terrace', cost: 64000, waitSec: 90, bonus: 0.78 },
+    { title: '8. Русская баня на дровах', titleEn: '8. Wood-Fired Sauna', cost: 130000, waitSec: 110, bonus: 0.96 },
+    { title: '9. Подогреваемый бассейн во дворе', titleEn: '9. Heated Outdoor Pool', cost: 260000, waitSec: 130, bonus: 1.16 },
+    { title: '10. Ландшафтный парк и сосны', titleEn: '10. Pine Landscape Park', cost: 510000, waitSec: 150, bonus: 1.40 },
+    { title: '11. Беседка и кованые ворота', titleEn: '11. Gazebo & Wrought Gates', cost: 980000, waitSec: 170, bonus: 1.70 },
+    { title: '12. Семейный уикенд в усадьбе!', titleEn: '12. Grand Family Weekend!', cost: 1900000, waitSec: 200, bonus: 2.20 }
+  ]}
 };
-
 const UPG_I18N = {
-  speed: { ru: 'Скорость ленты', en: 'Conveyor Speed', img: 'upg_speed.webp', emoji: '⏩' },
-  cells: { ru: 'Расширить склад', en: 'Expand Storage', img: 'upg_cells.webp', emoji: '📦' },
-  margin: { ru: 'Чаевые', en: 'Tips Bonus', img: 'upg_margin.webp', emoji: '💰' },
-  scanner: { ru: 'Авто-сканер', en: 'Auto-Scanner', img: 'upg_scanner.webp', emoji: '📟' },
+  speed: { ru: 'Скорость ленты', en: 'Belt Speed', img: 'upg_speed.webp', emoji: '⚡' },
+  cells: { ru: 'Расширить склад', en: 'Expand Grid', img: 'upg_cells.webp', emoji: '📦' },
+  margin: { ru: 'Чаевые', en: 'Order Tips', img: 'upg_margin.webp', emoji: '💰' },
+  scanner: { ru: 'Авто-сканер', en: 'Auto-Scanner', img: 'upg_scanner.webp', emoji: '🤖' },
   offline: { ru: 'Оффлайн-доход', en: 'Offline Income', img: 'upg_offline.webp', emoji: '⏳' }
 };
+
 function getCurrentPowerOrderValue(pvzLvl = 1) {
   const maxAllowed = getMaxAllowedItemLvl(pvzLvl);
   const base = ITEMS_CONFIG[maxAllowed].basePrice;
@@ -276,13 +177,9 @@ function getCurrentPowerOrderValue(pvzLvl = 1) {
   return Math.round(base * pvzBonus * dreamBonus * marginMult);
 }
 
-
-
 function generateQuest(questNumber = 1, pvzLvl = 1) {
   const maxAllowed = getMaxAllowedItemLvl(pvzLvl);
   const powerVal = getCurrentPowerOrderValue(pvzLvl);
-  const nextTier = PVZ_TIERS[pvzLvl + 1];
-  const baseRepReward = nextTier ? Math.max(5, Math.round(nextTier.reqRep * 0.035)) : Math.round(80 * Math.pow(1.18, questNumber - 1));
 
   const types = ['serve_any', 'merge', 'serve_item'];
   if (questNumber >= 3 && pvzLvl >= 2) types.push('vip');
@@ -290,192 +187,215 @@ function generateQuest(questNumber = 1, pvzLvl = 1) {
 
   if (type === 'merge') {
     const target = Math.min(45, Math.max(8, Math.round(7 + questNumber * 1.6)));
-    return { num: questNumber, type, target, progress: 0, titleRu: 'Сделать слияний: ' + target, titleEn: 'Make merges: ' + target, rewardCoins: Math.round(powerVal * 2.5), rewardXp: baseRepReward };
+    return { num: questNumber, type, target, progress: 0, titleRu: 'Сделать слияний: ' + target, titleEn: 'Make merges: ' + target, rewardCoins: Math.round(powerVal * 2.5), rewardXp: 0 };
   }
   if (type === 'vip') {
     const target = Math.min(5, Math.max(1, Math.floor(questNumber / 4) + 1));
-    return { num: questNumber, type, target, progress: 0, titleRu: 'Обслужить VIP-клиентов: ' + target, titleEn: 'Serve VIP clients: ' + target, rewardCoins: Math.round(powerVal * 4.2), rewardXp: Math.round(baseRepReward * 1.4) };
+    return { num: questNumber, type, target, progress: 0, titleRu: 'Обслужить VIP-клиентов: ' + target, titleEn: 'Serve VIP clients: ' + target, rewardCoins: Math.round(powerVal * 4.2), rewardXp: 0 };
   }
   if (type === 'serve_item') {
     const reqLvl = Math.min(maxAllowed, Math.max(1, 1 + (questNumber % maxAllowed)));
     const cfg = ITEMS_CONFIG[reqLvl];
     const target = Math.max(3, Math.round(6 - reqLvl * 0.35 + questNumber * 0.35));
-    return { num: questNumber, type, reqLvl, target, progress: 0, titleRu: 'Выдать ' + cfg.name + ': ' + target + ' шт.', titleEn: 'Deliver ' + cfg.nameEn + ': ' + target, rewardCoins: Math.round(powerVal * 3.0), rewardXp: Math.round(baseRepReward * 1.15) };
+    return { num: questNumber, type, reqLvl, target, progress: 0, titleRu: 'Выдать ' + cfg.name + ': ' + target + ' шт.', titleEn: 'Deliver ' + cfg.nameEn + ': ' + target, rewardCoins: Math.round(powerVal * 3.0), rewardXp: 0 };
   }
   const target = Math.min(35, Math.max(6, Math.round(5 + questNumber * 1.4)));
-  return { num: questNumber, type: 'serve_any', target, progress: 0, titleRu: 'Выдать любых заказов: ' + target, titleEn: 'Complete orders: ' + target, rewardCoins: Math.round(powerVal * 2.6), rewardXp: baseRepReward };
+  return { num: questNumber, type: 'serve_any', target, progress: 0, titleRu: 'Выдать любых заказов: ' + target, titleEn: 'Complete orders: ' + target, rewardCoins: Math.round(powerVal * 2.6), rewardXp: 0 };
 }
-
-
 const audioEngine = {
-  ctx: null, bgmTimer: null, step: 0,
+  ctx: null, musicTimer: null, step: 0,
   init() {
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) this.ctx = new AudioCtx();
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
     }
-    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
   },
-  playTone(freq, duration, type = 'sine', vol = 0.15, slideTo = null) {
-    if (!state.settings.sfxEnabled || state.settings.sfxVolume <= 0) return;
+  playTone(freq, type, dur, vol, slideTo = null) {
+    if (!state.settings.sfxEnabled) return;
     this.init();
     if (!this.ctx) return;
     const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
     osc.type = type; osc.frequency.setValueAtTime(freq, now);
-    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
-    gain.gain.setValueAtTime(vol * (state.settings.sfxVolume / 100), now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+    const v = Math.max(0.001, (state.settings.sfxVolume / 100) * vol);
+    gain.gain.setValueAtTime(v, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
     osc.connect(gain); gain.connect(this.ctx.destination);
-    osc.start(now); osc.stop(now + duration);
+    osc.start(now); osc.stop(now + dur);
   },
-  sfxMerge(lvl) { const b = 280 + lvl * 55; this.playTone(b, 0.14, 'triangle', 0.22, b * 1.45); },
-  sfxCoin() { this.playTone(880, 0.08, 'sine', 0.18); setTimeout(() => this.playTone(1320, 0.14, 'sine', 0.18), 65); },
-  sfxVip() { this.playTone(523, 0.1, 'triangle', 0.2); setTimeout(() => this.playTone(659, 0.1, 'triangle', 0.2), 90); setTimeout(() => this.playTone(784, 0.18, 'triangle', 0.22), 180); },
-  sfxClick() { this.playTone(420, 0.05, 'sine', 0.1); },
+  sfxClick() { this.playTone(520, 'sine', 0.05, 0.14); },
+  sfxMerge(lvl) { this.playTone(280 + lvl * 55, 'triangle', 0.16, 0.25, 420 + lvl * 75); },
+  sfxCoin() { this.playTone(987, 'sine', 0.09, 0.2); setTimeout(() => this.playTone(1318, 'sine', 0.16, 0.22), 65); },
+  sfxVip() { [523, 659, 783, 1046].forEach((n, i) => setTimeout(() => this.playTone(n, 'triangle', 0.18, 0.22), i * 70)); },
   startMusic() {
-    if (this.bgmTimer) return;
-    const notes = [261.6, 329.6, 392.0, 329.6, 293.7, 349.2, 440.0, 349.2];
-    this.bgmTimer = setInterval(() => {
-      if (isPaused || !state.storyId || !state.settings.musicEnabled || state.settings.musicVolume <= 0) return;
-      this.init();
-      if (!this.ctx) return;
-      const freq = notes[this.step % notes.length]; this.step++;
+    if (this.musicTimer) return;
+    const notes = [261.6, 329.6, 392.0, 493.8, 392.0, 329.6, 293.6, 349.2];
+    this.musicTimer = setInterval(() => {
+      if (!state.settings.musicEnabled || isPaused || !this.ctx || this.ctx.state !== 'running') return;
       const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
-      osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.06 * (state.settings.musicVolume / 100), now);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.42);
+      osc.type = 'sine'; osc.frequency.setValueAtTime(notes[this.step % notes.length], now);
+      const v = Math.max(0.0005, (state.settings.musicVolume / 100) * 0.04);
+      gain.gain.setValueAtTime(v, now); gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.35);
       osc.connect(gain); gain.connect(this.ctx.destination);
-      osc.start(now); osc.stop(now + 0.44);
-    }, 480);
+      osc.start(now); osc.stop(now + 0.36);
+      this.step++;
+    }, 450);
   }
 };
-const BAD_WORDS = ['хуй', 'пизд', 'ебат', 'ебан', 'бля', 'сук', 'муда', 'гандон', 'пидор', 'педик', 'шлюх', 'залуп', 'дроч', 'fuck', 'shit', 'bitch', 'dick', 'cock', 'pussy', 'nigger', 'nazi', 'hitler', 'гитлер', 'игил', 'terror', 'admin', 'moder', 'админ'];
-const RESERVED_NICKS = ['ЛогистПро', 'КорольПВЗ', 'МастерСклада', 'ЭкспрессБосс', 'Сортировщик77', 'ПВЗ_Магнат', 'PVZ_Magnate', 'StorageMaster', 'DeliveryKing', 'ExpressBoss', 'Sorter77'];
 
-function validateNickname(rawNick) {
-  const nick = (rawNick || '').trim();
-  if (nick.length < 3 || nick.length > 16) return { ok: false, msg: t('Ник должен быть от 3 до 16 символов', 'Nickname must be 3-16 characters') };
-  if (!/^[a-zA-Zа-яА-ЯёЁ0-9_-]+$/.test(nick)) return { ok: false, msg: t('Разрешены только буквы, цифры, _ и -', 'Only letters, numbers, _ and - allowed') };
-  const lower = nick.toLowerCase();
-  for (const bad of BAD_WORDS) if (lower.includes(bad)) return { ok: false, msg: t('Ник содержит недопустимые слова', 'Nickname contains inappropriate words') };
-  if (RESERVED_NICKS.some(n => n.toLowerCase() === lower)) return { ok: false, msg: t('Этот никнейм уже занят другим игроком', 'This nickname is already taken') };
-  return { ok: true, nick };
+function getItemSvgHtml(lvl, isMini = false) {
+  const wrapCls = isMini ? 'svg-mini-wrap' : 'svg-item-wrap';
+  const emojis = ['', '✉️', '📦', '🫖', '🖥️', '📱', '🛴', '🎮', '🎬'];
+  return '<div class="' + wrapCls + '"><img src="item_' + lvl + '.webp" alt="" onerror="this.outerHTML=\'<span style=\\\'font-size:' + (isMini ? '20' : '32') + 'px;\\\'>' + emojis[lvl] + '</span>\'" /></div>';
+}
+
+function getDreamVisualSvg(storyId, stageIndex) {
+  const maxStages = 12;
+  const currentLvl = Math.min(maxStages, Math.max(1, stageIndex));
+  let layersHtml = '<img src="' + storyId + '_1.webp" alt="" class="dream-layer-img" onerror="this.style.display=\'none\'" />';
+  for (let i = 2; i <= currentLvl; i++) {
+    layersHtml += '<img src="' + storyId + '_' + i + '.webp" alt="" class="dream-layer-img" onerror="this.style.display=\'none\'" />';
+  }
+  let dotsHtml = '<div class="dream-dots-bar">';
+  for (let d = 0; d < maxStages; d++) {
+    const cls = d < stageIndex ? 'dream-dot done' : (d === stageIndex ? 'dream-dot current' : 'dream-dot');
+    dotsHtml += '<span class="' + cls + '"></span>';
+  }
+  dotsHtml += '</div>';
+  return '<div class="dream-layered-scene">' + layersHtml + dotsHtml + '</div>';
 }
 
 const defaultState = (storyId = null, nickname = '') => ({
-  nickname, storyId, dreamStage: 0, dreamDelivering: false, dreamTimeLeft: 0, dreamTotalTime: 0,
-  coins: 50, rep: 0, pvzLevel: 1, unlockedCells: 9, selectedIdx: null,
-  grid: Array(16).fill(null), clients: [null, null, null],
-  conveyorTimer: 0, scannerCooldown: 0, droneCooldown: 0, comboEnergy: 0,
-  lastInterstitialTime: Date.now(), lastSeenTime: Date.now(), nextGiftTime: 0, boosts: { x2Until: 0, droneUntil: 0 },
+  nickname, storyId, coins: 50, rep: 0, rating: 4.80, pvzLevel: 1, unlockedCells: 8,
+  monthStats: { month: 1, day: 1, dayTimer: 0, coins: 0, served: 0, fastServed: 0, lost: 0 },
+  scannerEnabled: true,
+  grid: Array(16).fill(null), selectedIdx: null, clients: [null, null, null],
+  conveyorTimer: 0, comboEnergy: 0, scannerCooldown: 0, droneCooldown: 0,
+  lastInterstitialTime: 0, lastSeenTime: Date.now(), nextGiftTime: Date.now() + 180000,
+  dreamStage: 0, dreamDelivering: false, dreamTimeLeft: 0, dreamTotalTime: 0,
   quest: generateQuest(1, 1),
-  settings: { musicEnabled: true, musicVolume: 50, sfxEnabled: true, sfxVolume: 80 },
+  boosts: { x2Until: 0, droneUntil: 0 },
   upgrades: {
-    speed: { lvl: 1, max: 50, baseCost: 65, name: 'Скорость ленты', desc: 'Ускоряет подачу' },
-    cells: { lvl: 1, max: 8, baseCost: 220, name: 'Расширить склад', desc: '+1 ячейка' },
-    margin: { lvl: 1, max: 50, baseCost: 120, name: 'Чаевые', desc: 'Ценность заказов' },
-    scanner: { lvl: 0, max: 50, baseCost: 420, name: 'Авто-сканер', desc: 'Автовыдача' },
-    offline: { lvl: 0, max: 50, baseCost: 300, name: 'Оффлайн-доход', desc: 'Доход вне игры' }
+    speed: { name: 'Скорость ленты', lvl: 1, max: 50, baseCost: 65 },
+    cells: { name: 'Расширить склад', lvl: 0, max: 8, baseCost: 250 },
+    margin: { name: 'Чаевые', lvl: 1, max: 50, baseCost: 120 },
+    scanner: { name: 'Авто-сканер', lvl: 0, max: 40, baseCost: 600 },
+    offline: { name: 'Оффлайн-доход', lvl: 0, max: 30, baseCost: 350 }
   },
-  stats: { playTimeSec: 0, totalServed: 0, vipServed: 0, totalMerges: 0, questsCompleted: 0, totalCoinsEarned: 50, itemsDelivered: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 } }
+  settings: { musicEnabled: true, musicVolume: 50, sfxEnabled: true, sfxVolume: 80 },
+  stats: { playTimeSec: 0, totalCoinsEarned: 50, totalServed: 0, vipServed: 0, totalMerges: 0, questsCompleted: 0, itemsDelivered: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 } }
 });
 
 let state = defaultState(null, '');
 let isPaused = true;
 
-function saveGame() { try { state.lastSeenTime = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+function getMaxAllowedItemLvl(pvzLvl) { return (PVZ_TIERS[Math.min(PVZ_TIERS.length - 1, pvzLvl)] || PVZ_TIERS[1]).maxItemLvl; }
+function getCurrentPvzTier() { return PVZ_TIERS[Math.min(PVZ_TIERS.length - 1, state.pvzLevel)] || PVZ_TIERS[1]; }
+function getNextPvzTier() { return state.pvzLevel < PVZ_TIERS.length - 1 ? PVZ_TIERS[state.pvzLevel + 1] : null; }
+function getStoryConfig() { return STORIES[state.storyId] || STORIES.car; }
+function getDreamBonus() {
+  if (state.dreamStage <= 0) return 0;
+  const story = getStoryConfig();
+  return story.stages[Math.min(story.stages.length - 1, state.dreamStage - 1)].bonus;
+}
+function itemName(cfg) { return currentLang === 'en' ? (cfg.nameEn || cfg.name) : cfg.name; }
+function tierName(tier) { return currentLang === 'en' ? (tier.nameEn || tier.name) : tier.name; }
+function storyName(st) { return currentLang === 'en' ? (st.nameEn || st.name) : st.name; }
+function stageTitle(stg) { return currentLang === 'en' ? (stg.titleEn || stg.title) : stg.title; }
+let activeStory = null, activeSlideIdx = 0;
+
+function renderStorySlide() {
+  if (!activeStory) return;
+  const slide = activeStory.slides[activeSlideIdx];
+  const imgEl = document.getElementById('story-comic-img');
+  const badgeEl = document.getElementById('story-chapter-badge');
+  const spkEl = document.getElementById('story-speaker-name');
+  const txtEl = document.getElementById('story-dialog-text');
+  const dotsEl = document.getElementById('story-comic-dots');
+  const nextBtn = document.getElementById('btn-story-next');
+
+  if (imgEl) imgEl.src = activeStory.img;
+  if (badgeEl) badgeEl.textContent = currentLang === 'en' ? activeStory.chapterEn : activeStory.chapterRu;
+  if (spkEl) spkEl.textContent = currentLang === 'en' ? slide.speakerEn : slide.speakerRu;
+  if (txtEl) txtEl.textContent = currentLang === 'en' ? slide.textEn : slide.textRu;
+  if (nextBtn) {
+    const isLast = activeSlideIdx >= activeStory.slides.length - 1;
+    nextBtn.textContent = isLast ? t('В работу! 🚀', 'Let’s Work! 🚀') : t('Далее ▶', 'Next ▶');
+  }
+  if (dotsEl) {
+    dotsEl.innerHTML = activeStory.slides.map((_, idx) => '<span class="story-dot' + (idx === activeSlideIdx ? ' active' : '') + '"></span>').join('');
+  }
+}
+
+function playPvzStory(pvzLvl) {
+  const st = PVZ_STORIES[pvzLvl];
+  if (!st) return;
+  activeStory = st; activeSlideIdx = 0;
+  setPaused(true); renderStorySlide();
+  const modal = document.getElementById('story-modal');
+  if (modal) modal.classList.add('open');
+}
+
+function closeStoryModal() {
+  activeStory = null;
+  const modal = document.getElementById('story-modal');
+  if (modal) modal.classList.remove('open');
+  if (!document.getElementById('home-screen').classList.contains('open') && state.storyId) setPaused(false);
+}
+
+function advanceStory() {
+  if (!activeStory) return;
+  audioEngine.sfxClick();
+  if (activeSlideIdx < activeStory.slides.length - 1) { activeSlideIdx++; renderStorySlide(); }
+  else closeStoryModal();
+}
+
+function validateNickname(raw) {
+  const nick = (raw || '').trim();
+  if (nick.length < 3 || nick.length > 16) return { ok: false, msg: t('Никнейм от 3 до 16 символов', 'Nickname must be 3-16 chars') };
+  if (!/^[a-zA-Zа-яА-ЯёЁ0-9_-]+$/.test(nick)) return { ok: false, msg: t('Только буквы, цифры, _ и -', 'Letters, digits, _ and - only') };
+  return { ok: true, nick };
+}
+
+function advanceQuest(type, amount = 1, itemLvl = null) {
+  const q = state.quest;
+  if (!q || q.progress >= q.target) return;
+  let matched = false;
+  if (q.type === type) {
+    if (type === 'serve_item') matched = (q.reqLvl === itemLvl);
+    else matched = true;
+  }
+  if (matched) {
+    q.progress = Math.min(q.target, q.progress + amount);
+    if (q.progress >= q.target) showToast(t('🎯 Контракт выполнен! Забери награду!', '🎯 Contract done! Claim reward!'));
+  }
+}
+
+function saveGame() {
+  if (!state.storyId) return;
+  state.lastSeenTime = Date.now();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+}
 
 function loadGame() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return false;
-    const saved = JSON.parse(raw);
-    if (!saved) return false;
-    const fresh = defaultState(saved.storyId || null, saved.nickname || '');
-    state = {
-      ...fresh, ...saved, selectedIdx: null,
-      settings: { ...fresh.settings, ...(saved.settings || {}) },
-      quest: saved.quest || fresh.quest,
-      upgrades: {
-        speed: { ...fresh.upgrades.speed, ...(saved.upgrades?.speed || {}), max: 50 },
-        cells: { ...fresh.upgrades.cells, ...(saved.upgrades?.cells || {}) },
-        margin: { ...fresh.upgrades.margin, ...(saved.upgrades?.margin || {}), max: 50 },
-        scanner: { ...fresh.upgrades.scanner, ...(saved.upgrades?.scanner || {}), max: 50 },
-        offline: { ...fresh.upgrades.offline, ...(saved.upgrades?.offline || {}), max: 50 }
-      },
-      stats: { ...fresh.stats, ...(saved.stats || {}), itemsDelivered: { ...fresh.stats.itemsDelivered, ...(saved.stats?.itemsDelivered || {}) } }
-    };
-    return Boolean(state.storyId && state.nickname);
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.storyId) return false;
+    state = { ...defaultState(parsed.storyId, parsed.nickname || 'Player'), ...parsed };
+    if (typeof state.rating !== 'number') state.rating = 4.80;
+    if (typeof state.scannerEnabled !== 'boolean') state.scannerEnabled = true;
+    if (!state.monthStats) state.monthStats = { month: 1, day: 1, dayTimer: 0, coins: 0, served: 0, fastServed: 0, lost: 0 };
+    state.upgrades = { ...defaultState().upgrades, ...(parsed.upgrades || {}) };
+    state.stats = { ...defaultState().stats, ...(parsed.stats || {}) };
+    state.stats.itemsDelivered = { ...defaultState().stats.itemsDelivered, ...((parsed.stats && parsed.stats.itemsDelivered) || {}) };
+    state.selectedIdx = null;
+    return true;
   } catch (e) { return false; }
 }
-window.addEventListener('beforeunload', saveGame);
-function getDreamVisualSvg(storyId, stage) {
-  const story = STORIES[storyId] || STORIES.car;
-  const totalStages = story.stages.length || 12;
-  const safeStage = Math.min(totalStages, Math.max(0, stage));
 
-  const baseSrc = storyId + '_base.webp';
-  const currentSrc = safeStage === 0 ? baseSrc : storyId + '_' + safeStage + '.webp';
-
-  if (safeStage < totalStages) {
-    const preloadImg = new Image();
-    preloadImg.src = storyId + '_' + (safeStage + 1) + '.webp';
-  }
-
-  let dotsHtml = '';
-  for (let i = 0; i < totalStages; i++) {
-    const cls = i < safeStage ? 'done' : (i === safeStage ? 'current' : '');
-    dotsHtml += '<div class="dream-dot ' + cls + '"></div>';
-  }
-
-  return (
-    '<div class="dream-layered-scene">' +
-      '<img src="' + baseSrc + '" alt="" class="dream-layer-img" style="z-index:1;" onerror="this.src=\'dream_' + storyId + '_final.webp\'" />' +
-      '<img src="' + currentSrc + '" alt="" class="dream-layer-img" style="z-index:2;" onerror="this.style.display=\'none\'" />' +
-      '<div class="dream-dots-bar">' + dotsHtml + '</div>' +
-    '</div>'
-  );
-}
-
-let ysdk = null, yandexLeaderboards = null;
-if (window.YaGames && typeof window.YaGames.init === 'function') {
-  window.YaGames.init().then(_sdk => {
-    ysdk = _sdk;
-    if (ysdk.features && ysdk.features.LoadingAPI) ysdk.features.LoadingAPI.ready();
-    if (ysdk.screen && ysdk.screen.orientation) ysdk.screen.orientation.set('landscape').catch(() => {});
-    if (ysdk.getLeaderboards) ysdk.getLeaderboards().then(lb => { yandexLeaderboards = lb; }).catch(() => {});
-  }).catch(() => {});
-}
-
-function submitScoreToLeaderboard() {
-  if (!yandexLeaderboards || !state.storyId) return;
-  try { yandexLeaderboards.setLeaderboardScore('top_coins', Math.floor(state.stats.totalCoinsEarned)); } catch (e) {}
-}
-function getCurrentPvzTier() { return PVZ_TIERS[Math.min(PVZ_TIERS.length - 1, state.pvzLevel)]; }
-function getNextPvzTier() { return PVZ_TIERS[state.pvzLevel + 1] || null; }
-function getStoryConfig() { return STORIES[state.storyId] || STORIES.car; }
-function getDreamBonus() {
-  const story = getStoryConfig();
-  return state.dreamStage <= 0 ? 0 : story.stages[Math.min(story.stages.length - 1, state.dreamStage - 1)].bonus;
-}
-
-function advanceQuest(eventType, amount = 1, itemLvl = 0) {
-  const q = state.quest;
-  if (!q || q.progress >= q.target || q.type !== eventType) return;
-  if (q.type === 'serve_item' && q.reqLvl !== itemLvl) return;
-  q.progress = Math.min(q.target, q.progress + amount);
-  if (q.progress >= q.target) showToast(t('🎯 Контракт выполнен! Забери награду!', '🎯 Contract complete! Claim reward!'));
-}
-
-function setPaused(paused) {
-  isPaused = paused;
-  lastFrameTime = performance.now();
-  if (ysdk && ysdk.features && ysdk.features.GameplayAPI) {
-    if (paused || !state.storyId) ysdk.features.GameplayAPI.stop();
-    else ysdk.features.GameplayAPI.start();
-  }
-  saveGame();
-}
+function setPaused(paused) { isPaused = paused; if (paused) saveGame(); }
 function renderInlineStats() {
   const s = state.stats, story = getStoryConfig();
   const sumEl = document.getElementById('stats-summary');
@@ -484,7 +404,7 @@ function renderInlineStats() {
 
   sumEl.innerHTML =
     '<div class="stat-card-mini"><span>' + t('Игрок', 'Player') + '</span><strong>' + (state.nickname || 'Guest') + '</strong></div>' +
-    '<div class="stat-card-mini"><span>' + t('Время в игре', 'Playtime') + '</span><strong>' + formatPlayTime(s.playTimeSec) + '</strong></div>' +
+    '<div class="stat-card-mini"><span>' + t('Рейтинг ПВЗ', 'Point Rating') + '</span><strong style="color:#b45309;">' + (state.rating || 4.8).toFixed(2) + ' ⭐</strong></div>' +
     '<div class="stat-card-mini"><span>' + t('Заработано', 'Total Earned') + '</span><strong>' + s.totalCoinsEarned.toLocaleString() + ' ' + UI_ICONS.coin + '</strong></div>' +
     '<div class="stat-card-mini"><span>' + t('Заказов выдано', 'Orders Served') + '</span><strong>' + s.totalServed + '</strong></div>' +
     '<div class="stat-card-mini"><span>VIP</span><strong>' + s.vipServed + ' 👑</strong></div>' +
@@ -560,18 +480,17 @@ function tryShowInterstitial() {
     ysdk.adv.showFullscreenAdv({ callbacks: { onClose: () => setPaused(false), onError: () => setPaused(false) } });
   }
 }
+
 function buyNextPvzLevel() {
   const nextTier = getNextPvzTier();
   if (!nextTier) return;
-  if (state.rep < nextTier.reqRep) { showToast(t('Нужно репутации: ', 'Need reputation: ') + nextTier.reqRep + ' ⭐'); return; }
-  if (state.coins < nextTier.costCoins) { showToast(t('Нужно монет: ', 'Need coins: ') + nextTier.costCoins + ' 💰'); return; }
+  if (state.coins < nextTier.costCoins) { showToast(t('Нужно монет: ', 'Need coins: ') + nextTier.costCoins.toLocaleString() + ' 💰'); return; }
   audioEngine.sfxCoin();
   state.coins -= nextTier.costCoins; state.pvzLevel = nextTier.lvl;
   showToast('🏢 ' + tierName(nextTier) + ' — ' + t('открыты товары до Ур.', 'unlocked up to Lv.') + nextTier.maxItemLvl);
   tryShowInterstitial(); saveGame(); renderAll();
   playPvzStory(state.pvzLevel);
 }
-
 function handleDreamButtonClick() {
   const story = getStoryConfig();
   if (state.dreamStage >= story.stages.length) return;
@@ -585,7 +504,7 @@ function handleDreamButtonClick() {
     return;
   }
   const stage = story.stages[state.dreamStage];
-  if (state.coins < stage.cost) { showToast(t('Нужно монет: ', 'Need coins: ') + stage.cost + ' 💰'); return; }
+  if (state.coins < stage.cost) { showToast(t('Нужно монет: ', 'Need coins: ') + stage.cost.toLocaleString() + ' 💰'); return; }
   audioEngine.sfxCoin();
   state.coins -= stage.cost;
   state.dreamDelivering = true; state.dreamTotalTime = stage.waitSec; state.dreamTimeLeft = stage.waitSec;
@@ -602,6 +521,7 @@ function completeDreamDelivery() {
 }
 
 function getComboMultiplier() { return 1 + Math.floor(state.comboEnergy / 25) * 0.5; }
+function getRatingBonus() { return (state.rating || 4.8) >= 4.85 ? 0.15 : 0; }
 function getUpgradeCost(key) {
   const u = state.upgrades[key];
   const lvl = (key === 'scanner' || key === 'offline') ? u.lvl + 1 : u.lvl;
@@ -612,14 +532,12 @@ function getUpgradeCost(key) {
   const tierJump = Math.pow(1.45, Math.floor((lvl - 1) / 10));
   return Math.floor(base * Math.pow(rate, lvl - 1) * tierJump);
 }
-
 function getSpawnInterval() { return Math.max(0.35, 4.0 * Math.pow(0.952, state.upgrades.speed.lvl - 1)); }
 function getScannerInterval() { return Math.max(0.4, 6.0 * Math.pow(0.945, Math.max(0, state.upgrades.scanner.lvl - 1))); }
 function getScannerMaxItemLvl() {
   const lvl = state.upgrades.scanner.lvl;
   return lvl >= 30 ? 8 : (lvl >= 20 ? 6 : (lvl >= 10 ? 4 : 2));
 }
-
 function getMarginMultiplier() { const lvl = state.upgrades.margin.lvl; return (1 + (lvl - 1) * 0.18) * Math.pow(1.45, Math.floor((lvl - 1) / 10)); }
 function getOfflineCoinsPerMin() {
   const offLvl = state.upgrades.offline ? state.upgrades.offline.lvl : 0;
@@ -641,19 +559,22 @@ function collectOfflineEarnings() {
 }
 function getItemReward(lvl, isVip = false) {
   const base = ITEMS_CONFIG[lvl].basePrice;
-  const mult = (1 + getCurrentPvzTier().bonus) * (1 + getDreamBonus()) * getMarginMultiplier()
+  const mult = (1 + getCurrentPvzTier().bonus) * (1 + getDreamBonus()) * (1 + getRatingBonus()) * getMarginMultiplier()
     * (Date.now() < state.boosts.x2Until ? 2 : 1) * getComboMultiplier() * (isVip ? 2.5 : 1);
   return Math.round(base * mult);
 }
+
 let dragState = { active: false, fromIdx: null, startX: 0, startY: 0, moved: false };
+
 function claimQuestReward() {
   const q = state.quest;
   if (!q || q.progress < q.target) return;
   audioEngine.sfxCoin();
   state.coins += q.rewardCoins; state.stats.totalCoinsEarned += q.rewardCoins;
-  state.stats.questsCompleted++; state.rep += q.rewardXp;
+  state.monthStats.coins += q.rewardCoins;
+  state.stats.questsCompleted++;
   submitScoreToLeaderboard();
-  showToast(t('💰 Контракт сдан: +', '💰 Contract done: +') + q.rewardCoins + ' 💰');
+  showToast(t('💰 Контракт сдан: +', '💰 Contract done: +') + q.rewardCoins.toLocaleString() + ' 💰');
   state.quest = generateQuest(q.num + 1, state.pvzLevel);
   saveGame(); renderAll();
 }
@@ -702,20 +623,16 @@ function spawnClient() {
 
   const cfg = ITEMS_CONFIG[reqLvl];
   const patience = isVip ? Math.round(cfg.patience * 0.8) : cfg.patience;
-    const activeImgs = state.clients.filter(Boolean).map(c => c.avatar && c.avatar.img);
+  const activeImgs = state.clients.filter(Boolean).map(c => c.avatar && c.avatar.img);
   const pool = isVip ? VIP_AVATARS : AVATARS;
   const available = pool.filter(a => !activeImgs.includes(a.img));
   const finalPool = available.length > 0 ? available : pool;
   const chosenAvatar = finalPool[Math.floor(Math.random() * finalPool.length)];
 
-
-   state.clients[slot] = { avatar: chosenAvatar, reqLvl, isVip, maxPatience: patience, patience };
+  state.clients[slot] = { avatar: chosenAvatar, reqLvl, isVip, maxPatience: patience, patience };
   if (isVip) audioEngine.sfxVip();
   renderClients();
-
 }
-
-
 function animateItemFlight(fromCellIdx, toClientIdx, itemLvl, rewardAmount) {
   const fromCell = document.querySelector('.cell[data-idx="' + fromCellIdx + '"]');
   const toCard = document.querySelector('.client-card[data-client-idx="' + toClientIdx + '"]');
@@ -740,11 +657,12 @@ function animateItemFlight(fromCellIdx, toClientIdx, itemLvl, rewardAmount) {
     const coinPop = document.createElement('div');
     coinPop.className = 'floating-coin';
     coinPop.style.left = endX + 'px'; coinPop.style.top = endY + 'px';
-    coinPop.textContent = '+' + rewardAmount + ' 💰';
+    coinPop.textContent = '+' + rewardAmount.toLocaleString() + ' 💰';
     document.body.appendChild(coinPop);
     setTimeout(() => coinPop.remove(), 750);
   }, 360);
 }
+
 function fulfillClient(slotIdx, preferredItemIdx = null) {
   const client = state.clients[slotIdx];
   if (!client) return false;
@@ -753,23 +671,32 @@ function fulfillClient(slotIdx, preferredItemIdx = null) {
   if (itemIdx === -1) { showToast(t('Нужен товар: ', 'Need item: ') + itemName(ITEMS_CONFIG[client.reqLvl])); return false; }
 
   const reward = getItemReward(client.reqLvl, client.isVip);
-  const xp = ITEMS_CONFIG[client.reqLvl].xp * (client.isVip ? 2 : 1);
+  const speedRatio = client.patience / client.maxPatience;
+  let ratingDelta = 0;
+  if (speedRatio >= 0.65) {
+    ratingDelta = client.isVip ? 0.04 : 0.02;
+    state.monthStats.fastServed++;
+  } else if (speedRatio >= 0.25) {
+    ratingDelta = client.isVip ? 0.02 : 0.01;
+  }
+  state.rating = Math.min(5.0, Math.max(1.0, +(state.rating + ratingDelta).toFixed(2)));
+  state.monthStats.coins += reward;
+  state.monthStats.served++;
+
   animateItemFlight(itemIdx, slotIdx, client.reqLvl, reward);
   audioEngine.sfxCoin();
   if (state.selectedIdx === itemIdx) state.selectedIdx = null;
   state.grid[itemIdx] = null;
   state.comboEnergy = Math.min(100, state.comboEnergy + 28);
-  state.coins += reward; state.rep += xp;
+  state.coins += reward;
   state.stats.totalServed++; state.stats.totalCoinsEarned += reward;
   state.stats.itemsDelivered[client.reqLvl] = (state.stats.itemsDelivered[client.reqLvl] || 0) + 1;
   advanceQuest('serve_any', 1); advanceQuest('serve_item', 1, client.reqLvl);
-  if (client.isVip) { state.stats.vipServed++; advanceQuest('vip', 1); showToast(t('👑 VIP-заказ выполнен! +', '👑 VIP Order done! +') + reward + ' 💰'); }
+  if (client.isVip) { state.stats.vipServed++; advanceQuest('vip', 1); showToast(t('👑 VIP-заказ выполнен! +', '👑 VIP Order done! +') + reward.toLocaleString() + ' 💰'); }
   state.clients[slotIdx] = null;
   submitScoreToLeaderboard(); saveGame(); renderAll();
   return true;
 }
-
-
 
 function moveOrMerge(fromIdx, toIdx) {
   if (fromIdx === toIdx || toIdx >= state.unlockedCells || fromIdx >= state.unlockedCells) return;
@@ -791,11 +718,9 @@ function moveOrMerge(fromIdx, toIdx) {
     state.stats.totalMerges++; advanceQuest('merge', 1);
     if (hasGolden) {
       const bonus = newLvl * 20;
-      state.coins += bonus; state.stats.totalCoinsEarned += bonus;
+      state.coins += bonus; state.stats.totalCoinsEarned += bonus; state.monthStats.coins += bonus;
       showToast(t('⚡ Золотой бонус! +', '⚡ Golden bonus! +') + bonus + ' 💰');
     }
-    state.selectedIdx = null;
-    
   } else {
     state.grid[toIdx] = fromObj; state.grid[fromIdx] = toObj;
   }
@@ -813,19 +738,13 @@ function handleCellClick(idx) {
       const score = (c.isVip ? -10000 : 0) + c.patience;
       if (score < bestScore) { bestScore = score; bestSlot = slotIdx; }
     });
-    if (bestSlot !== -1) {
-      fulfillClient(bestSlot, idx);
-      return;
-    }
+    if (bestSlot !== -1) { fulfillClient(bestSlot, idx); return; }
   }
 
   if (state.selectedIdx === null) {
     if (cellObj !== null) { audioEngine.sfxClick(); state.selectedIdx = idx; renderGrid(); }
-  } else if (state.selectedIdx === idx) {
-    state.selectedIdx = null; renderGrid();
-  } else {
-    moveOrMerge(state.selectedIdx, idx);
-  }
+  } else if (state.selectedIdx === idx) { state.selectedIdx = null; renderGrid(); }
+  else moveOrMerge(state.selectedIdx, idx);
 }
 
 const ghostEl = document.createElement('div');
@@ -874,86 +793,42 @@ window.addEventListener('pointerup', e => {
   }
   renderAll();
 });
-
-window.addEventListener('pointerup', e => {
-  if (!dragState.active) return;
-  const { fromIdx, moved } = dragState;
-  dragState.active = false; dragState.fromIdx = null; dragState.moved = false;
-  ghostEl.style.display = 'none';
-  document.querySelectorAll('.drop-hover, .dragging-source').forEach(el => el.classList.remove('drop-hover', 'dragging-source'));
-  if (!moved) { renderGrid(); handleCellClick(fromIdx); return; }
-  const targetEl = document.elementFromPoint(e.clientX, e.clientY);
-  const targetCell = targetEl ? targetEl.closest('.cell') : null;
-  if (targetCell && targetCell.dataset.idx !== undefined && fromIdx !== Number(targetCell.dataset.idx)) {
-    moveOrMerge(fromIdx, Number(targetCell.dataset.idx)); return;
-  }
-  renderAll();
-});
-function formatPlayTime(sec) {
-  const total = Math.floor(sec), hrs = Math.floor(total / 3600), mins = Math.floor((total % 3600) / 60), s = total % 60;
-  return hrs > 0 ? hrs + 'h ' + mins + 'm ' + s + 's' : mins + 'm ' + s + 's';
-}
-
-function renderDreamModal() {
-  const story = getStoryConfig();
-  const titleEl = document.getElementById('dream-modal-title');
-  const visualEl = document.getElementById('dream-visual-box');
-  const btnAction = document.getElementById('btn-dream-modal-action');
-  const coinsEl = document.getElementById('dream-modal-coins');
-  const badgeEl = document.getElementById('dream-step-badge');
-  const nameEl = document.getElementById('dream-step-name');
-  const bonusEl = document.getElementById('dream-step-bonus');
-
-  if (coinsEl) coinsEl.innerHTML = state.coins.toLocaleString() + ' ' + UI_ICONS.coin;
-  if (!visualEl) return;
-
-  if (titleEl) titleEl.textContent = story.icon + ' ' + storyName(story);
-  visualEl.innerHTML = getDreamVisualSvg(story.id, state.dreamStage);
-  const curBonusPct = Math.round(getDreamBonus() * 100);
-
-  if (state.dreamStage >= story.stages.length) {
-    if (badgeEl) badgeEl.textContent = t('ЭТАП 12 ИЗ 12 • ЗАВЕРШЕНО', 'STAGE 12 OF 12 • COMPLETED');
-    if (nameEl) nameEl.textContent = t('🏆 Мечта полностью исполнена!', '🏆 Dream Fully Completed!');
-    if (bonusEl) bonusEl.textContent = t('Постоянный бонус к выручке ПВЗ: +', 'Permanent PVZ income bonus: +') + curBonusPct + '%';
-    if (btnAction) { btnAction.disabled = true; btnAction.textContent = t('Готово ✓', 'Done ✓'); }
-  } else {
-    const stage = story.stages[state.dreamStage];
-    const nextBonusPct = Math.round(stage.bonus * 100);
-    if (badgeEl) badgeEl.textContent = t('ЭТАП ', 'STAGE ') + (state.dreamStage + 1) + t(' ИЗ ', ' OF ') + story.stages.length;
-    if (nameEl) nameEl.textContent = stageTitle(stage);
-    if (bonusEl) bonusEl.textContent = t('Бонус выручки: +', 'Income bonus: +') + curBonusPct + '% → +' + nextBonusPct + '%';
-
-    if (btnAction) {
-      if (state.dreamDelivering) {
-        btnAction.disabled = false;
-        btnAction.textContent = t('📺 Ускорить -60с (', '📺 Speed up -60s (') + Math.ceil(state.dreamTimeLeft) + 's)';
-      } else {
-        btnAction.disabled = state.coins < stage.cost;
-        btnAction.innerHTML = t('Заказать ', 'Order ') + stage.cost.toLocaleString() + ' ' + UI_ICONS.coin;
-      }
-    }
-  }
-}
-
-function openDreamModal() {
-  setPaused(true);
-  renderDreamModal();
-  const m = document.getElementById('dream-modal');
-  if (m) m.classList.add('open');
-}
-
-function openLeaderboardModal(inGame = false) {
+async function openLeaderboardModal(inGame = false) {
   if (inGame) setPaused(true);
   const listEl = document.getElementById('leaderboard-list');
-  if (!listEl) return;
-  const board = [
-    { name: 'PVZ_Magnate', score: 12500000 }, { name: 'StorageMaster', score: 4800000 },
-    { name: 'DeliveryKing', score: 1450000 }, { name: 'ExpressBoss', score: 320000 }, { name: 'Sorter77', score: 45000 }
+  listEl.innerHTML = '<div style="padding:12px;font-size:12px;color:var(--text-muted);">' + t('Загрузка...', 'Loading...') + '</div>';
+  document.getElementById('leaderboard-modal').classList.add('open');
+
+  let rows = [
+    { name: 'MaxDelivery', score: 1250000 },
+    { name: 'PVZ_King', score: 540000 },
+    { name: 'Anna_Shop', score: 185000 },
+    { name: 'BoxMaster', score: 42000 }
   ];
-  board.push({ name: (state.nickname || t('Вы', 'You')) + t(' (Вы)', ' (You)'), score: Math.floor(state.stats.totalCoinsEarned || 0), isMe: true });
-  board.sort((a, b) => b.score - a.score);
-  listEl.innerHTML = board.map((r, i) => '<div class="stat-item-row" style="' + (r.isMe ? 'border:2px solid #16a34a; background:#ecfdf5;' : '') + '"><span>#' + (i + 1) + ' ' + r.name + '</span><strong style="color:#b45309;">' + r.score.toLocaleString() + ' ' + UI_ICONS.coin + '</strong></div>').join('');
-  const m = document.getElementById('leaderboard-modal'); if (m) m.classList.add('open');
+  const myScore = Math.floor(state.stats.totalCoinsEarned || 0);
+  if (state.nickname) rows.push({ name: state.nickname + ' (' + t('Вы', 'You') + ')', score: myScore, isMe: true });
+
+  if (lb && typeof lb.getLeaderboardEntries === 'function') {
+    try {
+      const res = await lb.getLeaderboardEntries('pvz_richest_players', { quantityTop: 10, includeUser: true });
+      if (res && Array.isArray(res.entries) && res.entries.length > 0) {
+        rows = res.entries.map(e => ({
+          name: (e.player && e.player.publicName) || t('Игрок', 'Player'),
+          score: e.score || 0,
+          isMe: player && e.player && player.getUniqueID() === e.player.getUniqueID()
+        }));
+      }
+    } catch (e) {}
+  }
+
+  rows.sort((a, b) => b.score - a.score);
+  const medals = ['🥇', '🥈', '🥉'];
+  listEl.innerHTML = rows.slice(0, 10).map((r, i) =>
+    '<div class="stat-item-row" style="' + (r.isMe ? 'border:2px solid #16a34a;background:#dcfce7;' : '') + '">' +
+      '<span>' + (medals[i] || '#' + (i + 1)) + ' ' + r.name + '</span>' +
+      '<span>' + r.score.toLocaleString() + ' ' + UI_ICONS.coin + '</span>' +
+    '</div>'
+  ).join('');
 }
 
 function getSupplierGiftCoins() {
@@ -963,11 +838,11 @@ function getSupplierGiftCoins() {
   return Math.max(110, Math.round(powerVal * 3.5 * upgradeFactor));
 }
 
-
 function grantSupplierGift(mult = 1, goldenCount = 2, extraCombo = 0) {
   const coinsBonus = Math.round(getSupplierGiftCoins() * mult);
   state.coins += coinsBonus;
   state.stats.totalCoinsEarned += coinsBonus;
+  state.monthStats.coins += coinsBonus;
   if (mult === 1) state.nextGiftTime = Date.now() + 180000;
   if (extraCombo > 0) state.comboEnergy = Math.min(100, state.comboEnergy + extraCombo);
 
@@ -986,7 +861,6 @@ function grantSupplierGift(mult = 1, goldenCount = 2, extraCombo = 0) {
   setPaused(false);
   renderAll();
 }
-
 function openGiftModal() {
   setPaused(true);
   const now = Date.now();
@@ -1004,63 +878,97 @@ function openGiftModal() {
     '<div class="shop-ribbon"><span>' + t('Центр поставок', 'Supply Center') + '</span></div>' +
     '<button id="btn-close-gift" class="shop-close-btn">✕</button>' +
     '<div class="shop-cards-row">' +
-
-      /* Партия 1: Стандарт */
       '<div class="cargo-card">' +
         '<div class="cargo-cap blue"><span class="cargo-cap-gloss"></span>' + t('СТАНДАРТ', 'STANDARD') + '</div>' +
         '<div class="cargo-art">' + getItemSvgHtml(2, false) + '</div>' +
         '<div class="cargo-tag-pill">' + UI_ICONS.coin + ' ' + baseCoins.toLocaleString() + '</div>' +
         '<div class="cargo-desc">' + (isReady ? t('Бесплатная машина на складе!', 'Free delivery ready!') : t('Через ', 'In ') + secLeft + t(' сек. или за рекламу', 's or via Ad')) + '</div>' +
-        '<button id="btn-pack-1" class="shop-action-btn ' + (isReady ? 'green' : 'gold') + '">' +
-          (isReady ? t('Бесплатно', 'Free') : '📺 ' + t('Открыть', 'Open')) +
-        '</button>' +
+        '<button id="btn-pack-1" class="shop-action-btn ' + (isReady ? 'green' : 'gold') + '">' + (isReady ? t('Бесплатно', 'Free') : '📺 ' + t('Открыть', 'Open')) + '</button>' +
       '</div>' +
-
-      /* Партия 2: Крупный опт */
       '<div class="cargo-card ' + (pack2Unlocked ? '' : 'locked') + '">' +
         '<div class="cargo-cap purple"><span class="cargo-cap-gloss"></span>' + t('КРУПНЫЙ ОПТ', 'BULK SUPPLY') + '</div>' +
         '<div class="cargo-art">' + getItemSvgHtml(3, false) + '</div>' +
         '<div class="cargo-tag-pill">' + UI_ICONS.coin + ' ' + Math.round(baseCoins * 2.5).toLocaleString() + '</div>' +
         '<div class="cargo-desc">' + t('Крупный опт + 3★ за рекламу!', 'Bulk supply + 3★ for Ad!') + '</div>' +
-        '<button id="btn-pack-2" class="shop-action-btn ' + (pack2Unlocked ? 'green' : 'gray') + '" ' + (pack2Unlocked ? '' : 'disabled') + '>' +
-          (pack2Unlocked ? '📺 ' + t('Забрать', 'Claim') : '🔒 ' + t('ПВЗ Ур. 2', 'Point Lv. 2')) +
-        '</button>' +
+        '<button id="btn-pack-2" class="shop-action-btn ' + (pack2Unlocked ? 'green' : 'gray') + '" ' + (pack2Unlocked ? '' : 'disabled') + '>' + (pack2Unlocked ? '📺 ' + t('Забрать', 'Claim') : '🔒 ' + t('ПВЗ Ур. 2', 'Point Lv. 2')) + '</button>' +
       '</div>' +
-
-      /* Партия 3: VIP-партия */
       '<div class="cargo-card ' + (pack3Unlocked ? '' : 'locked') + '">' +
         '<div class="cargo-cap gold"><span class="cargo-cap-gloss"></span>👑 ' + t('VIP-ПАРТИЯ', 'VIP CARGO') + '</div>' +
         '<div class="cargo-art">' + getItemSvgHtml(5, false) + '</div>' +
         '<div class="cargo-tag-pill">' + UI_ICONS.coin + ' ' + Math.round(baseCoins * 5.5).toLocaleString() + '</div>' +
         '<div class="cargo-desc">' + t('VIP-груз + 4★ + Комбо за рекламу!', 'VIP cargo + 4★ + Combo!') + '</div>' +
-        '<button id="btn-pack-3" class="shop-action-btn ' + (pack3Unlocked ? 'green' : 'gray') + '" ' + (pack3Unlocked ? '' : 'disabled') + '>' +
-          (pack3Unlocked ? '📺 ' + t('Забрать', 'Claim') : '🔒 ' + t('ПВЗ Ур. 4', 'Point Lv. 4')) +
-        '</button>' +
+        '<button id="btn-pack-3" class="shop-action-btn ' + (pack3Unlocked ? 'green' : 'gray') + '" ' + (pack3Unlocked ? '' : 'disabled') + '>' + (pack3Unlocked ? '📺 ' + t('Забрать', 'Claim') : '🔒 ' + t('ПВЗ Ур. 4', 'Point Lv. 4')) + '</button>' +
       '</div>' +
-
     '</div>';
 
   bindClick('btn-close-gift', () => { document.getElementById('gift-modal').classList.remove('open'); setPaused(false); });
   bindClick('btn-pack-1', () => isReady ? grantSupplierGift(1, 2, 0) : showRewardedAd(() => grantSupplierGift(1, 2, 0)));
   if (pack2Unlocked) bindClick('btn-pack-2', () => showRewardedAd(() => grantSupplierGift(2.5, 3, 25)));
   if (pack3Unlocked) bindClick('btn-pack-3', () => showRewardedAd(() => grantSupplierGift(5.5, 4, 60)));
-
   document.getElementById('gift-modal').classList.add('open');
 }
 
+function openMonthReportModal() {
+  setPaused(true);
+  audioEngine.sfxVip();
+  const m = state.monthStats;
+  const r = (state.rating || 4.8).toFixed(2);
+  const isTopRating = state.rating >= 4.85;
+  const bonusCoins = isTopRating ? Math.round(getCurrentPowerOrderValue(state.pvzLevel) * 4) : 0;
+  if (bonusCoins > 0) {
+    state.coins += bonusCoins;
+    state.stats.totalCoinsEarned += bonusCoins;
+  }
 
+  const contentEl = document.getElementById('month-report-content');
+  if (contentEl) {
+    contentEl.innerHTML =
+      '<div class="report-subtitle">' + t('Отчёт за Месяц #', 'Report for Month #') + m.month + '</div>' +
+      '<div class="report-rating-hero">' +
+        '<div class="report-rating-score">' + r + ' ⭐</div>' +
+        '<div class="report-rating-status">' + (isTopRating ? t('🏆 Образцовый ПВЗ (+15% к выручке!)', '🏆 Top Rated Point (+15% income!)') : t('Старайтесь обслуживать быстрее для 4.85 ⭐', 'Serve faster to reach 4.85 ⭐')) + '</div>' +
+      '</div>' +
+      '<div class="report-grid">' +
+        '<div class="report-tile"><span>' + t('Выручка за месяц', 'Monthly Income') + '</span><strong>+' + m.coins.toLocaleString() + ' ' + UI_ICONS.coin + '</strong></div>' +
+        '<div class="report-tile"><span>' + t('Выдано заказов', 'Orders Served') + '</span><strong>' + m.served + ' ' + t('шт.', 'pcs') + '</strong></div>' +
+        '<div class="report-tile"><span>' + t('Молниеносно', 'Fast Service') + '</span><strong style="color:#15803d;">' + m.fastServed + ' ⚡</strong></div>' +
+        '<div class="report-tile"><span>' + t('Ушло клиентов', 'Clients Lost') + '</span><strong style="color:' + (m.lost > 0 ? '#b91c1c' : '#15803d') + ';">' + m.lost + '</strong></div>' +
+      '</div>' +
+      (bonusCoins > 0 ? '<div class="report-bonus-banner">🎁 ' + t('Премия за высокий рейтинг: +', 'High Rating Bonus: +') + bonusCoins.toLocaleString() + ' ' + UI_ICONS.coin + '</div>' : '');
+  }
+  document.getElementById('month-report-modal').classList.add('open');
+}
 
+function openDreamModal() { setPaused(true); renderDreamModal(); document.getElementById('dream-modal').classList.add('open'); }
 
+function renderDreamModal() {
+  const story = getStoryConfig(), done = state.dreamStage >= story.stages.length;
+  document.getElementById('dream-modal-title').textContent = story.icon + ' ' + storyName(story);
+  document.getElementById('dream-modal-coins').innerHTML = state.coins.toLocaleString() + ' ' + UI_ICONS.coin;
+  document.getElementById('dream-visual-box').innerHTML = getDreamVisualSvg(story.id, state.dreamStage);
+  const btn = document.getElementById('btn-dream-modal-action');
+  if (done) {
+    document.getElementById('dream-step-badge').textContent = t('МЕЧТА ИСПОЛНЕНА!', 'DREAM COMPLETED!');
+    document.getElementById('dream-step-name').textContent = t('Все 12 этапов завершены', 'All 12 stages completed');
+    document.getElementById('dream-step-bonus').textContent = t('Бонус: +220%', 'Bonus: +220%');
+    btn.style.display = 'none';
+  } else {
+    const stage = story.stages[state.dreamStage];
+    btn.style.display = 'inline-block';
+    document.getElementById('dream-step-badge').textContent = t('ЭТАП ', 'STAGE ') + (state.dreamStage + 1) + t(' ИЗ 12', ' OF 12');
+    document.getElementById('dream-step-name').textContent = stageTitle(stage);
+    document.getElementById('dream-step-bonus').textContent = t('Бонус: +', 'Bonus: +') + Math.round(stage.bonus * 100) + '%';
+    if (state.dreamDelivering) {
+      btn.disabled = false; btn.textContent = '📺 -60s (' + Math.ceil(state.dreamTimeLeft) + 's)';
+    } else {
+      btn.disabled = state.coins < stage.cost;
+      btn.innerHTML = stage.cost.toLocaleString() + ' ' + UI_ICONS.coin;
+    }
+  }
+}
 let lastRenderedCoins = 0;
 
 function renderHeader() {
-  const bgEl = document.getElementById('bg-layer');
-  if (bgEl) {
-    const safeLvl = Math.min(6, Math.max(1, state.pvzLevel));
-    const targetCls = 'bg-lvl-' + safeLvl;
-    if (!bgEl.classList.contains(targetCls)) bgEl.className = targetCls;
-  }
-
   const coinsEl = document.getElementById('coins-val');
   if (coinsEl) {
     coinsEl.textContent = state.coins.toLocaleString();
@@ -1068,76 +976,66 @@ function renderHeader() {
       coinsEl.classList.remove('coin-bump'); void coinsEl.offsetWidth; coinsEl.classList.add('coin-bump');
       setTimeout(() => coinsEl.classList.remove('coin-bump'), 220);
     }
-    lastRenderedCoins = state.coins;
   }
+  lastRenderedCoins = state.coins;
 
   const curTier = getCurrentPvzTier(), nextTier = getNextPvzTier();
-  const btnPvz = document.getElementById('btn-pvz-upgrade'), repFill = document.getElementById('rep-fill');
+  const bgLayer = document.getElementById('bg-layer');
+  if (bgLayer) bgLayer.className = 'bg-lvl-' + curTier.lvl;
+  document.getElementById('pvz-location-name').textContent = t('ПВЗ УР.', 'POINT LV.') + curTier.lvl + ': ' + tierName(curTier).toUpperCase();
 
-  document.getElementById('pvz-location-name').textContent =
-    t('ПВЗ УР.', 'POINT LV.') + curTier.lvl + ': ' + tierName(curTier).toUpperCase() + t(' (ДО УР.', ' (UP TO LV.') + curTier.maxItemLvl + ')';
+  const ratingVal = (state.rating || 4.8).toFixed(2);
+  const ratingColor = state.rating >= 4.85 ? '#4ade80' : (state.rating >= 4.2 ? '#fde047' : '#f87171');
+  const m = state.monthStats || { month: 1, day: 1 };
+  document.getElementById('rep-val').innerHTML =
+    '<span style="color:#cbd5e1;margin-right:6px;">' + t('Мес.', 'Mo.') + m.month + ' • ' + t('День ', 'Day ') + Math.min(30, m.day) + '/30</span>' +
+    '<span style="color:' + ratingColor + ';">' + ratingVal + ' ⭐</span>';
+  const repFill = document.getElementById('rep-fill');
+  if (repFill) repFill.style.width = Math.min(100, ((Math.min(30, m.day) - 1) / 30) * 100) + '%';
 
+  const btnPvz = document.getElementById('btn-pvz-upgrade');
   if (!nextTier) {
-    document.getElementById('rep-val').innerHTML = state.rep + ' ' + UI_ICONS.star + ' ' + t('(МАКС)', '(MAX)');
-    if (repFill) repFill.style.width = '100%';
     if (btnPvz) { btnPvz.disabled = true; btnPvz.className = 'btn-pvz-up'; btnPvz.textContent = t('Макс. ПВЗ', 'Max Point'); }
   } else {
-    document.getElementById('rep-val').innerHTML = state.rep + '/' + nextTier.reqRep + ' ' + UI_ICONS.star;
-    if (repFill) repFill.style.width = Math.min(100, (state.rep / nextTier.reqRep) * 100) + '%';
-    const canBuy = state.rep >= nextTier.reqRep && state.coins >= nextTier.costCoins;
+    const canBuy = state.coins >= nextTier.costCoins;
     if (btnPvz) {
       btnPvz.disabled = !canBuy; btnPvz.className = 'btn-pvz-up' + (canBuy ? ' ready' : '');
       btnPvz.innerHTML = t('Ур.', 'Lv.') + nextTier.lvl + ': ' + nextTier.costCoins.toLocaleString() + ' ' + UI_ICONS.coin;
     }
   }
 
-  const btnGift = document.getElementById('btn-hud-gift');
-  if (btnGift) {
-    if (Date.now() >= (state.nextGiftTime || 0)) btnGift.classList.add('gift-ready');
-    else btnGift.classList.remove('gift-ready');
-  }
+  const giftBtn = document.getElementById('btn-hud-gift');
+  if (giftBtn) giftBtn.classList.toggle('gift-ready', Date.now() >= (state.nextGiftTime || 0));
 
-  const story = getStoryConfig(), btnDream = document.getElementById('btn-dream-action');
+  const q = state.quest, qDone = q.progress >= q.target;
+  document.getElementById('quest-banner').className = 'quest-banner' + (qDone ? ' completed' : '');
+  document.getElementById('quest-title').textContent = t('Контракт #', 'Contract #') + q.num + ': ' + (currentLang === 'en' ? (q.titleEn || q.titleRu) : q.titleRu);
+  document.getElementById('quest-count').textContent = q.progress + ' / ' + q.target;
+  document.getElementById('quest-progress-fill').style.width = Math.min(100, (q.progress / q.target) * 100) + '%';
+  const btnQuest = document.getElementById('btn-quest-claim');
+  btnQuest.disabled = !qDone; btnQuest.className = 'btn-quest-claim' + (qDone ? ' ready' : '');
+  btnQuest.innerHTML = '+' + q.rewardCoins.toLocaleString() + ' ' + UI_ICONS.coin;
+
+  const story = getStoryConfig(), dreamDone = state.dreamStage >= story.stages.length;
+  document.getElementById('dream-title').textContent = t('Мечта ', 'Dream ') + state.dreamStage + '/12';
   const sidePreview = document.getElementById('dream-side-preview');
-  if (sidePreview && sidePreview.dataset.story !== story.id) {
-    sidePreview.dataset.story = story.id;
-    sidePreview.innerHTML = '<img src="dream_' + story.id + '_final.webp" alt="" class="dream-preview-img" onerror="this.outerHTML=\'' + story.icon + '\'" />';
+  if (sidePreview) {
+    const curImg = Math.max(1, Math.min(12, state.dreamStage || 1));
+    sidePreview.innerHTML = '<img src="' + story.id + '_' + curImg + '.webp" alt="" class="dream-preview-img" onerror="this.outerHTML=\'' + story.icon + '\'" />';
   }
-
-  if (btnDream) {
-    if (state.dreamStage >= story.stages.length) {
-      document.getElementById('dream-title').textContent = t('Мечта 12/12', 'Dream 12/12');
-      btnDream.disabled = false; btnDream.textContent = '🏆';
-    } else {
-      const stage = story.stages[state.dreamStage];
-      document.getElementById('dream-title').textContent = t('Мечта ', 'Dream ') + (state.dreamStage + 1) + '/12';
-      if (state.dreamDelivering) {
-        btnDream.disabled = false; btnDream.textContent = '📺 -60s';
-      } else {
-        btnDream.disabled = state.coins < stage.cost;
-        btnDream.innerHTML = stage.cost.toLocaleString() + ' ' + UI_ICONS.coin;
-      }
-    }
-  }
-
-  const q = state.quest;
-  if (q && document.getElementById('quest-banner')) {
-    const isDone = q.progress >= q.target;
-    const qText = currentLang === 'en' ? (q.titleEn || q.titleRu) : q.titleRu;
-    document.getElementById('quest-banner').className = 'quest-banner' + (isDone ? ' completed' : '');
-    document.getElementById('quest-title').textContent = t('Контракт #', 'Contract #') + q.num + ': ' + qText;
-    document.getElementById('quest-count').textContent = q.progress + ' / ' + q.target;
-    document.getElementById('quest-progress-fill').style.width = Math.min(100, (q.progress / q.target) * 100) + '%';
-    const btnClaim = document.getElementById('btn-quest-claim');
-    btnClaim.disabled = !isDone; btnClaim.className = 'btn-quest-claim' + (isDone ? ' ready' : '');
-    btnClaim.innerHTML = (isDone ? t('Забрать +', 'Claim +') : '+') + q.rewardCoins + ' ' + UI_ICONS.coin;
+  const btnDream = document.getElementById('btn-dream-action');
+  if (dreamDone) { btnDream.disabled = true; btnDream.textContent = '100%'; }
+  else {
+    const stage = story.stages[state.dreamStage];
+    btnDream.disabled = false;
+    btnDream.innerHTML = state.dreamDelivering ? '📺 ' + Math.ceil(state.dreamTimeLeft) + 's' : stage.cost.toLocaleString() + ' ' + UI_ICONS.coin;
   }
 
   document.getElementById('combo-label').innerHTML = UI_ICONS.fire + ' x' + getComboMultiplier().toFixed(1);
-  const now = Date.now(), ind = [];
-  if (now < state.boosts.x2Until) ind.push('x2:' + Math.ceil((state.boosts.x2Until - now) / 1000) + 's');
-  if (now < state.boosts.droneUntil) ind.push('🤖:' + Math.ceil((state.boosts.droneUntil - now) / 1000) + 's');
-  document.getElementById('boost-indicator').textContent = ind.join(' ');
+  const now = Date.now(), bList = [];
+  if (now < state.boosts.x2Until) bList.push('x2:' + Math.ceil((state.boosts.x2Until - now) / 1000) + 's');
+  if (now < state.boosts.droneUntil) bList.push('🤖:' + Math.ceil((state.boosts.droneUntil - now) / 1000) + 's');
+  document.getElementById('boost-indicator').textContent = bList.join(' ');
 }
 function renderClients() {
   const row = document.getElementById('clients-row');
@@ -1145,17 +1043,15 @@ function renderClients() {
   state.clients.forEach((client, idx) => {
     const card = document.createElement('div');
     card.dataset.clientIdx = idx;
-        if (!client) {
-      card.className = 'client-card empty-slot';
+    if (!client) {
+      const safeLvl = Math.min(6, Math.max(1, state.pvzLevel || 1));
+      card.className = 'client-card';
       card.innerHTML =
-        '<div class="client-wait-box">' +
-          '<span class="client-wait-badge">' + t('ОКНО №', 'DESK #') + (idx + 1) + '</span>' +
-          '<div class="client-wait-icon">📦</div>' +
-          '<div class="client-wait-text">' + t('Ожидание...', 'Waiting...') + '</div>' +
+        '<div class="client-portrait door-portrait">' +
+          '<img src="door_pvz_' + safeLvl + '.webp" alt="" class="door-waiting-img" onerror="this.onerror=null;this.src=\'door_pvz_1.webp\';" />' +
         '</div>';
       row.appendChild(card); return;
     }
-
     const hasItem = state.grid.some((cellObj, i) => i < state.unlockedCells && cellObj && cellObj.lvl === client.reqLvl);
     const pct = Math.max(0, (client.patience / client.maxPatience) * 100);
     card.className = 'client-card' + (client.isVip ? ' vip' : '') + (hasItem ? ' ready' : '');
@@ -1169,7 +1065,6 @@ function renderClients() {
     row.appendChild(card);
   });
 }
-
 
 function renderGrid() {
   const gridEl = document.getElementById('warehouse-grid');
@@ -1210,7 +1105,6 @@ function renderGrid() {
   }
 }
 
-
 function renderUpgrades() {
   const list = document.getElementById('upgrades-list');
   list.innerHTML = '';
@@ -1220,25 +1114,44 @@ function renderUpgrades() {
     const isMax = u.lvl >= u.max, cost = getUpgradeCost(key);
     const card = document.createElement('div');
     card.className = 'upg-card';
+
+    let toggleHtml = '';
+    if (key === 'scanner' && u.lvl > 0) {
+      const isOn = state.scannerEnabled !== false;
+      toggleHtml = '<button class="btn-scanner-toggle ' + (isOn ? 'on' : 'off') + '">' + (isOn ? t('ВКЛ', 'ON') : t('ВЫКЛ', 'OFF')) + '</button>';
+    }
+
     card.innerHTML =
-      '<div class="upg-card-icon"><img src="' + tr.img + '" alt="" onerror="this.outerHTML=\'<span style=\\\'font-size:22px;\\\'>' + tr.emoji + '</span>\'" /></div>' +
+      toggleHtml +
+      '<div class="upg-card-icon" style="' + (key === 'scanner' && u.lvl > 0 && !state.scannerEnabled ? 'opacity:0.45;' : '') + '"><img src="' + tr.img + '" alt="" onerror="this.outerHTML=\'<span style=\\\'font-size:22px;\\\'>' + tr.emoji + '</span>\'" /></div>' +
       '<div class="upg-card-title">' + t(tr.ru, tr.en) + '</div>' +
       '<div class="upg-card-sub">' + u.lvl + '/' + u.max + '</div>' +
       '<button class="btn-upg-buy" ' + (isMax || state.coins < cost ? 'disabled' : '') + '>' +
         (isMax ? t('МАКС', 'MAX') : cost.toLocaleString() + ' ' + UI_ICONS.coin) +
       '</button>';
+
+    const tBtn = card.querySelector('.btn-scanner-toggle');
+    if (tBtn) {
+      tBtn.onclick = e => {
+        e.stopPropagation();
+        state.scannerEnabled = !state.scannerEnabled;
+        audioEngine.sfxClick();
+        showToast(state.scannerEnabled ? t('🤖 Авто-сканер включён', '🤖 Auto-Scanner ON') : t('⏸ Авто-сканер на паузе', '⏸ Auto-Scanner OFF'));
+        saveGame(); renderUpgrades();
+      };
+    }
+
     const btn = card.querySelector('.btn-upg-buy');
     btn.onclick = () => {
       if (state.coins < cost || isMax) return;
       audioEngine.sfxCoin(); state.coins -= cost; u.lvl++;
       if (key === 'cells') state.unlockedCells = Math.min(16, 8 + u.lvl);
-      if (key === 'scanner') state.scannerCooldown = 0;
+      if (key === 'scanner') { state.scannerEnabled = true; state.scannerCooldown = 0; }
       saveGame(); renderAll();
     };
     list.appendChild(card);
   });
 }
-
 
 function renderAll() { renderHeader(); renderClients(); renderGrid(); renderUpgrades(); }
 
@@ -1253,7 +1166,6 @@ function updateSmoothBars() {
     bar.style.width = pct + '%'; bar.style.background = pct < 30 ? '#ef4444' : '#16a34a';
   });
 }
-
 let lastFrameTime = performance.now(), clientSpawnTimer = 0, uiSyncTimer = 0, autoSaveTimer = 0;
 
 function gameLoop(now) {
@@ -1261,6 +1173,13 @@ function gameLoop(now) {
   lastFrameTime = now;
   if (!isPaused && state.storyId) {
     state.stats.playTimeSec += dt;
+    state.monthStats.dayTimer += dt;
+    if (state.monthStats.dayTimer >= 8.0) {
+      state.monthStats.dayTimer -= 8.0;
+      state.monthStats.day++;
+      if (state.monthStats.day > 30) { openMonthReportModal(); return requestAnimationFrame(gameLoop); }
+    }
+
     if (state.dreamDelivering) { state.dreamTimeLeft -= dt; if (state.dreamTimeLeft <= 0) completeDreamDelivery(); }
     if (state.comboEnergy > 0) state.comboEnergy = Math.max(0, state.comboEnergy - dt * 5.5);
     const nowMs = Date.now();
@@ -1283,14 +1202,17 @@ function gameLoop(now) {
       if (!c) return;
       c.patience -= dt;
       if (c.patience <= 0) {
+        const drop = c.isVip ? 0.12 : 0.06;
+        state.rating = Math.min(5.0, Math.max(1.0, +(state.rating - drop).toFixed(2)));
+        state.monthStats.lost++;
         state.clients[idx] = null;
-        showToast(c.isVip ? t('👑 VIP-клиент ушёл!', '👑 VIP client left!') : t('😠 Клиент ушёл!', '😠 Client left!'));
+        showToast((c.isVip ? t('👑 VIP-клиент ушёл!', '👑 VIP client left!') : t('😠 Клиент ушёл!', '😠 Client left!')) + ' -' + drop.toFixed(2) + ' ⭐');
         needClientRender = true;
       }
     });
     if (needClientRender && !dragState.active) renderClients();
 
-    if (state.upgrades.scanner.lvl > 0 && !dragState.active) {
+    if (state.upgrades.scanner.lvl > 0 && state.scannerEnabled !== false && !dragState.active) {
       if (state.scannerCooldown > 0) state.scannerCooldown -= dt;
       if (state.scannerCooldown <= 0) {
         const maxScan = getScannerMaxItemLvl();
@@ -1422,6 +1344,11 @@ bindClick('btn-close-leaderboard', () => {
 
 bindClick('btn-hud-gift', openGiftModal);
 bindClick('btn-close-gift', () => { document.getElementById('gift-modal').classList.remove('open'); setPaused(false); });
+bindClick('btn-close-month-report', () => {
+  state.monthStats = { month: (state.monthStats.month || 1) + 1, day: 1, dayTimer: 0, coins: 0, served: 0, fastServed: 0, lost: 0 };
+  document.getElementById('month-report-modal').classList.remove('open');
+  saveGame(); renderAll(); setPaused(false);
+});
 
 bindClick('dream-banner', e => { if (!e.target || e.target.id !== 'btn-dream-action') openDreamModal(); });
 bindClick('btn-close-dream', () => { document.getElementById('dream-modal').classList.remove('open'); setPaused(false); });
@@ -1450,4 +1377,3 @@ bindClick('btn-new-game', askNewGame);
 applyLanguage(currentLang);
 if (loadGame()) { renderAll(); openHomeScreen(true); } else { openHomeScreen(false); }
 requestAnimationFrame(gameLoop);
-
