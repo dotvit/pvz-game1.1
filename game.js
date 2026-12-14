@@ -854,15 +854,22 @@ async function openLeaderboardModal(inGame = false) {
       }
     } catch (e) {}
   }
-  rows.sort((a, b) => b.score - a.score);
+    rows.sort((a, b) => b.score - a.score);
   const medals = ['🥇', '🥈', '🥉'];
-  listEl.innerHTML = rows.slice(0, 10).map((r, i) =>
-    '<div class="stat-item-row" style="' + (r.isMe ? 'border:2px solid #16a34a;background:#dcfce7;' : '') + '">' +
-      '<span>' + (medals[i] || '#' + (i + 1)) + ' ' + r.name + '</span>' +
-      '<span>' + r.score.toLocaleString() + ' ' + UI_ICONS.coin + '</span>' +
-    '</div>'
-  ).join('');
+  const rankClasses = ['rank-1', 'rank-2', 'rank-3'];
+  listEl.innerHTML = rows.slice(0, 10).map((r, i) => {
+    const rCls = rankClasses[i] || 'rank-other';
+    const meCls = r.isMe ? ' is-me' : '';
+    return (
+      '<div class="lb-row ' + rCls + meCls + '">' +
+        '<div class="lb-rank-badge">' + (medals[i] || '#' + (i + 1)) + '</div>' +
+        '<div class="lb-player-name">' + r.name + '</div>' +
+        '<div class="lb-score-pill">' + r.score.toLocaleString() + ' ' + UI_ICONS.coin + '</div>' +
+      '</div>'
+    );
+  }).join('');
 }
+
 
 function getSupplierGiftCoins() {
   const powerVal = getCurrentPowerOrderValue(state.pvzLevel);
