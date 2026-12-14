@@ -146,13 +146,15 @@
     </div>
   </div>
 
-  <div id="leaderboard-modal" class="modal-overlay">
-    <div class="modal-box light-modal">
-      <div class="modal-header"><h2>🏆 Рейтинг миллионеров</h2><button id="btn-close-leaderboard" class="btn-close">✕</button></div>
-      <p style="font-size:11px;color:var(--text-muted);margin:0 0 10px;">Топ игроков по общей сумме заработанных монет</p>
-      <div id="leaderboard-list" class="stats-items-list"></div>
+    <div id="leaderboard-modal" class="modal-overlay">
+    <div class="modal-box shop-popup-box lb-popup-box">
+      <div class="shop-ribbon"><span id="lb-ribbon-title">🏆 Рейтинг миллионеров</span></div>
+      <button id="btn-close-leaderboard" class="shop-close-btn">✕</button>
+      <p id="lb-subtitle" class="lb-subtitle">Топ игроков по общей сумме заработанных монет</p>
+      <div id="leaderboard-list" class="lb-list-wrap"></div>
     </div>
   </div>
+
 
   <div id="gift-modal" class="modal-overlay">
     <div class="modal-box light-modal">
