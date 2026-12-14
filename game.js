@@ -1276,8 +1276,9 @@ function applyLanguage(lang) {
   setText('#btn-new-game', '🏠 На главную / Сменить мечту', '🏠 Home / Change Goal');
   setText('#stats-items-heading', 'ВЫДАНО ПО ТОВАРАМ', 'ITEMS DELIVERED');
   setText('#pause-hint-text', 'Игра на паузе. Таймеры остановлены, прогресс сохранён.', 'Game is paused. Timers are stopped, progress saved.');
-  setText('#leaderboard-modal h2', '🏆 Рейтинг миллионеров', '🏆 Top Earners');
-  setText('#leaderboard-modal p', 'Топ игроков по общей сумме заработанных монет', 'Top players by total coins earned');
+  setText('#lb-ribbon-title', '🏆 Рейтинг миллионеров', '🏆 Top Earners');
+  setText('#lb-subtitle', 'Топ игроков по общей сумме заработанных монет', 'Top players by total coins earned');
+
 
   const settingLabels = document.querySelectorAll('#settings-modal .setting-row label');
   if (settingLabels[0] && settingLabels[0].lastChild) settingLabels[0].lastChild.textContent = isEn ? ' 🎵 Background Music' : ' 🎵 Фоновая музыка';
