@@ -580,7 +580,7 @@ function spawnClient() {
   const hasTopOrderInQueue = state.clients.some(c => c && c.reqLvl === maxAllowed);
   const effectiveMax = (hasTopOrderInQueue && maxAllowed > 1) ? maxAllowed - 1 : maxAllowed;
   const hasPartnerInQueue = state.clients.some(c => c && c.isDreamPartner);
-  const isDreamPartner = !hasPartnerInQueue && Math.random() < 0.22;
+  const isDreamPartner = !hasPartnerInQueue && Math.random() < 0.10;
   const isVip = !isDreamPartner && state.pvzLevel >= 2 && !hasTopOrderInQueue && Math.random() < 0.18;
   let reqLvl = 1;
   if (isVip) {
@@ -1058,35 +1058,7 @@ function renderHeader() {
   if (now < state.boosts.droneUntil) bList.push('🤖:' + Math.ceil((state.boosts.droneUntil - now) / 1000) + 's');
   document.getElementById('boost-indicator').textContent = bList.join(' ');
 }
-function renderClients() {
-  const row = document.getElementById('clients-row');
-  row.innerHTML = '';
-  state.clients.forEach((client, idx) => {
-    const card = document.createElement('div');
-    card.dataset.clientIdx = idx;
-    if (!client) {
-      const safeLvl = Math.min(6, Math.max(1, state.pvzLevel || 1));
-      card.className = 'client-card';
-      card.innerHTML =
-        '<div class="client-portrait door-portrait">' +
-          '<img src="door_pvz_' + safeLvl + '.webp" alt="" class="door-waiting-img" onerror="this.onerror=null;this.src=\'door_pvz_1.webp\';" />' +
-        '</div>';
-      row.appendChild(card); return;
-    }
-    const hasItem = state.grid.some((cellObj, i) => i < state.unlockedCells && cellObj && !cellObj.isDreamBox && cellObj.lvl === client.reqLvl);
-    const pct = Math.max(0, (client.patience / client.maxPatience) * 100);
-    card.className = 'client-card' + (client.isVip ? ' vip' : '') + (client.isDreamPartner ? ' dream-partner' : '') + (hasItem ? ' ready' : '');
-    card.onpointerdown = e => { e.preventDefault(); if (!isPaused) fulfillClient(idx); };
-    card.innerHTML =
-      (client.isVip ? '<span class="vip-badge">VIP</span>' : '') +
-      (client.isDreamPartner ? '<span class="dream-partner-badge">' + getStoryConfig().icon + ' -15с</span>' : '') +
-      '<div class="client-portrait">' + renderAvatarHtml(client.avatar) + '</div>' +
-      '<div class="client-reward-corner">+' + getItemReward(client.reqLvl, client.isVip).toLocaleString() + ' ' + UI_ICONS.coin + '</div>' +
-      '<div class="client-want-corner">' + getItemSvgHtml(client.reqLvl, false) + '</div>' +
-      '<div class="patience-bar"><div class="patience-fill" id="patience-' + idx + '" style="width:' + pct + '%; background:' + (pct < 30 ? '#ef4444' : '#16a34a') + '"></div></div>';
-    row.appendChild(card);
-  });
-}
+function renderClients()
 function renderGrid() {
   const gridEl = document.getElementById('warehouse-grid');
   gridEl.innerHTML = '';
