@@ -1058,7 +1058,41 @@ function renderHeader() {
   if (now < state.boosts.droneUntil) bList.push('🤖:' + Math.ceil((state.boosts.droneUntil - now) / 1000) + 's');
   document.getElementById('boost-indicator').textContent = bList.join(' ');
 }
-function renderClients()
+const missingDoorImgs = new Set();
+
+function renderClients() {
+  const row = document.getElementById('clients-row');
+  row.innerHTML = '';
+  state.clients.forEach((client, idx) => {
+    const card = document.createElement('div');
+    card.dataset.clientIdx = idx;
+    if (!client) {
+      const safeLvl = Math.min(6, Math.max(1, state.pvzLevel || 1));
+      const targetFile = 'door_pvz_' + safeLvl + '.webp';
+      const finalSrc = missingDoorImgs.has(targetFile) ? 'door_pvz_1.webp' : targetFile;
+      card.className = 'client-card';
+      card.innerHTML =
+        '<div class="client-portrait door-portrait">' +
+          '<img src="' + finalSrc + '" alt="" class="door-waiting-img" onerror="missingDoorImgs.add(\'' + targetFile + '\');this.onerror=null;this.src=\'door_pvz_1.webp\';" />' +
+        '</div>';
+      row.appendChild(card); return;
+    }
+    const hasItem = state.grid.some((cellObj, i) => i < state.unlockedCells && cellObj && !cellObj.isDreamBox && cellObj.lvl === client.reqLvl);
+    const pct = Math.max(0, (client.patience / client.maxPatience) * 100);
+    const partnerBadgeText = state.dreamDelivering ? ' -15с' : ' +50% 💰';
+    card.className = 'client-card' + (client.isVip ? ' vip' : '') + (client.isDreamPartner ? ' dream-partner' : '') + (hasItem ? ' ready' : '');
+    card.onpointerdown = e => { e.preventDefault(); if (!isPaused) fulfillClient(idx); };
+    card.innerHTML =
+      (client.isVip ? '<span class="vip-badge">VIP</span>' : '') +
+      (client.isDreamPartner ? '<span class="dream-partner-badge">' + getStoryConfig().icon + partnerBadgeText + '</span>' : '') +
+      '<div class="client-portrait">' + renderAvatarHtml(client.avatar) + '</div>' +
+      '<div class="client-reward-corner">+' + getItemReward(client.reqLvl, client.isVip).toLocaleString() + ' ' + UI_ICONS.coin + '</div>' +
+      '<div class="client-want-corner">' + getItemSvgHtml(client.reqLvl, false) + '</div>' +
+      '<div class="patience-bar"><div class="patience-fill" id="patience-' + idx + '" style="width:' + pct + '%; background:' + (pct < 30 ? '#ef4444' : '#16a34a') + '"></div></div>';
+    row.appendChild(card);
+  });
+}
+
 function renderGrid() {
   const gridEl = document.getElementById('warehouse-grid');
   gridEl.innerHTML = '';
