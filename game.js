@@ -82,12 +82,14 @@ const ITEMS_CONFIG = [
 const PVZ_TIERS = [
   null,
   { lvl: 1, name: 'Гараж', nameEn: 'Garage', maxItemLvl: 2, bonus: 0, reqRep: 0, costCoins: 0 },
-  { lvl: 2, name: 'Подвал', nameEn: 'Basement', maxItemLvl: 3, bonus: 0.15, reqRep: 0, costCoins: 750 },
-  { lvl: 3, name: 'У метро', nameEn: 'Subway Hub', maxItemLvl: 4, bonus: 0.30, reqRep: 0, costCoins: 5500 },
-  { lvl: 4, name: 'Точка в ЖК', nameEn: 'City Point', maxItemLvl: 5, bonus: 0.50, reqRep: 0, costCoins: 38000 },
-  { lvl: 5, name: 'Флагман ТЦ', nameEn: 'Mall Flagship', maxItemLvl: 6, bonus: 0.75, reqRep: 0, costCoins: 240000 },
-  { lvl: 6, name: 'Мега-хаб', nameEn: 'Mega Hub', maxItemLvl: 8, bonus: 1.10, reqRep: 0, costCoins: 1400000 }
+  { lvl: 2, name: 'Подвал', nameEn: 'Basement', maxItemLvl: 3, bonus: 0.15, reqRep: 0, costCoins: 2400 },
+  { lvl: 3, name: 'У метро', nameEn: 'Subway Hub', maxItemLvl: 4, bonus: 0.30, reqRep: 0, costCoins: 16500 },
+  { lvl: 4, name: 'Точка в ЖК', nameEn: 'City Point', maxItemLvl: 5, bonus: 0.50, reqRep: 0, costCoins: 95000 },
+  { lvl: 5, name: 'Флагман ТЦ', nameEn: 'Mall Flagship', maxItemLvl: 6, bonus: 0.75, reqRep: 0, costCoins: 480000 },
+  { lvl: 6, name: 'Мега-хаб', nameEn: 'Mega Hub', maxItemLvl: 8, bonus: 1.10, reqRep: 0, costCoins: 2200000 }
 ];
+
+
 const PVZ_STORIES = {
   1: { img: 'story_pvz_1.webp', chapterRu: 'ГЛАВА 1 • СТАРЫЙ ГАРАЖ', chapterEn: 'CHAPTER 1 • OLD GARAGE', slides: [
     { speakerRu: 'Степаныч (наставник)', speakerEn: 'Stepanich (Mentor)', textRu: 'Ну что, племяш, принимай хозяйство! Гараж старенький, зато аренда копейки. Объединяй посылки и выдавай людям без задержек!', textEn: 'Welcome aboard, kid! The garage is old, but rent is cheap. Merge parcels and serve customers fast!' },
@@ -472,8 +474,8 @@ function handleDreamButtonClick() {
   if (state.dreamStage >= story.stages.length) return;
   if (state.dreamDelivering) {
     showRewardedAd(() => {
-      state.dreamTimeLeft = Math.max(0, state.dreamTimeLeft - 60);
-      showToast(t('⚡ Доставка ускорена на 60 сек!', '⚡ Delivery sped up by 60s!'));
+      state.dreamTimeLeft = Math.max(0, state.dreamTimeLeft - 90);
+      showToast(t('⚡ Доставка ускорена на 90 сек!', '⚡ Delivery sped up by 90s!'));
       if (state.dreamTimeLeft <= 0) completeDreamDelivery();
       renderDreamModal(); renderAll();
     });
@@ -483,10 +485,12 @@ function handleDreamButtonClick() {
   if (state.coins < stage.cost) { showToast(t('Нужно монет: ', 'Need coins: ') + stage.cost.toLocaleString() + ' 💰'); return; }
   audioEngine.sfxCoin();
   state.coins -= stage.cost;
-  state.dreamDelivering = true; state.dreamTotalTime = stage.waitSec; state.dreamTimeLeft = stage.waitSec;
-  showToast(t('🚚 Этап оплачен! Доставка ', '🚚 Ordered! Delivery ') + stage.waitSec + 's');
+  const fullWait = stage.waitSec * 3;
+  state.dreamDelivering = true; state.dreamTotalTime = fullWait; state.dreamTimeLeft = fullWait;
+  showToast(t('🚚 Этап оплачен! Доставка ', '🚚 Ordered! Delivery ') + fullWait + 's');
   saveGame(); renderDreamModal(); renderAll();
 }
+
 
 function completeDreamDelivery() {
   const story = getStoryConfig(), stage = story.stages[state.dreamStage];
@@ -702,8 +706,8 @@ function fulfillClient(slotIdx, preferredItemIdx = null) {
   if (client.isVip) { state.stats.vipServed++; advanceQuest('vip', 1); showToast(t('👑 VIP-заказ выполнен! +', '👑 VIP Order done! +') + reward.toLocaleString() + ' 💰'); }
   if (client.isDreamPartner) {
     if (state.dreamDelivering) {
-      state.dreamTimeLeft = Math.max(0, state.dreamTimeLeft - 15);
-      showToast(t('⚡ Подрядчик ускорил Мечту на -15с!', '⚡ Partner sped up Dream by -15s!'));
+      state.dreamTimeLeft = Math.max(0, state.dreamTimeLeft - 90);
+      showToast(t('⚡ Подрядчик ускорил Мечту на -90с!', '⚡ Partner sped up Dream by -15s!'));
       if (state.dreamTimeLeft <= 0) completeDreamDelivery();
     } else {
       const partnerBonus = Math.round(reward * 0.5);
@@ -983,7 +987,7 @@ function renderDreamModal() {
     document.getElementById('dream-step-badge').textContent = t('ЭТАП ', 'STAGE ') + (state.dreamStage + 1) + t(' ИЗ 12', ' OF 12');
     document.getElementById('dream-step-name').textContent = stageTitle(stage);
     document.getElementById('dream-step-bonus').textContent = t('Бонус: +', 'Bonus: +') + Math.round(stage.bonus * 100) + '%';
-    if (state.dreamDelivering) { btn.disabled = false; btn.textContent = '📺 -60s (' + Math.ceil(state.dreamTimeLeft) + 's)'; }
+    if (state.dreamDelivering) { btn.disabled = false; btn.textContent = '📺 -90s (' + Math.ceil(state.dreamTimeLeft) + 's)'; }
     else { btn.disabled = state.coins < stage.cost; btn.innerHTML = stage.cost.toLocaleString() + ' ' + UI_ICONS.coin; }
   }
 }
