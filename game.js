@@ -29,7 +29,6 @@ let ysdk = null, player = null, lb = null;
     }
   } catch (e) {}
 })();
-
 function submitScoreToLeaderboard() {
   if (lb && typeof lb.setLeaderboardScore === 'function') {
     try { lb.setLeaderboardScore('pvz_richest_players', Math.floor(state.stats.totalCoinsEarned || 0)); } catch (e) {}
@@ -53,11 +52,15 @@ const AVATARS = [
 const VIP_AVATARS = [
   { img: 'avatar_vip.webp', emoji: '👑' }, { img: 'avatar_vip_2.webp', emoji: '🕶️' }
 ];
+const DREAM_PARTNERS = {
+  car: { img: 'avatar_dream_car.webp', boxImg: 'dream_box_car.webp', emoji: '🧑‍🔧', boxEmoji: '🧰' },
+  flat: { img: 'avatar_dream_flat.webp', boxImg: 'dream_box_flat.webp', emoji: '👩‍🎨', boxEmoji: '🔑' },
+  estate: { img: 'avatar_dream_estate.webp', boxImg: 'dream_box_estate.webp', emoji: '👷', boxEmoji: '🏡' }
+};
 
 [...AVATARS, ...VIP_AVATARS].forEach(a => { if (a && a.img) { const img = new Image(); img.src = a.img; } });
+Object.values(DREAM_PARTNERS).forEach(p => { const i1 = new Image(); i1.src = p.img; const i2 = new Image(); i2.src = p.boxImg; });
 for (let i = 1; i <= 8; i++) { const img = new Image(); img.src = 'item_' + i + '.webp'; }
-for (let d = 1; d <= 6; d++) { const img = new Image(); img.src = 'door_pvz_' + d + '.webp'; }
-
 function renderAvatarHtml(avatarData) {
   if (!avatarData) return '🧑';
   if (typeof avatarData === 'string') return avatarData;
@@ -75,6 +78,7 @@ const ITEMS_CONFIG = [
   { lvl: 7, name: 'Игровой ПК', nameEn: 'Gaming PC', basePrice: 2350, xp: 150, patience: 165 },
   { lvl: 8, name: 'Кинотеатр', nameEn: 'Home Cinema', basePrice: 6200, xp: 320, patience: 230 }
 ];
+
 const PVZ_TIERS = [
   null,
   { lvl: 1, name: 'Гараж', nameEn: 'Garage', maxItemLvl: 2, bonus: 0, reqRep: 0, costCoins: 0 },
@@ -84,7 +88,6 @@ const PVZ_TIERS = [
   { lvl: 5, name: 'Флагман ТЦ', nameEn: 'Mall Flagship', maxItemLvl: 6, bonus: 0.75, reqRep: 0, costCoins: 240000 },
   { lvl: 6, name: 'Мега-хаб', nameEn: 'Mega Hub', maxItemLvl: 8, bonus: 1.10, reqRep: 0, costCoins: 1400000 }
 ];
-
 const PVZ_STORIES = {
   1: { img: 'story_pvz_1.webp', chapterRu: 'ГЛАВА 1 • СТАРЫЙ ГАРАЖ', chapterEn: 'CHAPTER 1 • OLD GARAGE', slides: [
     { speakerRu: 'Степаныч (наставник)', speakerEn: 'Stepanich (Mentor)', textRu: 'Ну что, племяш, принимай хозяйство! Гараж старенький, зато аренда копейки. Объединяй посылки и выдавай людям без задержек!', textEn: 'Welcome aboard, kid! The garage is old, but rent is cheap. Merge parcels and serve customers fast!' },
@@ -106,7 +109,6 @@ const PVZ_STORIES = {
     { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'От старого гаража до главного логистического центра страны! Весь каталог открыт — ты настоящий магнат ПВЗ!', textEn: 'From an old garage to the country’s premier logistics hub! The entire catalog is unlocked — you are a true tycoon!' }
   ]}
 };
-
 const STORIES = {
   car: { id: 'car', name: 'Ретро-машина мечты', nameEn: 'Dream Retro Car', icon: '🚗', stages: [
     { title: '1. Купить кузов под восстановление', titleEn: '1. Buy Classic Body Shell', cost: 400, waitSec: 15, bonus: 0.08 },
@@ -135,7 +137,8 @@ const STORIES = {
     { title: '10. Гардеробная и спальня', titleEn: '10. Master Bedroom Suite', cost: 510000, waitSec: 150, bonus: 1.40 },
     { title: '11. Лаунж-зона на балконе', titleEn: '11. Balcony Lounge Zone', cost: 980000, waitSec: 170, bonus: 1.70 },
     { title: '12. Новоселье с видом на город!', titleEn: '12. City View Housewarming!', cost: 1900000, waitSec: 200, bonus: 2.20 }
-  ]},
+  ]}
+  ,
   estate: { id: 'estate', name: 'Загородная усадьба', nameEn: 'Country Estate', icon: '🏡', stages: [
     { title: '1. Участок 15 соток у леса', titleEn: '1. Forest Edge Land Plot', cost: 400, waitSec: 15, bonus: 0.08 },
     { title: '2. Скважина и монолитный фундамент', titleEn: '2. Water Well & Foundation', cost: 1100, waitSec: 25, bonus: 0.16 },
@@ -151,6 +154,7 @@ const STORIES = {
     { title: '12. Семейный уикенд в усадьбе!', titleEn: '12. Grand Family Weekend!', cost: 1900000, waitSec: 200, bonus: 2.20 }
   ]}
 };
+
 const UPG_I18N = {
   speed: { ru: 'Скорость ленты', en: 'Belt Speed', img: 'upg_speed.webp', emoji: '⚡' },
   cells: { ru: 'Расширить склад', en: 'Expand Grid', img: 'upg_cells.webp', emoji: '📦' },
@@ -158,20 +162,14 @@ const UPG_I18N = {
   scanner: { ru: 'Авто-сканер', en: 'Auto-Scanner', img: 'upg_scanner.webp', emoji: '🤖' },
   offline: { ru: 'Оффлайн-доход', en: 'Offline Income', img: 'upg_offline.webp', emoji: '⏳' }
 };
-
 function getCurrentPowerOrderValue(pvzLvl = 1) {
   const maxAllowed = getMaxAllowedItemLvl(pvzLvl);
   const base = ITEMS_CONFIG[maxAllowed].basePrice;
   const pvzBonus = 1 + ((PVZ_TIERS[Math.min(PVZ_TIERS.length - 1, pvzLvl)] || {}).bonus || 0);
-  let dreamBonus = 1;
-  let marginLvl = 1;
+  let dreamBonus = 1, marginLvl = 1;
   try {
-    if (state && state.dreamStage > 0) {
-      dreamBonus = 1 + (STORIES[state.storyId] || STORIES.car).stages[Math.min(11, state.dreamStage - 1)].bonus;
-    }
-    if (state && state.upgrades && state.upgrades.margin) {
-      marginLvl = state.upgrades.margin.lvl;
-    }
+    if (state && state.dreamStage > 0) dreamBonus = 1 + (STORIES[state.storyId] || STORIES.car).stages[Math.min(11, state.dreamStage - 1)].bonus;
+    if (state && state.upgrades && state.upgrades.margin) marginLvl = state.upgrades.margin.lvl;
   } catch (e) {}
   const marginMult = (1 + (marginLvl - 1) * 0.18) * Math.pow(1.45, Math.floor((marginLvl - 1) / 10));
   return Math.round(base * pvzBonus * dreamBonus * marginMult);
@@ -180,7 +178,6 @@ function getCurrentPowerOrderValue(pvzLvl = 1) {
 function generateQuest(questNumber = 1, pvzLvl = 1) {
   const maxAllowed = getMaxAllowedItemLvl(pvzLvl);
   const powerVal = getCurrentPowerOrderValue(pvzLvl);
-
   const types = ['serve_any', 'merge', 'serve_item'];
   if (questNumber >= 3 && pvzLvl >= 2) types.push('vip');
   const type = types[(questNumber - 1) % types.length];
@@ -242,7 +239,6 @@ const audioEngine = {
     }, 450);
   }
 };
-
 function getItemSvgHtml(lvl, isMini = false) {
   const wrapCls = isMini ? 'svg-mini-wrap' : 'svg-item-wrap';
   const emojis = ['', '✉️', '📦', '🫖', '🖥️', '📱', '🛴', '🎮', '🎬'];
@@ -250,42 +246,33 @@ function getItemSvgHtml(lvl, isMini = false) {
 }
 
 function getDreamVisualSvg(storyId, stageIndex) {
-  const maxStages = 12;
-  const currentLvl = Math.min(maxStages, Math.max(1, stageIndex));
+  const maxStages = 12, currentLvl = Math.min(maxStages, Math.max(1, stageIndex));
   let layersHtml = '<img src="' + storyId + '_1.webp" alt="" class="dream-layer-img" onerror="this.style.display=\'none\'" />';
-  for (let i = 2; i <= currentLvl; i++) {
-    layersHtml += '<img src="' + storyId + '_' + i + '.webp" alt="" class="dream-layer-img" onerror="this.style.display=\'none\'" />';
-  }
+  for (let i = 2; i <= currentLvl; i++) layersHtml += '<img src="' + storyId + '_' + i + '.webp" alt="" class="dream-layer-img" onerror="this.style.display=\'none\'" />';
   let dotsHtml = '<div class="dream-dots-bar">';
   for (let d = 0; d < maxStages; d++) {
     const cls = d < stageIndex ? 'dream-dot done' : (d === stageIndex ? 'dream-dot current' : 'dream-dot');
     dotsHtml += '<span class="' + cls + '"></span>';
   }
-  dotsHtml += '</div>';
-  return '<div class="dream-layered-scene">' + layersHtml + dotsHtml + '</div>';
+  return '<div class="dream-layered-scene">' + layersHtml + dotsHtml + '</div></div>';
 }
 
 const defaultState = (storyId = null, nickname = '') => ({
   nickname, storyId, coins: 50, rep: 0, rating: 4.80, pvzLevel: 1, unlockedCells: 8,
   monthStats: { month: 1, day: 1, dayTimer: 0, coins: 0, served: 0, fastServed: 0, lost: 0 },
-  scannerEnabled: true,
-  grid: Array(16).fill(null), selectedIdx: null, clients: [null, null, null],
+  scannerEnabled: true, grid: Array(16).fill(null), selectedIdx: null, clients: [null, null, null],
   conveyorTimer: 0, comboEnergy: 0, scannerCooldown: 0, droneCooldown: 0,
   lastInterstitialTime: 0, lastSeenTime: Date.now(), nextGiftTime: Date.now() + 180000,
   dreamStage: 0, dreamDelivering: false, dreamTimeLeft: 0, dreamTotalTime: 0,
-  quest: generateQuest(1, 1),
-  boosts: { x2Until: 0, droneUntil: 0 },
+  quest: generateQuest(1, 1), boosts: { x2Until: 0, droneUntil: 0 },
   upgrades: {
-    speed: { name: 'Скорость ленты', lvl: 1, max: 50, baseCost: 65 },
-    cells: { name: 'Расширить склад', lvl: 0, max: 8, baseCost: 250 },
-    margin: { name: 'Чаевые', lvl: 1, max: 50, baseCost: 120 },
-    scanner: { name: 'Авто-сканер', lvl: 0, max: 40, baseCost: 600 },
+    speed: { name: 'Скорость ленты', lvl: 1, max: 50, baseCost: 65 }, cells: { name: 'Расширить склад', lvl: 0, max: 8, baseCost: 250 },
+    margin: { name: 'Чаевые', lvl: 1, max: 50, baseCost: 120 }, scanner: { name: 'Авто-сканер', lvl: 0, max: 40, baseCost: 600 },
     offline: { name: 'Оффлайн-доход', lvl: 0, max: 30, baseCost: 350 }
   },
   settings: { musicEnabled: true, musicVolume: 50, sfxEnabled: true, sfxVolume: 80 },
   stats: { playTimeSec: 0, totalCoinsEarned: 50, totalServed: 0, vipServed: 0, totalMerges: 0, questsCompleted: 0, itemsDelivered: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 } }
 });
-
 let state = defaultState(null, '');
 let isPaused = true;
 
@@ -302,6 +289,7 @@ function itemName(cfg) { return currentLang === 'en' ? (cfg.nameEn || cfg.name) 
 function tierName(tier) { return currentLang === 'en' ? (tier.nameEn || tier.name) : tier.name; }
 function storyName(st) { return currentLang === 'en' ? (st.nameEn || st.name) : st.name; }
 function stageTitle(stg) { return currentLang === 'en' ? (stg.titleEn || stg.title) : stg.title; }
+
 let activeStory = null, activeSlideIdx = 0;
 
 function renderStorySlide() {
@@ -313,7 +301,6 @@ function renderStorySlide() {
   const txtEl = document.getElementById('story-dialog-text');
   const dotsEl = document.getElementById('story-comic-dots');
   const nextBtn = document.getElementById('btn-story-next');
-
   if (imgEl) imgEl.src = activeStory.img;
   if (badgeEl) badgeEl.textContent = currentLang === 'en' ? activeStory.chapterEn : activeStory.chapterRu;
   if (spkEl) spkEl.textContent = currentLang === 'en' ? slide.speakerEn : slide.speakerRu;
@@ -322,9 +309,7 @@ function renderStorySlide() {
     const isLast = activeSlideIdx >= activeStory.slides.length - 1;
     nextBtn.textContent = isLast ? t('В работу! 🚀', 'Let’s Work! 🚀') : t('Далее ▶', 'Next ▶');
   }
-  if (dotsEl) {
-    dotsEl.innerHTML = activeStory.slides.map((_, idx) => '<span class="story-dot' + (idx === activeSlideIdx ? ' active' : '') + '"></span>').join('');
-  }
+  if (dotsEl) dotsEl.innerHTML = activeStory.slides.map((_, idx) => '<span class="story-dot' + (idx === activeSlideIdx ? ' active' : '') + '"></span>').join('');
 }
 
 function playPvzStory(pvzLvl) {
@@ -356,15 +341,11 @@ function validateNickname(raw) {
   if (!/^[a-zA-Zа-яА-ЯёЁ0-9_-]+$/.test(nick)) return { ok: false, msg: t('Только буквы, цифры, _ и -', 'Letters, digits, _ and - only') };
   return { ok: true, nick };
 }
-
 function advanceQuest(type, amount = 1, itemLvl = null) {
   const q = state.quest;
   if (!q || q.progress >= q.target) return;
   let matched = false;
-  if (q.type === type) {
-    if (type === 'serve_item') matched = (q.reqLvl === itemLvl);
-    else matched = true;
-  }
+  if (q.type === type) matched = (type === 'serve_item') ? (q.reqLvl === itemLvl) : true;
   if (matched) {
     q.progress = Math.min(q.target, q.progress + amount);
     if (q.progress >= q.target) showToast(t('🎯 Контракт выполнен! Забери награду!', '🎯 Contract done! Claim reward!'));
@@ -398,8 +379,7 @@ function loadGame() {
 function setPaused(paused) { isPaused = paused; if (paused) saveGame(); }
 function renderInlineStats() {
   const s = state.stats, story = getStoryConfig();
-  const sumEl = document.getElementById('stats-summary');
-  const listEl = document.getElementById('stats-items-list');
+  const sumEl = document.getElementById('stats-summary'), listEl = document.getElementById('stats-items-list');
   if (!sumEl || !listEl) return;
 
   sumEl.innerHTML =
@@ -428,12 +408,8 @@ function openSettingsModal(inGame = false) {
   document.getElementById('rng-music').value = state.settings.musicVolume;
   document.getElementById('chk-sfx').checked = state.settings.sfxEnabled;
   document.getElementById('rng-sfx').value = state.settings.sfxVolume;
-
-  const hintEl = document.getElementById('pause-hint-text');
-  const actionsEl = document.getElementById('ingame-settings-actions');
-  const statsSec = document.getElementById('inline-stats-section');
-  const titleEl = document.getElementById('settings-modal-title');
-
+  const hintEl = document.getElementById('pause-hint-text'), actionsEl = document.getElementById('ingame-settings-actions');
+  const statsSec = document.getElementById('inline-stats-section'), titleEl = document.getElementById('settings-modal-title');
   if (titleEl) titleEl.textContent = inGame ? t('⚙️ Настройки и Статистика', '⚙️ Settings & Stats') : t('⚙️ Настройки звука', '⚙️ Sound Settings');
   if (hintEl) hintEl.style.display = inGame ? 'block' : 'none';
   if (actionsEl) actionsEl.style.display = inGame ? 'flex' : 'none';
@@ -470,7 +446,6 @@ function showRewardedAd(onReward) {
     });
   } else { onReward(); saveGame(); }
 }
-
 function tryShowInterstitial() {
   const now = Date.now();
   if (now - state.lastInterstitialTime < 150000) return;
@@ -491,6 +466,7 @@ function buyNextPvzLevel() {
   tryShowInterstitial(); saveGame(); renderAll();
   playPvzStory(state.pvzLevel);
 }
+
 function handleDreamButtonClick() {
   const story = getStoryConfig();
   if (state.dreamStage >= story.stages.length) return;
@@ -527,8 +503,7 @@ function getUpgradeCost(key) {
   const lvl = (key === 'scanner' || key === 'offline') ? u.lvl + 1 : u.lvl;
   const rates = { speed: 1.32, cells: 1.85, margin: 1.34, scanner: 1.36, offline: 1.33 };
   const bases = { speed: 65, cells: 250, margin: 120, scanner: 600, offline: 350 };
-  const rate = rates[key] || 1.32;
-  const base = bases[key] || u.baseCost;
+  const rate = rates[key] || 1.32, base = bases[key] || u.baseCost;
   const tierJump = Math.pow(1.45, Math.floor((lvl - 1) / 10));
   return Math.floor(base * Math.pow(rate, lvl - 1) * tierJump);
 }
@@ -541,8 +516,7 @@ function getScannerMaxItemLvl() {
 function getMarginMultiplier() { const lvl = state.upgrades.margin.lvl; return (1 + (lvl - 1) * 0.18) * Math.pow(1.45, Math.floor((lvl - 1) / 10)); }
 function getOfflineCoinsPerMin() {
   const offLvl = state.upgrades.offline ? state.upgrades.offline.lvl : 0;
-  if (offLvl <= 0) return 0;
-  return Math.round(offLvl * 18 * Math.pow(1.06, offLvl - 1) * (1 + getCurrentPvzTier().bonus) * (1 + getDreamBonus()));
+  return offLvl <= 0 ? 0 : Math.round(offLvl * 18 * Math.pow(1.06, offLvl - 1) * (1 + getCurrentPvzTier().bonus) * (1 + getDreamBonus()));
 }
 function collectOfflineEarnings() {
   if (!state.storyId || !state.lastSeenTime) return;
@@ -578,17 +552,23 @@ function claimQuestReward() {
   state.quest = generateQuest(q.num + 1, state.pvzLevel);
   saveGame(); renderAll();
 }
-
 function spawnBox() {
   const emptyIndices = [];
   for (let i = 0; i < state.unlockedCells; i++) if (state.grid[i] === null) emptyIndices.push(i);
   if (emptyIndices.length === 0) return false;
   const targetIdx = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
   const maxAllowed = getMaxAllowedItemLvl(state.pvzLevel);
-  const spawnLvl = (state.pvzLevel >= 3 && maxAllowed >= 2 && Math.random() < 0.25) ? 2 : 1;
-  const isGolden = Math.random() < 0.18;
-  state.grid[targetIdx] = { lvl: spawnLvl, goldenUntil: isGolden ? Date.now() + 10000 : 0 };
-  if (isGolden) showToast(t('🎁 Золотая посылка! Объедини за 10с', '🎁 Golden box! Merge within 10s'));
+  const isDreamBox = state.dreamDelivering && Math.random() < 0.24;
+
+  if (isDreamBox) {
+    state.grid[targetIdx] = { lvl: 1, isDreamBox: true, goldenUntil: 0 };
+    showToast(t('📦 Пришла спец-посылка для Мечты! Объедини 2 шт.', '📦 Dream parcel arrived! Merge 2 pcs'));
+  } else {
+    const spawnLvl = (state.pvzLevel >= 3 && maxAllowed >= 2 && Math.random() < 0.25) ? 2 : 1;
+    const isGolden = Math.random() < 0.18;
+    state.grid[targetIdx] = { lvl: spawnLvl, goldenUntil: isGolden ? Date.now() + 10000 : 0 };
+    if (isGolden) showToast(t('🎁 Золотая посылка! Объедини за 10с', '🎁 Golden box! Merge within 10s'));
+  }
   if (!dragState.active) { renderGrid(); renderClients(); }
   return true;
 }
@@ -599,10 +579,10 @@ function spawnClient() {
   const maxAllowed = getMaxAllowedItemLvl(state.pvzLevel);
   const hasTopOrderInQueue = state.clients.some(c => c && c.reqLvl === maxAllowed);
   const effectiveMax = (hasTopOrderInQueue && maxAllowed > 1) ? maxAllowed - 1 : maxAllowed;
-
-  const isVip = state.pvzLevel >= 2 && !hasTopOrderInQueue && Math.random() < 0.20;
+  const hasPartnerInQueue = state.clients.some(c => c && c.isDreamPartner);
+  const isDreamPartner = !hasPartnerInQueue && Math.random() < 0.22;
+  const isVip = !isDreamPartner && state.pvzLevel >= 2 && !hasTopOrderInQueue && Math.random() < 0.18;
   let reqLvl = 1;
-
   if (isVip) {
     const minVipLvl = Math.max(2, maxAllowed - 1);
     reqLvl = minVipLvl + Math.floor(Math.random() * (maxAllowed - minVipLvl + 1));
@@ -623,34 +603,35 @@ function spawnClient() {
 
   const cfg = ITEMS_CONFIG[reqLvl];
   const patience = isVip ? Math.round(cfg.patience * 0.8) : cfg.patience;
-  const activeImgs = state.clients.filter(Boolean).map(c => c.avatar && c.avatar.img);
-  const pool = isVip ? VIP_AVATARS : AVATARS;
-  const available = pool.filter(a => !activeImgs.includes(a.img));
-  const finalPool = available.length > 0 ? available : pool;
-  const chosenAvatar = finalPool[Math.floor(Math.random() * finalPool.length)];
-
-  state.clients[slot] = { avatar: chosenAvatar, reqLvl, isVip, maxPatience: patience, patience };
-  if (isVip) audioEngine.sfxVip();
+  const partnerCfg = DREAM_PARTNERS[state.storyId] || DREAM_PARTNERS.car;
+  let chosenAvatar;
+  if (isDreamPartner) {
+    chosenAvatar = { img: partnerCfg.img, emoji: partnerCfg.emoji };
+  } else {
+    const activeImgs = state.clients.filter(Boolean).map(c => c.avatar && c.avatar.img);
+    const pool = isVip ? VIP_AVATARS : AVATARS;
+    const available = pool.filter(a => !activeImgs.includes(a.img));
+    const finalPool = available.length > 0 ? available : pool;
+    chosenAvatar = finalPool[Math.floor(Math.random() * finalPool.length)];
+  }
+  state.clients[slot] = { avatar: chosenAvatar, reqLvl, isVip, isDreamPartner, maxPatience: patience, patience };
+  if (isVip || isDreamPartner) audioEngine.sfxVip();
   renderClients();
 }
 function flyCoinsToWallet(startX, startY, count = 4, onArrive = null) {
   const walletEl = document.querySelector('.coin-pill-icon') || document.getElementById('coins-val');
   if (!walletEl) { if (onArrive) onArrive(); return; }
   const wRect = walletEl.getBoundingClientRect();
-  const targetX = wRect.left + wRect.width / 2;
-  const targetY = wRect.top + wRect.height / 2;
+  const targetX = wRect.left + wRect.width / 2, targetY = wRect.top + wRect.height / 2;
 
   for (let i = 0; i < count; i++) {
     setTimeout(() => {
       const coin = document.createElement('div');
       coin.className = 'flying-coin-orb';
       coin.innerHTML = UI_ICONS.coin;
-      const spreadX = (Math.random() - 0.5) * 34;
-      const spreadY = (Math.random() - 0.5) * 24;
-      coin.style.left = (startX + spreadX) + 'px';
-      coin.style.top = (startY + spreadY) + 'px';
+      coin.style.left = (startX + (Math.random() - 0.5) * 34) + 'px';
+      coin.style.top = (startY + (Math.random() - 0.5) * 24) + 'px';
       document.body.appendChild(coin);
-
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           coin.style.left = targetX + 'px';
@@ -658,11 +639,7 @@ function flyCoinsToWallet(startX, startY, count = 4, onArrive = null) {
           coin.style.transform = 'translate(-50%, -50%) scale(0.65)';
         });
       });
-
-      setTimeout(() => {
-        coin.remove();
-        if (i === 0 && onArrive) onArrive();
-      }, 480);
+      setTimeout(() => { coin.remove(); if (i === 0 && onArrive) onArrive(); }, 480);
     }, i * 65);
   }
 }
@@ -694,28 +671,21 @@ function animateItemFlight(fromCellIdx, toClientIdx, itemLvl, rewardAmount) {
     coinPop.textContent = '+' + rewardAmount.toLocaleString() + ' 💰';
     document.body.appendChild(coinPop);
     setTimeout(() => coinPop.remove(), 750);
-
     flyCoinsToWallet(endX, endY, 4);
   }, 340);
 }
 
-
 function fulfillClient(slotIdx, preferredItemIdx = null) {
   const client = state.clients[slotIdx];
   if (!client) return false;
-  let itemIdx = (preferredItemIdx !== null && preferredItemIdx < state.unlockedCells && state.grid[preferredItemIdx] && state.grid[preferredItemIdx].lvl === client.reqLvl)
-    ? preferredItemIdx : state.grid.findIndex((cellObj, i) => i < state.unlockedCells && cellObj && cellObj.lvl === client.reqLvl);
+  let itemIdx = (preferredItemIdx !== null && preferredItemIdx < state.unlockedCells && state.grid[preferredItemIdx] && !state.grid[preferredItemIdx].isDreamBox && state.grid[preferredItemIdx].lvl === client.reqLvl)
+    ? preferredItemIdx : state.grid.findIndex((cellObj, i) => i < state.unlockedCells && cellObj && !cellObj.isDreamBox && cellObj.lvl === client.reqLvl);
   if (itemIdx === -1) { showToast(t('Нужен товар: ', 'Need item: ') + itemName(ITEMS_CONFIG[client.reqLvl])); return false; }
 
   const reward = getItemReward(client.reqLvl, client.isVip);
   const speedRatio = client.patience / client.maxPatience;
-  let ratingDelta = 0;
-  if (speedRatio >= 0.65) {
-    ratingDelta = client.isVip ? 0.04 : 0.02;
-    state.monthStats.fastServed++;
-  } else if (speedRatio >= 0.25) {
-    ratingDelta = client.isVip ? 0.02 : 0.01;
-  }
+  let ratingDelta = speedRatio >= 0.65 ? (client.isVip ? 0.04 : 0.02) : (speedRatio >= 0.25 ? (client.isVip ? 0.02 : 0.01) : 0);
+  if (speedRatio >= 0.65) state.monthStats.fastServed++;
   state.rating = Math.min(5.0, Math.max(1.0, +(state.rating + ratingDelta).toFixed(2)));
   state.monthStats.coins += reward;
   state.monthStats.served++;
@@ -730,11 +700,21 @@ function fulfillClient(slotIdx, preferredItemIdx = null) {
   state.stats.itemsDelivered[client.reqLvl] = (state.stats.itemsDelivered[client.reqLvl] || 0) + 1;
   advanceQuest('serve_any', 1); advanceQuest('serve_item', 1, client.reqLvl);
   if (client.isVip) { state.stats.vipServed++; advanceQuest('vip', 1); showToast(t('👑 VIP-заказ выполнен! +', '👑 VIP Order done! +') + reward.toLocaleString() + ' 💰'); }
+  if (client.isDreamPartner) {
+    if (state.dreamDelivering) {
+      state.dreamTimeLeft = Math.max(0, state.dreamTimeLeft - 15);
+      showToast(t('⚡ Подрядчик ускорил Мечту на -15с!', '⚡ Partner sped up Dream by -15s!'));
+      if (state.dreamTimeLeft <= 0) completeDreamDelivery();
+    } else {
+      const partnerBonus = Math.round(reward * 0.5);
+      state.coins += partnerBonus; state.stats.totalCoinsEarned += partnerBonus; state.monthStats.coins += partnerBonus;
+      showToast(t('🤝 Бонус от подрядчика: +', '🤝 Partner bonus: +') + partnerBonus.toLocaleString() + ' 💰');
+    }
+  }
   state.clients[slotIdx] = null;
   submitScoreToLeaderboard(); saveGame(); renderAll();
   return true;
 }
-
 function moveOrMerge(fromIdx, toIdx) {
   if (fromIdx === toIdx || toIdx >= state.unlockedCells || fromIdx >= state.unlockedCells) return;
   const fromObj = state.grid[fromIdx], toObj = state.grid[toIdx];
@@ -743,6 +723,15 @@ function moveOrMerge(fromIdx, toIdx) {
 
   if (toObj === null) {
     state.grid[toIdx] = fromObj; state.grid[fromIdx] = null;
+  } else if (Boolean(fromObj.isDreamBox) !== Boolean(toObj.isDreamBox)) {
+    state.grid[toIdx] = fromObj; state.grid[fromIdx] = toObj;
+  } else if (fromObj.isDreamBox && toObj.isDreamBox && fromObj.lvl === toObj.lvl) {
+    if (fromObj.lvl >= 2) { state.selectedIdx = null; renderGrid(); return; }
+    audioEngine.sfxVip();
+    state.grid[toIdx] = { lvl: 2, isDreamBox: true, goldenUntil: 0, justMerged: true };
+    state.grid[fromIdx] = null;
+    state.stats.totalMerges++;
+    showToast(t('✨ Комплект для Мечты готов! Нажми, чтобы отправить!', '✨ Dream kit ready! Tap to send!'));
   } else if (fromObj.lvl === toObj.lvl) {
     if (fromObj.lvl >= maxAllowed) {
       const nextTier = getNextPvzTier();
@@ -758,21 +747,34 @@ function moveOrMerge(fromIdx, toIdx) {
       state.coins += bonus; state.stats.totalCoinsEarned += bonus; state.monthStats.coins += bonus;
       showToast(t('⚡ Золотой бонус! +', '⚡ Golden bonus! +') + bonus + ' 💰');
     }
-  } else {
-    state.grid[toIdx] = fromObj; state.grid[fromIdx] = toObj;
-  }
+  } else { state.grid[toIdx] = fromObj; state.grid[fromIdx] = toObj; }
   state.selectedIdx = null; saveGame(); renderAll();
 }
-
 function handleCellClick(idx) {
   if (idx >= state.unlockedCells) return;
   const cellObj = state.grid[idx];
 
-  if (state.selectedIdx === null && cellObj) {
+  if (state.selectedIdx === null && cellObj && cellObj.isDreamBox && cellObj.lvl >= 2) {
+    audioEngine.sfxVip();
+    state.grid[idx] = null;
+    if (state.dreamDelivering) {
+      state.dreamTimeLeft = Math.max(0, state.dreamTimeLeft - 25);
+      showToast(t('🚀 Комплект доставлен! Этап ускорен на -25с!', '🚀 Kit delivered! Stage sped up by -25s!'));
+      if (state.dreamTimeLeft <= 0) completeDreamDelivery();
+    } else {
+      const kitCash = Math.round(getCurrentPowerOrderValue(state.pvzLevel) * 2.5);
+      state.coins += kitCash; state.stats.totalCoinsEarned += kitCash; state.monthStats.coins += kitCash;
+      showToast(t('📦 Комплект в фонд Мечты: +', '📦 Dream kit bonus: +') + kitCash.toLocaleString() + ' 💰');
+    }
+    saveGame(); renderAll();
+    return;
+  }
+
+  if (state.selectedIdx === null && cellObj && !cellObj.isDreamBox) {
     let bestSlot = -1, bestScore = Infinity;
     state.clients.forEach((c, slotIdx) => {
       if (!c || c.reqLvl !== cellObj.lvl) return;
-      const score = (c.isVip ? -10000 : 0) + c.patience;
+      const score = (c.isVip ? -10000 : 0) + (c.isDreamPartner ? -5000 : 0) + c.patience;
       if (score < bestScore) { bestScore = score; bestSlot = slotIdx; }
     });
     if (bestSlot !== -1) { fulfillClient(bestSlot, idx); return; }
@@ -783,7 +785,6 @@ function handleCellClick(idx) {
   } else if (state.selectedIdx === idx) { state.selectedIdx = null; renderGrid(); }
   else moveOrMerge(state.selectedIdx, idx);
 }
-
 const ghostEl = document.createElement('div');
 ghostEl.id = 'drag-ghost';
 document.body.appendChild(ghostEl);
@@ -794,7 +795,10 @@ window.addEventListener('pointermove', e => {
     dragState.moved = true;
     const cellObj = state.grid[dragState.fromIdx];
     if (!cellObj) return;
-    ghostEl.innerHTML = getItemSvgHtml(cellObj.lvl, false);
+    if (cellObj.isDreamBox) {
+      const pCfg = DREAM_PARTNERS[state.storyId] || DREAM_PARTNERS.car;
+      ghostEl.innerHTML = '<div class="svg-item-wrap"><img src="' + pCfg.boxImg + '" alt="" onerror="this.outerHTML=\'<span style=\\\'font-size:32px;\\\'>' + pCfg.boxEmoji + '</span>\'" /></div>';
+    } else ghostEl.innerHTML = getItemSvgHtml(cellObj.lvl, false);
     ghostEl.style.display = 'flex';
     const src = document.querySelector('.cell[data-idx="' + dragState.fromIdx + '"]');
     if (src) src.classList.add('dragging-source');
@@ -815,14 +819,12 @@ window.addEventListener('pointerup', e => {
   ghostEl.style.display = 'none';
   document.querySelectorAll('.drop-hover, .dragging-source').forEach(el => el.classList.remove('drop-hover', 'dragging-source'));
   if (!moved) { renderGrid(); handleCellClick(fromIdx); return; }
-
   const targetEl = document.elementFromPoint(e.clientX, e.clientY);
   const targetClient = targetEl ? targetEl.closest('.client-card') : null;
   if (targetClient && targetClient.dataset.clientIdx !== undefined) {
     fulfillClient(Number(targetClient.dataset.clientIdx), fromIdx);
     return;
   }
-
   const targetCell = targetEl ? targetEl.closest('.cell') : null;
   if (targetCell && targetCell.dataset.idx !== undefined && fromIdx !== Number(targetCell.dataset.idx)) {
     moveOrMerge(fromIdx, Number(targetCell.dataset.idx));
@@ -830,6 +832,7 @@ window.addEventListener('pointerup', e => {
   }
   renderAll();
 });
+
 async function openLeaderboardModal(inGame = false) {
   if (inGame) setPaused(true);
   const listEl = document.getElementById('leaderboard-list');
@@ -837,10 +840,8 @@ async function openLeaderboardModal(inGame = false) {
   document.getElementById('leaderboard-modal').classList.add('open');
 
   let rows = [
-    { name: 'MaxDelivery', score: 1250000 },
-    { name: 'PVZ_King', score: 540000 },
-    { name: 'Anna_Shop', score: 185000 },
-    { name: 'BoxMaster', score: 42000 }
+    { name: 'MaxDelivery', score: 1250000 }, { name: 'PVZ_King', score: 540000 },
+    { name: 'Anna_Shop', score: 185000 }, { name: 'BoxMaster', score: 42000 }
   ];
   const myScore = Math.floor(state.stats.totalCoinsEarned || 0);
   if (state.nickname) rows.push({ name: state.nickname + ' (' + t('Вы', 'You') + ')', score: myScore, isMe: true });
@@ -849,15 +850,10 @@ async function openLeaderboardModal(inGame = false) {
     try {
       const res = await lb.getLeaderboardEntries('pvz_richest_players', { quantityTop: 10, includeUser: true });
       if (res && Array.isArray(res.entries) && res.entries.length > 0) {
-        rows = res.entries.map(e => ({
-          name: (e.player && e.player.publicName) || t('Игрок', 'Player'),
-          score: e.score || 0,
-          isMe: player && e.player && player.getUniqueID() === e.player.getUniqueID()
-        }));
+        rows = res.entries.map(e => ({ name: (e.player && e.player.publicName) || t('Игрок', 'Player'), score: e.score || 0, isMe: player && e.player && player.getUniqueID() === e.player.getUniqueID() }));
       }
     } catch (e) {}
   }
-
   rows.sort((a, b) => b.score - a.score);
   const medals = ['🥇', '🥈', '🥉'];
   listEl.innerHTML = rows.slice(0, 10).map((r, i) =>
@@ -871,44 +867,32 @@ async function openLeaderboardModal(inGame = false) {
 function getSupplierGiftCoins() {
   const powerVal = getCurrentPowerOrderValue(state.pvzLevel);
   const totalUpgrades = Object.values(state.upgrades || {}).reduce((sum, u) => sum + (u.lvl || 0), 0);
-  const upgradeFactor = 1 + totalUpgrades * 0.04;
-  return Math.max(110, Math.round(powerVal * 3.5 * upgradeFactor));
+  return Math.max(110, Math.round(powerVal * 3.5 * (1 + totalUpgrades * 0.04)));
 }
 
 function grantSupplierGift(mult = 1, goldenCount = 2, extraCombo = 0) {
   const coinsBonus = Math.round(getSupplierGiftCoins() * mult);
-  state.coins += coinsBonus;
-  state.stats.totalCoinsEarned += coinsBonus;
-  state.monthStats.coins += coinsBonus;
+  state.coins += coinsBonus; state.stats.totalCoinsEarned += coinsBonus; state.monthStats.coins += coinsBonus;
   if (mult === 1) state.nextGiftTime = Date.now() + 180000;
   if (extraCombo > 0) state.comboEnergy = Math.min(100, state.comboEnergy + extraCombo);
 
   let spawnedGolden = 0;
   for (let i = 0; i < state.unlockedCells && spawnedGolden < goldenCount; i++) {
-    if (state.grid[i] === null) {
-      state.grid[i] = { lvl: 1, goldenUntil: Date.now() + 14000 };
-      spawnedGolden++;
-    }
+    if (state.grid[i] === null) { state.grid[i] = { lvl: 1, goldenUntil: Date.now() + 14000 }; spawnedGolden++; }
   }
-  audioEngine.sfxVip();
-  submitScoreToLeaderboard();
-  saveGame();
+  audioEngine.sfxVip(); submitScoreToLeaderboard(); saveGame();
   showToast(t('🎁 Получено: +', '🎁 Claimed: +') + coinsBonus.toLocaleString() + ' 💰' + (spawnedGolden > 0 ? t(' и золотые посылки!', ' & golden boxes!') : ''));
   document.getElementById('gift-modal').classList.remove('open');
-  setPaused(false);
-  renderAll();
+  setPaused(false); renderAll();
 }
 function openGiftModal() {
   setPaused(true);
-  const now = Date.now();
-  const isReady = now >= (state.nextGiftTime || 0);
-  const baseCoins = getSupplierGiftCoins();
+  const now = Date.now(), isReady = now >= (state.nextGiftTime || 0), baseCoins = getSupplierGiftCoins();
   const modalBox = document.querySelector('#gift-modal .modal-box');
   if (!modalBox) return;
 
   const secLeft = Math.max(0, Math.ceil((state.nextGiftTime - now) / 1000));
-  const pack2Unlocked = state.pvzLevel >= 2;
-  const pack3Unlocked = state.pvzLevel >= 4;
+  const pack2Unlocked = state.pvzLevel >= 2, pack3Unlocked = state.pvzLevel >= 4;
 
   modalBox.className = 'modal-box shop-popup-box';
   modalBox.innerHTML =
@@ -935,50 +919,44 @@ function openGiftModal() {
         '<div class="cargo-tag-pill">' + UI_ICONS.coin + ' ' + Math.round(baseCoins * 5.5).toLocaleString() + '</div>' +
         '<div class="cargo-desc">' + t('VIP-груз + 4★ + Комбо за рекламу!', 'VIP cargo + 4★ + Combo!') + '</div>' +
         '<button id="btn-pack-3" class="shop-action-btn ' + (pack3Unlocked ? 'green' : 'gray') + '" ' + (pack3Unlocked ? '' : 'disabled') + '>' + (pack3Unlocked ? '📺 ' + t('Забрать', 'Claim') : '🔒 ' + t('ПВЗ Ур. 4', 'Point Lv. 4')) + '</button>' +
-      '</div>' +
-    '</div>';
-
+      '</div></div>';
   bindClick('btn-close-gift', () => { document.getElementById('gift-modal').classList.remove('open'); setPaused(false); });
   bindClick('btn-pack-1', () => isReady ? grantSupplierGift(1, 2, 0) : showRewardedAd(() => grantSupplierGift(1, 2, 0)));
   if (pack2Unlocked) bindClick('btn-pack-2', () => showRewardedAd(() => grantSupplierGift(2.5, 3, 25)));
   if (pack3Unlocked) bindClick('btn-pack-3', () => showRewardedAd(() => grantSupplierGift(5.5, 4, 60)));
   document.getElementById('gift-modal').classList.add('open');
 }
+
 let pendingMonthBonus = 0;
 
 function openMonthReportModal() {
-  setPaused(true);
-  audioEngine.sfxVip();
-  const m = state.monthStats;
-  const r = (state.rating || 4.8).toFixed(2);
-  const isTopRating = state.rating >= 4.85;
-  const bonusCoins = isTopRating ? Math.round(getCurrentPowerOrderValue(state.pvzLevel) * 4) : 0;
-  pendingMonthBonus = bonusCoins;
+  setPaused(true); audioEngine.sfxVip();
+  const m = state.monthStats, rVal = +(state.rating || 4.8).toFixed(2), rStr = rVal.toFixed(2);
+  let bonusPct = 0, statusText = t('Для премии нужен рейтинг от 4.70 ⭐', 'Reach 4.70 ⭐ for a monthly bonus');
+  if (rVal >= 4.95) { bonusPct = 0.35; statusText = t('🏆 Легенда сервиса! Премия +35% от выручки', '🏆 Service Legend! +35% revenue bonus'); }
+  else if (rVal >= 4.85) { bonusPct = 0.22; statusText = t('⭐ Образцовый ПВЗ! Премия +22% от выручки', '⭐ Top Rated Point! +22% revenue bonus'); }
+  else if (rVal >= 4.70) { bonusPct = 0.12; statusText = t('✅ Надёжная точка! Премия +12% от выручки', '✅ Reliable Point! +12% revenue bonus'); }
 
-  if (bonusCoins > 0) {
-    state.coins += bonusCoins;
-    state.stats.totalCoinsEarned += bonusCoins;
-  }
+  const speedBonus = (m.fastServed || 0) * 5 * state.pvzLevel;
+  const bonusCoins = bonusPct > 0 ? Math.max(50, Math.round(m.coins * bonusPct + speedBonus)) : 0;
+  pendingMonthBonus = bonusCoins;
+  if (bonusCoins > 0) { state.coins += bonusCoins; state.stats.totalCoinsEarned += bonusCoins; }
 
   const contentEl = document.getElementById('month-report-content');
   if (contentEl) {
     contentEl.innerHTML =
       '<div class="report-subtitle">' + t('Отчёт за Месяц #', 'Report for Month #') + m.month + '</div>' +
-      '<div class="report-rating-hero">' +
-        '<div class="report-rating-score">' + r + ' ⭐</div>' +
-        '<div class="report-rating-status">' + (isTopRating ? t('🏆 Образцовый ПВЗ (+15% к выручке!)', '🏆 Top Rated Point (+15% income!)') : t('Старайтесь обслуживать быстрее для 4.85 ⭐', 'Serve faster to reach 4.85 ⭐')) + '</div>' +
-      '</div>' +
+      '<div class="report-rating-hero"><div class="report-rating-score">' + rStr + ' ⭐</div><div class="report-rating-status">' + statusText + '</div></div>' +
       '<div class="report-grid">' +
         '<div class="report-tile"><span>' + t('Выручка за месяц', 'Monthly Income') + '</span><strong>+' + m.coins.toLocaleString() + ' ' + UI_ICONS.coin + '</strong></div>' +
         '<div class="report-tile"><span>' + t('Выдано заказов', 'Orders Served') + '</span><strong>' + m.served + ' ' + t('шт.', 'pcs') + '</strong></div>' +
         '<div class="report-tile"><span>' + t('Молниеносно', 'Fast Service') + '</span><strong style="color:#15803d;">' + m.fastServed + ' ⚡</strong></div>' +
         '<div class="report-tile"><span>' + t('Ушло клиентов', 'Clients Lost') + '</span><strong style="color:' + (m.lost > 0 ? '#b91c1c' : '#15803d') + ';">' + m.lost + '</strong></div>' +
       '</div>' +
-      (bonusCoins > 0 ? '<div class="report-bonus-banner">🎁 ' + t('Премия за высокий рейтинг: +', 'High Rating Bonus: +') + bonusCoins.toLocaleString() + ' ' + UI_ICONS.coin + '</div>' : '');
+      (bonusCoins > 0 ? '<div class="report-bonus-banner">🎁 ' + t('Премия по итогам месяца: +', 'Monthly Bonus: +') + bonusCoins.toLocaleString() + ' ' + UI_ICONS.coin + '</div>' : '<div class="report-bonus-banner" style="background:#fee2e2;border-color:#f87171;color:#b91c1c;">⚠️ ' + t('Премия не начислена (рейтинг ниже 4.70 ⭐)', 'No bonus (rating below 4.70 ⭐)') + '</div>');
   }
   document.getElementById('month-report-modal').classList.add('open');
 }
-
 function openDreamModal() { setPaused(true); renderDreamModal(); document.getElementById('dream-modal').classList.add('open'); }
 
 function renderDreamModal() {
@@ -998,59 +976,34 @@ function renderDreamModal() {
     document.getElementById('dream-step-badge').textContent = t('ЭТАП ', 'STAGE ') + (state.dreamStage + 1) + t(' ИЗ 12', ' OF 12');
     document.getElementById('dream-step-name').textContent = stageTitle(stage);
     document.getElementById('dream-step-bonus').textContent = t('Бонус: +', 'Bonus: +') + Math.round(stage.bonus * 100) + '%';
-    if (state.dreamDelivering) {
-      btn.disabled = false; btn.textContent = '📺 -60s (' + Math.ceil(state.dreamTimeLeft) + 's)';
-    } else {
-      btn.disabled = state.coins < stage.cost;
-      btn.innerHTML = stage.cost.toLocaleString() + ' ' + UI_ICONS.coin;
-    }
+    if (state.dreamDelivering) { btn.disabled = false; btn.textContent = '📺 -60s (' + Math.ceil(state.dreamTimeLeft) + 's)'; }
+    else { btn.disabled = state.coins < stage.cost; btn.innerHTML = stage.cost.toLocaleString() + ' ' + UI_ICONS.coin; }
   }
 }
-let displayedCoins = 0;
-let coinAnimFrame = null;
+
+let displayedCoins = 0, coinAnimFrame = null;
 
 function animateCoinCounter(targetVal) {
   const coinsEl = document.getElementById('coins-val');
   if (!coinsEl) return;
-  if (displayedCoins === 0 && targetVal > 0) {
-    displayedCoins = targetVal;
-    coinsEl.textContent = displayedCoins.toLocaleString();
-    return;
-  }
-  if (displayedCoins === targetVal) {
-    coinsEl.textContent = targetVal.toLocaleString();
-    return;
-  }
-
-  coinsEl.classList.remove('coin-bump');
-  void coinsEl.offsetWidth;
-  coinsEl.classList.add('coin-bump');
-
+  if (displayedCoins === 0 && targetVal > 0) { displayedCoins = targetVal; coinsEl.textContent = displayedCoins.toLocaleString(); return; }
+  if (displayedCoins === targetVal) { coinsEl.textContent = targetVal.toLocaleString(); return; }
+  coinsEl.classList.remove('coin-bump'); void coinsEl.offsetWidth; coinsEl.classList.add('coin-bump');
   if (coinAnimFrame) cancelAnimationFrame(coinAnimFrame);
-  const startVal = displayedCoins;
-  const startTime = performance.now();
-  const duration = 420;
-
+  const startVal = displayedCoins, startTime = performance.now(), duration = 420;
   function step(now) {
     const progress = Math.min(1, (now - startTime) / duration);
     const ease = 1 - Math.pow(1 - progress, 3);
     displayedCoins = Math.round(startVal + (targetVal - startVal) * ease);
     coinsEl.textContent = displayedCoins.toLocaleString();
-    if (progress < 1) {
-      coinAnimFrame = requestAnimationFrame(step);
-    } else {
-      displayedCoins = targetVal;
-      coinsEl.textContent = targetVal.toLocaleString();
-      coinsEl.classList.remove('coin-bump');
-    }
+    if (progress < 1) coinAnimFrame = requestAnimationFrame(step);
+    else { displayedCoins = targetVal; coinsEl.textContent = targetVal.toLocaleString(); coinsEl.classList.remove('coin-bump'); }
   }
   coinAnimFrame = requestAnimationFrame(step);
 }
 
 function renderHeader() {
   animateCoinCounter(state.coins);
-
-
   const curTier = getCurrentPvzTier(), nextTier = getNextPvzTier();
   const bgLayer = document.getElementById('bg-layer');
   if (bgLayer) bgLayer.className = 'bg-lvl-' + curTier.lvl;
@@ -1070,12 +1023,8 @@ function renderHeader() {
     if (btnPvz) { btnPvz.disabled = true; btnPvz.className = 'btn-pvz-up'; btnPvz.textContent = t('Макс. ПВЗ', 'Max Point'); }
   } else {
     const canBuy = state.coins >= nextTier.costCoins;
-    if (btnPvz) {
-      btnPvz.disabled = !canBuy; btnPvz.className = 'btn-pvz-up' + (canBuy ? ' ready' : '');
-      btnPvz.innerHTML = t('Ур.', 'Lv.') + nextTier.lvl + ': ' + nextTier.costCoins.toLocaleString() + ' ' + UI_ICONS.coin;
-    }
+    if (btnPvz) { btnPvz.disabled = !canBuy; btnPvz.className = 'btn-pvz-up' + (canBuy ? ' ready' : ''); btnPvz.innerHTML = t('Ур.', 'Lv.') + nextTier.lvl + ': ' + nextTier.costCoins.toLocaleString() + ' ' + UI_ICONS.coin; }
   }
-
   const giftBtn = document.getElementById('btn-hud-gift');
   if (giftBtn) giftBtn.classList.toggle('gift-ready', Date.now() >= (state.nextGiftTime || 0));
 
@@ -1124,12 +1073,13 @@ function renderClients() {
         '</div>';
       row.appendChild(card); return;
     }
-    const hasItem = state.grid.some((cellObj, i) => i < state.unlockedCells && cellObj && cellObj.lvl === client.reqLvl);
+    const hasItem = state.grid.some((cellObj, i) => i < state.unlockedCells && cellObj && !cellObj.isDreamBox && cellObj.lvl === client.reqLvl);
     const pct = Math.max(0, (client.patience / client.maxPatience) * 100);
-    card.className = 'client-card' + (client.isVip ? ' vip' : '') + (hasItem ? ' ready' : '');
+    card.className = 'client-card' + (client.isVip ? ' vip' : '') + (client.isDreamPartner ? ' dream-partner' : '') + (hasItem ? ' ready' : '');
     card.onpointerdown = e => { e.preventDefault(); if (!isPaused) fulfillClient(idx); };
     card.innerHTML =
       (client.isVip ? '<span class="vip-badge">VIP</span>' : '') +
+      (client.isDreamPartner ? '<span class="dream-partner-badge">' + getStoryConfig().icon + ' -15с</span>' : '') +
       '<div class="client-portrait">' + renderAvatarHtml(client.avatar) + '</div>' +
       '<div class="client-reward-corner">+' + getItemReward(client.reqLvl, client.isVip).toLocaleString() + ' ' + UI_ICONS.coin + '</div>' +
       '<div class="client-want-corner">' + getItemSvgHtml(client.reqLvl, false) + '</div>' +
@@ -1137,82 +1087,65 @@ function renderClients() {
     row.appendChild(card);
   });
 }
-
 function renderGrid() {
   const gridEl = document.getElementById('warehouse-grid');
   gridEl.innerHTML = '';
-  const now = Date.now();
-  const activeIdx = dragState.active ? dragState.fromIdx : state.selectedIdx;
-  const activeObj = activeIdx !== null ? state.grid[activeIdx] : null;
-  const maxAllowed = getMaxAllowedItemLvl(state.pvzLevel);
+  const now = Date.now(), activeIdx = dragState.active ? dragState.fromIdx : state.selectedIdx;
+  const activeObj = activeIdx !== null ? state.grid[activeIdx] : null, maxAllowed = getMaxAllowedItemLvl(state.pvzLevel);
 
   for (let i = 0; i < 16; i++) {
     const cell = document.createElement('div');
-    const isLocked = i >= state.unlockedCells, isSelected = state.selectedIdx === i;
-    const cellObj = state.grid[i];
-    const isMergeHint = Boolean(activeObj && activeObj.lvl < maxAllowed && i !== activeIdx && !isLocked && cellObj && cellObj.lvl === activeObj.lvl);
+    const isLocked = i >= state.unlockedCells, isSelected = state.selectedIdx === i, cellObj = state.grid[i];
+    const isMergeHint = Boolean(activeObj && i !== activeIdx && !isLocked && cellObj && Boolean(activeObj.isDreamBox) === Boolean(cellObj.isDreamBox) && cellObj.lvl === activeObj.lvl && (activeObj.isDreamBox ? activeObj.lvl < 2 : activeObj.lvl < maxAllowed));
 
     cell.className = 'cell' + (isLocked ? ' locked' : '') + (isSelected ? ' selected' : '') + (isMergeHint ? ' merge-hint' : '');
     cell.dataset.idx = i;
     if (isLocked) { cell.innerHTML = ''; gridEl.appendChild(cell); continue; }
     cell.onpointerdown = e => {
       e.preventDefault(); if (isPaused) return;
-      if (state.grid[i] !== null) {
-        dragState.active = true; dragState.fromIdx = i; dragState.startX = e.clientX; dragState.startY = e.clientY; dragState.moved = false;
-        renderGrid();
-      } else if (state.selectedIdx !== null) handleCellClick(i);
+      if (state.grid[i] !== null) { dragState.active = true; dragState.fromIdx = i; dragState.startX = e.clientX; dragState.startY = e.clientY; dragState.moved = false; renderGrid(); }
+      else if (state.selectedIdx !== null) handleCellClick(i);
     };
     if (cellObj !== null) {
       const isGolden = cellObj.goldenUntil > now, isMerged = Boolean(cellObj.justMerged);
       if (cellObj.justMerged) cellObj.justMerged = false;
       const item = document.createElement('div');
-      item.className = 'item' + (isGolden ? ' golden' : '') + (isMerged ? ' just-merged' : '');
-      item.innerHTML =
-        (isGolden ? '<span class="golden-tag">★</span>' : '') +
-        getItemSvgHtml(cellObj.lvl, false) +
-        '<span class="item-lvl-pill">' + t('Ур.', 'Lv.') + cellObj.lvl + '</span>';
+      if (cellObj.isDreamBox) {
+        const pCfg = DREAM_PARTNERS[state.storyId] || DREAM_PARTNERS.car;
+        item.className = 'item dream-box-item' + (cellObj.lvl >= 2 ? ' ready-kit' : '') + (isMerged ? ' just-merged' : '');
+        item.innerHTML = '<span class="dream-box-tag">' + getStoryConfig().icon + '</span><div class="svg-item-wrap"><img src="' + pCfg.boxImg + '" alt="" onerror="this.outerHTML=\'<span style=\\\'font-size:32px;\\\'>' + pCfg.boxEmoji + '</span>\'" /></div><span class="item-lvl-pill" style="background:#0284c7;">' + (cellObj.lvl >= 2 ? t('ОТПРАВИТЬ!', 'SEND!') : t('Мечта 1/2', 'Dream 1/2')) + '</span>';
+      } else {
+        item.className = 'item' + (isGolden ? ' golden' : '') + (isMerged ? ' just-merged' : '');
+        item.innerHTML = (isGolden ? '<span class="golden-tag">★</span>' : '') + getItemSvgHtml(cellObj.lvl, false) + '<span class="item-lvl-pill">' + t('Ур.', 'Lv.') + cellObj.lvl + '</span>';
+      }
       cell.appendChild(item);
     }
     gridEl.appendChild(cell);
   }
 }
-
 function renderUpgrades() {
   const list = document.getElementById('upgrades-list');
   list.innerHTML = '';
   Object.keys(state.upgrades).forEach(key => {
-    const u = state.upgrades[key];
-    const tr = UPG_I18N[key] || { ru: u.name, en: u.name, img: '', emoji: '🛠️' };
+    const u = state.upgrades[key], tr = UPG_I18N[key] || { ru: u.name, en: u.name, img: '', emoji: '🛠️' };
     const isMax = u.lvl >= u.max, cost = getUpgradeCost(key);
     const card = document.createElement('div');
     card.className = 'upg-card';
-
-    let toggleHtml = '';
-    if (key === 'scanner' && u.lvl > 0) {
-      const isOn = state.scannerEnabled !== false;
-      toggleHtml = '<button class="btn-scanner-toggle ' + (isOn ? 'on' : 'off') + '">' + (isOn ? t('ВКЛ', 'ON') : t('ВЫКЛ', 'OFF')) + '</button>';
-    }
+    let toggleHtml = (key === 'scanner' && u.lvl > 0) ? '<button class="btn-scanner-toggle ' + (state.scannerEnabled !== false ? 'on' : 'off') + '">' + (state.scannerEnabled !== false ? t('ВКЛ', 'ON') : t('ВЫКЛ', 'OFF')) + '</button>' : '';
 
     card.innerHTML =
       toggleHtml +
       '<div class="upg-card-icon" style="' + (key === 'scanner' && u.lvl > 0 && !state.scannerEnabled ? 'opacity:0.45;' : '') + '"><img src="' + tr.img + '" alt="" onerror="this.outerHTML=\'<span style=\\\'font-size:22px;\\\'>' + tr.emoji + '</span>\'" /></div>' +
       '<div class="upg-card-title">' + t(tr.ru, tr.en) + '</div>' +
       '<div class="upg-card-sub">' + u.lvl + '/' + u.max + '</div>' +
-      '<button class="btn-upg-buy" ' + (isMax || state.coins < cost ? 'disabled' : '') + '>' +
-        (isMax ? t('МАКС', 'MAX') : cost.toLocaleString() + ' ' + UI_ICONS.coin) +
-      '</button>';
+      '<button class="btn-upg-buy" ' + (isMax || state.coins < cost ? 'disabled' : '') + '>' + (isMax ? t('МАКС', 'MAX') : cost.toLocaleString() + ' ' + UI_ICONS.coin) + '</button>';
 
     const tBtn = card.querySelector('.btn-scanner-toggle');
-    if (tBtn) {
-      tBtn.onclick = e => {
-        e.stopPropagation();
-        state.scannerEnabled = !state.scannerEnabled;
-        audioEngine.sfxClick();
-        showToast(state.scannerEnabled ? t('🤖 Авто-сканер включён', '🤖 Auto-Scanner ON') : t('⏸ Авто-сканер на паузе', '⏸ Auto-Scanner OFF'));
-        saveGame(); renderUpgrades();
-      };
-    }
-
+    if (tBtn) tBtn.onclick = e => {
+      e.stopPropagation(); state.scannerEnabled = !state.scannerEnabled; audioEngine.sfxClick();
+      showToast(state.scannerEnabled ? t('🤖 Авто-сканер включён', '🤖 Auto-Scanner ON') : t('⏸ Авто-сканер на паузе', '⏸ Auto-Scanner OFF'));
+      saveGame(); renderUpgrades();
+    };
     const btn = card.querySelector('.btn-upg-buy');
     btn.onclick = () => {
       if (state.coins < cost || isMax) return;
@@ -1226,7 +1159,6 @@ function renderUpgrades() {
 }
 
 function renderAll() { renderHeader(); renderClients(); renderGrid(); renderUpgrades(); }
-
 function updateSmoothBars() {
   const convEl = document.getElementById('conveyor-fill');
   if (convEl) convEl.style.width = Math.min(100, (state.conveyorTimer / getSpawnInterval()) * 100) + '%';
@@ -1238,37 +1170,30 @@ function updateSmoothBars() {
     bar.style.width = pct + '%'; bar.style.background = pct < 30 ? '#ef4444' : '#16a34a';
   });
 }
+
 let lastFrameTime = performance.now(), clientSpawnTimer = 0, uiSyncTimer = 0, autoSaveTimer = 0;
 
 function gameLoop(now) {
   const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
   lastFrameTime = now;
   if (!isPaused && state.storyId) {
-    state.stats.playTimeSec += dt;
-    state.monthStats.dayTimer += dt;
+    state.stats.playTimeSec += dt; state.monthStats.dayTimer += dt;
     if (state.monthStats.dayTimer >= 8.0) {
-      state.monthStats.dayTimer -= 8.0;
-      state.monthStats.day++;
+      state.monthStats.dayTimer -= 8.0; state.monthStats.day++;
       if (state.monthStats.day > 30) { openMonthReportModal(); return requestAnimationFrame(gameLoop); }
     }
-
     if (state.dreamDelivering) { state.dreamTimeLeft -= dt; if (state.dreamTimeLeft <= 0) completeDreamDelivery(); }
     if (state.comboEnergy > 0) state.comboEnergy = Math.max(0, state.comboEnergy - dt * 5.5);
-    const nowMs = Date.now();
-    let goldenExpired = false;
+    const nowMs = Date.now(); let goldenExpired = false;
     for (let i = 0; i < state.unlockedCells; i++) {
       const obj = state.grid[i];
       if (obj && obj.goldenUntil > 0 && obj.goldenUntil <= nowMs) { obj.goldenUntil = 0; goldenExpired = true; }
     }
     if (goldenExpired && !dragState.active) renderGrid();
 
-    const spawnInt = getSpawnInterval();
-    state.conveyorTimer += dt;
+    const spawnInt = getSpawnInterval(); state.conveyorTimer += dt;
     if (state.conveyorTimer >= spawnInt) state.conveyorTimer = spawnBox() ? 0 : spawnInt;
-
-    clientSpawnTimer += dt;
-    if (clientSpawnTimer >= 2.0) { clientSpawnTimer = 0; if (Math.random() < 0.7) spawnClient(); }
-
+    clientSpawnTimer += dt; if (clientSpawnTimer >= 2.0) { clientSpawnTimer = 0; if (Math.random() < 0.7) spawnClient(); }
     let needClientRender = false;
     state.clients.forEach((c, idx) => {
       if (!c) return;
@@ -1276,8 +1201,7 @@ function gameLoop(now) {
       if (c.patience <= 0) {
         const drop = c.isVip ? 0.12 : 0.06;
         state.rating = Math.min(5.0, Math.max(1.0, +(state.rating - drop).toFixed(2)));
-        state.monthStats.lost++;
-        state.clients[idx] = null;
+        state.monthStats.lost++; state.clients[idx] = null;
         showToast((c.isVip ? t('👑 VIP-клиент ушёл!', '👑 VIP client left!') : t('😠 Клиент ушёл!', '😠 Client left!')) + ' -' + drop.toFixed(2) + ' ⭐');
         needClientRender = true;
       }
@@ -1288,7 +1212,7 @@ function gameLoop(now) {
       if (state.scannerCooldown > 0) state.scannerCooldown -= dt;
       if (state.scannerCooldown <= 0) {
         const maxScan = getScannerMaxItemLvl();
-        const readyIdx = state.clients.findIndex(c => c && c.reqLvl <= maxScan && state.grid.slice(0, state.unlockedCells).some(obj => obj && obj.lvl === c.reqLvl));
+        const readyIdx = state.clients.findIndex(c => c && c.reqLvl <= maxScan && state.grid.slice(0, state.unlockedCells).some(obj => obj && !obj.isDreamBox && obj.lvl === c.reqLvl));
         if (readyIdx !== -1 && fulfillClient(readyIdx)) state.scannerCooldown = getScannerInterval();
       }
     }
@@ -1299,14 +1223,13 @@ function gameLoop(now) {
       if (state.droneCooldown <= 0) {
         for (let i = 0; i < state.unlockedCells; i++) {
           const obj = state.grid[i];
-          if (!obj || obj.lvl >= maxAllowed) continue;
-          const pairIdx = state.grid.findIndex((other, j) => j > i && j < state.unlockedCells && other && other.lvl === obj.lvl);
+          if (!obj || obj.isDreamBox || obj.lvl >= maxAllowed) continue;
+          const pairIdx = state.grid.findIndex((other, j) => j > i && j < state.unlockedCells && other && !other.isDreamBox && other.lvl === obj.lvl);
           if (pairIdx !== -1) { moveOrMerge(i, pairIdx); state.droneCooldown = 1.0; break; }
         }
       }
     }
-    updateSmoothBars();
-    uiSyncTimer += dt; if (uiSyncTimer >= 0.5) { uiSyncTimer = 0; renderHeader(); }
+    updateSmoothBars(); uiSyncTimer += dt; if (uiSyncTimer >= 0.5) { uiSyncTimer = 0; renderHeader(); }
     autoSaveTimer += dt; if (autoSaveTimer >= 5.0) { autoSaveTimer = 0; saveGame(); }
   }
   requestAnimationFrame(gameLoop);
@@ -1346,12 +1269,10 @@ function applyLanguage(lang) {
   const settingLabels = document.querySelectorAll('#settings-modal .setting-row label');
   if (settingLabels[0] && settingLabels[0].lastChild) settingLabels[0].lastChild.textContent = isEn ? ' 🎵 Background Music' : ' 🎵 Фоновая музыка';
   if (settingLabels[1] && settingLabels[1].lastChild) settingLabels[1].lastChild.textContent = isEn ? ' 🔊 Sound Effects' : ' 🔊 Звуковые эффекты';
-
   const nickIn = document.getElementById('input-nickname');
   if (nickIn) nickIn.placeholder = isEn ? 'Enter nickname (3-16 chars)' : 'Придумай никнейм (3-16 симв.)';
   if (state && state.storyId) renderAll();
 }
-
 function openHomeScreen(allowContinue = false) {
   setPaused(true);
   const home = document.getElementById('home-screen'), nickInput = document.getElementById('input-nickname'), btnCont = document.getElementById('btn-continue-saved');
@@ -1419,27 +1340,12 @@ bindClick('btn-close-gift', () => { document.getElementById('gift-modal').classL
 bindClick('btn-close-month-report', () => {
   const modalBox = document.querySelector('#month-report-modal .modal-box');
   const rect = modalBox ? modalBox.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
-
   state.monthStats = { month: (state.monthStats.month || 1) + 1, day: 1, dayTimer: 0, coins: 0, served: 0, fastServed: 0, lost: 0 };
   document.getElementById('month-report-modal').classList.remove('open');
-  saveGame();
-  setPaused(false);
-  renderClients(); renderGrid(); renderUpgrades();
-
-  if (pendingMonthBonus > 0) {
-    pendingMonthBonus = 0;
-    flyCoinsToWallet(cx, cy, 6, () => {
-      audioEngine.sfxCoin();
-      renderHeader();
-    });
-  } else {
-    renderHeader();
-  }
+  saveGame(); setPaused(false); renderClients(); renderGrid(); renderUpgrades();
+  if (pendingMonthBonus > 0) { pendingMonthBonus = 0; flyCoinsToWallet(rect.left + rect.width / 2, rect.top + rect.height / 2, 6, () => { audioEngine.sfxCoin(); renderHeader(); }); }
+  else renderHeader();
 });
-
-
 bindClick('dream-banner', e => { if (!e.target || e.target.id !== 'btn-dream-action') openDreamModal(); });
 bindClick('btn-close-dream', () => { document.getElementById('dream-modal').classList.remove('open'); setPaused(false); });
 bindClick('btn-dream-modal-action', handleDreamButtonClick);
@@ -1467,3 +1373,7 @@ bindClick('btn-new-game', askNewGame);
 applyLanguage(currentLang);
 if (loadGame()) { renderAll(); openHomeScreen(true); } else { openHomeScreen(false); }
 requestAnimationFrame(gameLoop);
+
+
+
+
