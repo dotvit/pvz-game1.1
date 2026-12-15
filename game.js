@@ -82,12 +82,14 @@ const ITEMS_CONFIG = [
 const PVZ_TIERS = [
   null,
   { lvl: 1, name: 'Гараж', nameEn: 'Garage', maxItemLvl: 2, bonus: 0, reqRep: 0, costCoins: 0 },
-  { lvl: 2, name: 'Подвал', nameEn: 'Basement', maxItemLvl: 3, bonus: 0.15, reqRep: 0, costCoins: 750 },
-  { lvl: 3, name: 'У метро', nameEn: 'Subway Hub', maxItemLvl: 4, bonus: 0.30, reqRep: 0, costCoins: 5500 },
-  { lvl: 4, name: 'Точка в ЖК', nameEn: 'City Point', maxItemLvl: 5, bonus: 0.50, reqRep: 0, costCoins: 38000 },
-  { lvl: 5, name: 'Флагман ТЦ', nameEn: 'Mall Flagship', maxItemLvl: 6, bonus: 0.75, reqRep: 0, costCoins: 240000 },
-  { lvl: 6, name: 'Мега-хаб', nameEn: 'Mega Hub', maxItemLvl: 8, bonus: 1.10, reqRep: 0, costCoins: 1400000 }
+  { lvl: 2, name: 'Подвал', nameEn: 'Basement', maxItemLvl: 3, bonus: 0.15, reqRep: 0, costCoins: 2400 },
+  { lvl: 3, name: 'У метро', nameEn: 'Subway Hub', maxItemLvl: 4, bonus: 0.30, reqRep: 0, costCoins: 16500 },
+  { lvl: 4, name: 'Точка в ЖК', nameEn: 'City Point', maxItemLvl: 5, bonus: 0.50, reqRep: 0, costCoins: 95000 },
+  { lvl: 5, name: 'Флагман ТЦ', nameEn: 'Mall Flagship', maxItemLvl: 6, bonus: 0.75, reqRep: 0, costCoins: 480000 },
+  { lvl: 6, name: 'Мега-хаб', nameEn: 'Mega Hub', maxItemLvl: 8, bonus: 1.10, reqRep: 0, costCoins: 2200000 }
 ];
+
+
 const PVZ_STORIES = {
   1: { img: 'story_pvz_1.webp', chapterRu: 'ГЛАВА 1 • СТАРЫЙ ГАРАЖ', chapterEn: 'CHAPTER 1 • OLD GARAGE', slides: [
     { speakerRu: 'Степаныч (наставник)', speakerEn: 'Stepanich (Mentor)', textRu: 'Ну что, племяш, принимай хозяйство! Гараж старенький, зато аренда копейки. Объединяй посылки и выдавай людям без задержек!', textEn: 'Welcome aboard, kid! The garage is old, but rent is cheap. Merge parcels and serve customers fast!' },
@@ -377,6 +379,16 @@ function loadGame() {
 }
 
 function setPaused(paused) { isPaused = paused; if (paused) saveGame(); }
+function formatPlayTime(totalSec) {
+  const sec = Math.max(0, Math.floor(totalSec || 0));
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  if (h > 0) return h + t(' ч ', 'h ') + m + t(' м', 'm');
+  if (m > 0) return m + t(' м ', 'm ') + s + t(' с', 's');
+  return s + t(' сек', 's');
+}
+
 function renderInlineStats() {
   const s = state.stats, story = getStoryConfig();
   const sumEl = document.getElementById('stats-summary'), listEl = document.getElementById('stats-items-list');
@@ -387,20 +399,21 @@ function renderInlineStats() {
     '<div class="stat-card-mini"><span>' + t('Рейтинг ПВЗ', 'Point Rating') + '</span><strong style="color:#b45309;">' + (state.rating || 4.8).toFixed(2) + ' ⭐</strong></div>' +
     '<div class="stat-card-mini"><span>' + t('Заработано', 'Total Earned') + '</span><strong>' + s.totalCoinsEarned.toLocaleString() + ' ' + UI_ICONS.coin + '</strong></div>' +
     '<div class="stat-card-mini"><span>' + t('Заказов выдано', 'Orders Served') + '</span><strong>' + s.totalServed + '</strong></div>' +
-    '<div class="stat-card-mini"><span>VIP</span><strong>' + s.vipServed + ' 👑</strong></div>' +
+    '<div class="stat-card-mini"><span>' + t('Время в игре', 'Time Played') + '</span><strong>⏱️ ' + formatPlayTime(s.playTimeSec) + '</strong></div>' +
     '<div class="stat-card-mini"><span>' + storyName(story) + '</span><strong>' + state.dreamStage + ' / ' + story.stages.length + '</strong></div>';
 
   let itemsHtml = '';
   for (let lvl = 1; lvl <= 8; lvl++) {
     itemsHtml +=
       '<div class="stat-item-tile">' +
-        '<div style="width:38px;height:38px;display:flex;align-items:center;justify-content:center;">' + getItemSvgHtml(lvl, false) + '</div>' +
+        '<div style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;">' + getItemSvgHtml(lvl, false) + '</div>' +
         '<div class="stat-item-tile-name">' + itemName(ITEMS_CONFIG[lvl]) + '</div>' +
         '<div class="stat-item-tile-val">' + (s.itemsDelivered[lvl] || 0) + ' ' + t('шт.', 'pcs') + '</div>' +
       '</div>';
   }
   listEl.innerHTML = itemsHtml;
 }
+
 
 function openSettingsModal(inGame = false) {
   if (inGame) setPaused(true);
@@ -472,8 +485,8 @@ function handleDreamButtonClick() {
   if (state.dreamStage >= story.stages.length) return;
   if (state.dreamDelivering) {
     showRewardedAd(() => {
-      state.dreamTimeLeft = Math.max(0, state.dreamTimeLeft - 60);
-      showToast(t('⚡ Доставка ускорена на 60 сек!', '⚡ Delivery sped up by 60s!'));
+      state.dreamTimeLeft = Math.max(0, state.dreamTimeLeft - 90);
+      showToast(t('⚡ Доставка ускорена на 90 сек!', '⚡ Delivery sped up by 90s!'));
       if (state.dreamTimeLeft <= 0) completeDreamDelivery();
       renderDreamModal(); renderAll();
     });
@@ -483,10 +496,12 @@ function handleDreamButtonClick() {
   if (state.coins < stage.cost) { showToast(t('Нужно монет: ', 'Need coins: ') + stage.cost.toLocaleString() + ' 💰'); return; }
   audioEngine.sfxCoin();
   state.coins -= stage.cost;
-  state.dreamDelivering = true; state.dreamTotalTime = stage.waitSec; state.dreamTimeLeft = stage.waitSec;
-  showToast(t('🚚 Этап оплачен! Доставка ', '🚚 Ordered! Delivery ') + stage.waitSec + 's');
+  const fullWait = stage.waitSec * 3;
+  state.dreamDelivering = true; state.dreamTotalTime = fullWait; state.dreamTimeLeft = fullWait;
+  showToast(t('🚚 Этап оплачен! Доставка ', '🚚 Ordered! Delivery ') + fullWait + 's');
   saveGame(); renderDreamModal(); renderAll();
 }
+
 
 function completeDreamDelivery() {
   const story = getStoryConfig(), stage = story.stages[state.dreamStage];
@@ -702,8 +717,8 @@ function fulfillClient(slotIdx, preferredItemIdx = null) {
   if (client.isVip) { state.stats.vipServed++; advanceQuest('vip', 1); showToast(t('👑 VIP-заказ выполнен! +', '👑 VIP Order done! +') + reward.toLocaleString() + ' 💰'); }
   if (client.isDreamPartner) {
     if (state.dreamDelivering) {
-      state.dreamTimeLeft = Math.max(0, state.dreamTimeLeft - 15);
-      showToast(t('⚡ Подрядчик ускорил Мечту на -15с!', '⚡ Partner sped up Dream by -15s!'));
+      state.dreamTimeLeft = Math.max(0, state.dreamTimeLeft - 90);
+      showToast(t('⚡ Подрядчик ускорил Мечту на -90с!', '⚡ Partner sped up Dream by -15s!'));
       if (state.dreamTimeLeft <= 0) completeDreamDelivery();
     } else {
       const partnerBonus = Math.round(reward * 0.5);
@@ -854,15 +869,22 @@ async function openLeaderboardModal(inGame = false) {
       }
     } catch (e) {}
   }
-  rows.sort((a, b) => b.score - a.score);
+    rows.sort((a, b) => b.score - a.score);
   const medals = ['🥇', '🥈', '🥉'];
-  listEl.innerHTML = rows.slice(0, 10).map((r, i) =>
-    '<div class="stat-item-row" style="' + (r.isMe ? 'border:2px solid #16a34a;background:#dcfce7;' : '') + '">' +
-      '<span>' + (medals[i] || '#' + (i + 1)) + ' ' + r.name + '</span>' +
-      '<span>' + r.score.toLocaleString() + ' ' + UI_ICONS.coin + '</span>' +
-    '</div>'
-  ).join('');
+  const rankClasses = ['rank-1', 'rank-2', 'rank-3'];
+  listEl.innerHTML = rows.slice(0, 10).map((r, i) => {
+    const rCls = rankClasses[i] || 'rank-other';
+    const meCls = r.isMe ? ' is-me' : '';
+    return (
+      '<div class="lb-row ' + rCls + meCls + '">' +
+        '<div class="lb-rank-badge">' + (medals[i] || '#' + (i + 1)) + '</div>' +
+        '<div class="lb-player-name">' + r.name + '</div>' +
+        '<div class="lb-score-pill">' + r.score.toLocaleString() + ' ' + UI_ICONS.coin + '</div>' +
+      '</div>'
+    );
+  }).join('');
 }
+
 
 function getSupplierGiftCoins() {
   const powerVal = getCurrentPowerOrderValue(state.pvzLevel);
@@ -976,7 +998,7 @@ function renderDreamModal() {
     document.getElementById('dream-step-badge').textContent = t('ЭТАП ', 'STAGE ') + (state.dreamStage + 1) + t(' ИЗ 12', ' OF 12');
     document.getElementById('dream-step-name').textContent = stageTitle(stage);
     document.getElementById('dream-step-bonus').textContent = t('Бонус: +', 'Bonus: +') + Math.round(stage.bonus * 100) + '%';
-    if (state.dreamDelivering) { btn.disabled = false; btn.textContent = '📺 -60s (' + Math.ceil(state.dreamTimeLeft) + 's)'; }
+    if (state.dreamDelivering) { btn.disabled = false; btn.textContent = '📺 -90s (' + Math.ceil(state.dreamTimeLeft) + 's)'; }
     else { btn.disabled = state.coins < stage.cost; btn.innerHTML = stage.cost.toLocaleString() + ' ' + UI_ICONS.coin; }
   }
 }
@@ -1058,7 +1080,41 @@ function renderHeader() {
   if (now < state.boosts.droneUntil) bList.push('🤖:' + Math.ceil((state.boosts.droneUntil - now) / 1000) + 's');
   document.getElementById('boost-indicator').textContent = bList.join(' ');
 }
-function renderClients()
+const missingDoorImgs = new Set();
+
+function renderClients() {
+  const row = document.getElementById('clients-row');
+  row.innerHTML = '';
+  state.clients.forEach((client, idx) => {
+    const card = document.createElement('div');
+    card.dataset.clientIdx = idx;
+    if (!client) {
+      const safeLvl = Math.min(6, Math.max(1, state.pvzLevel || 1));
+      const targetFile = 'door_pvz_' + safeLvl + '.webp';
+      const finalSrc = missingDoorImgs.has(targetFile) ? 'door_pvz_1.webp' : targetFile;
+      card.className = 'client-card';
+      card.innerHTML =
+        '<div class="client-portrait door-portrait">' +
+          '<img src="' + finalSrc + '" alt="" class="door-waiting-img" onerror="missingDoorImgs.add(\'' + targetFile + '\');this.onerror=null;this.src=\'door_pvz_1.webp\';" />' +
+        '</div>';
+      row.appendChild(card); return;
+    }
+    const hasItem = state.grid.some((cellObj, i) => i < state.unlockedCells && cellObj && !cellObj.isDreamBox && cellObj.lvl === client.reqLvl);
+    const pct = Math.max(0, (client.patience / client.maxPatience) * 100);
+    const partnerBadgeText = state.dreamDelivering ? ' -15с' : ' +50% 💰';
+    card.className = 'client-card' + (client.isVip ? ' vip' : '') + (client.isDreamPartner ? ' dream-partner' : '') + (hasItem ? ' ready' : '');
+    card.onpointerdown = e => { e.preventDefault(); if (!isPaused) fulfillClient(idx); };
+    card.innerHTML =
+      (client.isVip ? '<span class="vip-badge">VIP</span>' : '') +
+      (client.isDreamPartner ? '<span class="dream-partner-badge">' + getStoryConfig().icon + partnerBadgeText + '</span>' : '') +
+      '<div class="client-portrait">' + renderAvatarHtml(client.avatar) + '</div>' +
+      '<div class="client-reward-corner">+' + getItemReward(client.reqLvl, client.isVip).toLocaleString() + ' ' + UI_ICONS.coin + '</div>' +
+      '<div class="client-want-corner">' + getItemSvgHtml(client.reqLvl, false) + '</div>' +
+      '<div class="patience-bar"><div class="patience-fill" id="patience-' + idx + '" style="width:' + pct + '%; background:' + (pct < 30 ? '#ef4444' : '#16a34a') + '"></div></div>';
+    row.appendChild(card);
+  });
+}
+
 function renderGrid() {
   const gridEl = document.getElementById('warehouse-grid');
   gridEl.innerHTML = '';
@@ -1235,8 +1291,9 @@ function applyLanguage(lang) {
   setText('#btn-new-game', '🏠 На главную / Сменить мечту', '🏠 Home / Change Goal');
   setText('#stats-items-heading', 'ВЫДАНО ПО ТОВАРАМ', 'ITEMS DELIVERED');
   setText('#pause-hint-text', 'Игра на паузе. Таймеры остановлены, прогресс сохранён.', 'Game is paused. Timers are stopped, progress saved.');
-  setText('#leaderboard-modal h2', '🏆 Рейтинг миллионеров', '🏆 Top Earners');
-  setText('#leaderboard-modal p', 'Топ игроков по общей сумме заработанных монет', 'Top players by total coins earned');
+  setText('#lb-ribbon-title', '🏆 Рейтинг миллионеров', '🏆 Top Earners');
+  setText('#lb-subtitle', 'Топ игроков по общей сумме заработанных монет', 'Top players by total coins earned');
+
 
   const settingLabels = document.querySelectorAll('#settings-modal .setting-row label');
   if (settingLabels[0] && settingLabels[0].lastChild) settingLabels[0].lastChild.textContent = isEn ? ' 🎵 Background Music' : ' 🎵 Фоновая музыка';
