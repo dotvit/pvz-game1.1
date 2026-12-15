@@ -231,10 +231,61 @@ const audioEngine = {
     osc.start(now); osc.stop(now + dur);
   },
 
-  sfxClick() { this.playTone(520, 'sine', 0.05, 0.14); },
-  sfxMerge(lvl) { this.playTone(280 + lvl * 55, 'triangle', 0.16, 0.25, 420 + lvl * 75); },
-  sfxCoin() { this.playTone(987, 'sine', 0.09, 0.2); setTimeout(() => this.playTone(1318, 'sine', 0.16, 0.22), 65); },
-  sfxVip() { [523, 659, 783, 1046].forEach((n, i) => setTimeout(() => this.playTone(n, 'triangle', 0.18, 0.22), i * 70)); },
+    sfxBuffers: {},
+
+  playSfxFile(fileName, volScale = 1.0, rate = 1.0, fallbackFn = null) {
+    if (!state.settings.sfxEnabled) return;
+    const baseVol = Math.min(1, Math.max(0, (state.settings.sfxVolume / 100) * volScale));
+    if (baseVol <= 0.001) return;
+
+    if (!this.sfxBuffers[fileName]) {
+      const a = new Audio(fileName);
+      a.preload = 'auto';
+      a.onerror = () => { this.sfxBuffers[fileName] = 'missing'; if (fallbackFn) fallbackFn(); };
+      this.sfxBuffers[fileName] = a;
+    }
+
+    const cached = this.sfxBuffers[fileName];
+    if (cached === 'missing') {
+      if (fallbackFn) fallbackFn();
+      return;
+    }
+
+    try {
+      const snd = cached.cloneNode(true);
+      snd.volume = baseVol;
+      snd.playbackRate = rate;
+      snd.play().catch(() => { if (fallbackFn) fallbackFn(); });
+    } catch (e) {
+      if (fallbackFn) fallbackFn();
+    }
+  },
+
+  sfxClick() {
+    this.playSfxFile('sfx_click.mp3', 0.65, 1.0, () => this.playTone(520, 'sine', 0.05, 0.14));
+  },
+  sfxBox() {
+    this.playSfxFile('sfx_box.mp3', 0.55, 0.95 + Math.random() * 0.12, () => this.playTone(190, 'triangle', 0.06, 0.12));
+  },
+  sfxBell() {
+    this.playSfxFile('sfx_bell.mp3', 0.6, 1.0, () => this.playTone(1174, 'sine', 0.18, 0.15));
+  },
+  sfxMerge(lvl) {
+    const pitchRate = Math.min(1.38, 0.96 + (lvl - 1) * 0.06);
+    this.playSfxFile('sfx_merge.mp3', 0.85, pitchRate, () => this.playTone(280 + lvl * 55, 'triangle', 0.16, 0.25, 420 + lvl * 75));
+  },
+  sfxCoin() {
+    this.playSfxFile('sfx_coin.mp3', 0.85, 1.0, () => {
+      this.playTone(987, 'sine', 0.09, 0.2);
+      setTimeout(() => this.playTone(1318, 'sine', 0.16, 0.22), 65);
+    });
+  },
+  sfxVip() {
+    this.playSfxFile('sfx_win.mp3', 0.9, 1.0, () => {
+      [523, 659, 783, 1046].forEach((n, i) => setTimeout(() => this.playTone(n, 'triangle', 0.18, 0.22), i * 70));
+    });
+  },
+
   syncMusicVolume() {
     if (!this.bgmAudio) return;
     const shouldPause = !state.settings.musicEnabled || (isPaused && this.currentMode !== 'menu');
@@ -636,6 +687,8 @@ function spawnBox() {
     state.grid[targetIdx] = { lvl: spawnLvl, goldenUntil: isGolden ? Date.now() + 10000 : 0 };
     if (isGolden) showToast(t('🎁 Золотая посылка! Объедини за 10с', '🎁 Golden box! Merge within 10s'));
   }
+  audioEngine.sfxBox();
+
   if (!dragState.active) { renderGrid(); renderClients(); }
   return true;
 }
@@ -682,7 +735,9 @@ function spawnClient() {
     chosenAvatar = finalPool[Math.floor(Math.random() * finalPool.length)];
   }
   state.clients[slot] = { avatar: chosenAvatar, reqLvl, isVip, isDreamPartner, maxPatience: patience, patience };
-  if (isVip || isDreamPartner) audioEngine.sfxVip();
+ if (isVip || isDreamPartner) audioEngine.sfxVip();
+else audioEngine.sfxBell();
+
   renderClients();
 }
 function flyCoinsToWallet(startX, startY, count = 4, onArrive = null) {
