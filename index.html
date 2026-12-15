@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Симулятор ПВЗ: Merge &amp; Tycoon</title>
-  <link rel="stylesheet" href="style.css?v=67" />
+  <link rel="stylesheet" href="style.css?v=70" />
   <script src="/sdk.js"></script>
 </head>
 <body>
@@ -31,7 +31,7 @@
       <div class="hud-actions">
         <button id="btn-hud-gift" class="hud-btn btn-hud-blue" title="Подарок"><span class="hud-btn-gloss"></span><img src="icon_gift.webp" alt="" onerror="this.outerHTML='🎁'" /></button>
         <button id="btn-hud-leaderboard" class="hud-btn btn-hud-gold" title="Рейтинг"><span class="hud-btn-gloss"></span><img src="icon_trophy.webp" alt="" onerror="this.outerHTML='🏆'" /></button>
-        <button id="btn-game-settings" class="hud-btn btn-hud-cyan" title="Настройки"><span class="hud-btn-gloss"></span><img src="icon_gear.webp" alt="" onerror="this.outerHTML='⚙️'" /></button>
+        <button id="btn-game-settings" class="hud-btn btn-hud-cyan" title="Настройки"><span class="hud-btn-gloss"></span><span style="font-size:20px;position:relative;z-index:2;">⚙️</span></button>
       </div>
     </header>
 
@@ -55,9 +55,9 @@
       </div>
 
       <div class="right-col">
-                <div class="cream-card generator-card">
+        <div class="cream-card generator-card">
           <div class="gen-icon-wrap">
-            <img src="box_gen.webp" alt="" onerror="this.outerHTML='📦'" />
+            <img src="item_2.webp" alt="" onerror="this.outerHTML='📦'" />
           </div>
           <div class="gen-meta">
             <div class="gen-top-row">
@@ -69,7 +69,6 @@
           <button id="btn-fast-box" class="btn-spawn-box">+1 Коробка</button>
         </div>
 
-
         <div class="cream-card boosts-card">
           <div class="card-header-label">
             <span id="boosts-header-label">Бусты</span>
@@ -77,11 +76,11 @@
           </div>
           <div class="boosts-grid">
             <button id="btn-ad-x2" class="boost-tile yellow">
-              <img src="boost_x2.webp" alt="" onerror="this.outerHTML='⚡'" />
+              <img src="icon_fire.webp" alt="" onerror="this.outerHTML='⚡'" />
               <span>x2 Доход<br><small>60 сек</small></span>
             </button>
             <button id="btn-ad-drone" class="boost-tile blue">
-              <img src="boost_drone.webp" alt="" onerror="this.outerHTML='🤖'" />
+              <img src="upg_scanner.webp" alt="" onerror="this.outerHTML='🤖'" />
               <span>Авто-дрон<br><small>30 сек</small></span>
             </button>
           </div>
@@ -250,6 +249,6 @@
   </div>
 
   <div id="toast"></div>
-  <script src="game.js?v=67"></script>
+  <script src="game.js?v=70"></script>
 </body>
 </html>
