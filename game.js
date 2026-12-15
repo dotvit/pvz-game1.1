@@ -201,8 +201,15 @@ function generateQuest(questNumber = 1, pvzLvl = 1) {
   const target = Math.min(35, Math.max(6, Math.round(5 + questNumber * 1.4)));
   return { num: questNumber, type: 'serve_any', target, progress: 0, titleRu: 'Выдать любых заказов: ' + target, titleEn: 'Complete orders: ' + target, rewardCoins: Math.round(powerVal * 2.6), rewardXp: 0 };
 }
+const BGM_TRACKS = {
+  menu: 'bgm_menu.mp3',
+  game: ['bgm_game_1.mp3', 'bgm_game_2.mp3', 'bgm_game_3.mp3']
+};
+
 const audioEngine = {
   ctx: null, musicTimer: null, step: 0,
+  bgmAudio: null, currentMode: null, gameTrackIdx: 0, useFallbackSynth: false,
+
   init() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -210,6 +217,7 @@ const audioEngine = {
     }
     if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
   },
+
   playTone(freq, type, dur, vol, slideTo = null) {
     if (!state.settings.sfxEnabled) return;
     this.init();
@@ -222,11 +230,51 @@ const audioEngine = {
     osc.connect(gain); gain.connect(this.ctx.destination);
     osc.start(now); osc.stop(now + dur);
   },
+
   sfxClick() { this.playTone(520, 'sine', 0.05, 0.14); },
   sfxMerge(lvl) { this.playTone(280 + lvl * 55, 'triangle', 0.16, 0.25, 420 + lvl * 75); },
   sfxCoin() { this.playTone(987, 'sine', 0.09, 0.2); setTimeout(() => this.playTone(1318, 'sine', 0.16, 0.22), 65); },
   sfxVip() { [523, 659, 783, 1046].forEach((n, i) => setTimeout(() => this.playTone(n, 'triangle', 0.18, 0.22), i * 70)); },
-  startMusic() {
+  syncMusicVolume() {
+    if (!this.bgmAudio) return;
+    const shouldPause = !state.settings.musicEnabled || (isPaused && this.currentMode !== 'menu');
+    if (shouldPause) {
+      this.bgmAudio.pause();
+    } else {
+      this.bgmAudio.volume = Math.min(1, Math.max(0, (state.settings.musicVolume / 100) * 0.45));
+      if (this.bgmAudio.paused) this.bgmAudio.play().catch(() => {});
+    }
+  },
+
+  playTrack(src, loopSingle = false) {
+    if (this.bgmAudio) { this.bgmAudio.pause(); this.bgmAudio = null; }
+    const audio = new Audio(src);
+    audio.loop = loopSingle;
+    audio.volume = Math.min(1, Math.max(0, (state.settings.musicVolume / 100) * 0.45));
+    audio.onerror = () => { this.useFallbackSynth = true; this.startFallbackSynth(); };
+    if (!loopSingle) {
+      audio.onended = () => {
+        if (this.currentMode !== 'game') return;
+        this.gameTrackIdx = (this.gameTrackIdx + 1) % BGM_TRACKS.game.length;
+        this.playTrack(BGM_TRACKS.game[this.gameTrackIdx], false);
+      };
+    }
+    this.bgmAudio = audio;
+    this.syncMusicVolume();
+  },
+
+  setMusicMode(mode) {
+    if (this.currentMode === mode && this.bgmAudio && !this.useFallbackSynth) {
+      this.syncMusicVolume();
+      return;
+    }
+    this.currentMode = mode;
+    if (this.useFallbackSynth) { this.startFallbackSynth(); return; }
+    if (mode === 'menu') this.playTrack(BGM_TRACKS.menu, true);
+    else this.playTrack(BGM_TRACKS.game[this.gameTrackIdx % BGM_TRACKS.game.length], false);
+  },
+
+  startFallbackSynth() {
     if (this.musicTimer) return;
     const notes = [261.6, 329.6, 392.0, 493.8, 392.0, 329.6, 293.6, 349.2];
     this.musicTimer = setInterval(() => {
@@ -239,8 +287,11 @@ const audioEngine = {
       osc.start(now); osc.stop(now + 0.36);
       this.step++;
     }, 450);
-  }
+  },
+
+  startMusic() { this.setMusicMode(this.currentMode || 'game'); }
 };
+
 function getItemSvgHtml(lvl, isMini = false) {
   const wrapCls = isMini ? 'svg-mini-wrap' : 'svg-item-wrap';
   const emojis = ['', '✉️', '📦', '🫖', '🖥️', '📱', '🛴', '🎮', '🎬'];
@@ -378,7 +429,8 @@ function loadGame() {
   } catch (e) { return false; }
 }
 
-function setPaused(paused) { isPaused = paused; if (paused) saveGame(); }
+function setPaused(paused) { isPaused = paused; if (paused) saveGame(); if (typeof audioEngine !== 'undefined') audioEngine.syncMusicVolume(); }
+
 function formatPlayTime(totalSec) {
   const sec = Math.max(0, Math.floor(totalSec || 0));
   const h = Math.floor(sec / 3600);
@@ -1304,6 +1356,8 @@ function applyLanguage(lang) {
 }
 function openHomeScreen(allowContinue = false) {
   setPaused(true);
+    audioEngine.setMusicMode('menu');
+
   const home = document.getElementById('home-screen'), nickInput = document.getElementById('input-nickname'), btnCont = document.getElementById('btn-continue-saved');
   if (nickInput && state.nickname) nickInput.value = state.nickname;
   if (btnCont) btnCont.style.display = allowContinue ? 'block' : 'none';
@@ -1352,8 +1406,9 @@ bindClick('btn-open-settings', () => openSettingsModal(false));
 bindClick('btn-game-settings', () => openSettingsModal(true));
 bindClick('btn-close-settings', closeSettingsModal);
 bindClick('btn-resume-settings', closeSettingsModal);
-document.getElementById('chk-music').onchange = e => { state.settings.musicEnabled = e.target.checked; saveGame(); };
-document.getElementById('rng-music').oninput = e => { state.settings.musicVolume = Number(e.target.value); saveGame(); };
+document.getElementById('chk-music').onchange = e => { state.settings.musicEnabled = e.target.checked; saveGame(); audioEngine.syncMusicVolume(); };
+document.getElementById('rng-music').oninput = e => { state.settings.musicVolume = Number(e.target.value); saveGame(); audioEngine.syncMusicVolume(); };
+
 document.getElementById('chk-sfx').onchange = e => { state.settings.sfxEnabled = e.target.checked; saveGame(); };
 document.getElementById('rng-sfx').oninput = e => { state.settings.sfxVolume = Number(e.target.value); audioEngine.sfxClick(); saveGame(); };
 
@@ -1402,6 +1457,11 @@ bindClick('btn-new-game', askNewGame);
 applyLanguage(currentLang);
 if (loadGame()) { renderAll(); openHomeScreen(true); } else { openHomeScreen(false); }
 requestAnimationFrame(gameLoop);
+window.addEventListener('pointerdown', () => {
+  audioEngine.init();
+  if (!audioEngine.currentMode) audioEngine.setMusicMode(document.getElementById('home-screen').classList.contains('open') ? 'menu' : 'game');
+  else audioEngine.syncMusicVolume();
+}, { once: true });
 
 
 
