@@ -1406,8 +1406,9 @@ bindClick('btn-open-settings', () => openSettingsModal(false));
 bindClick('btn-game-settings', () => openSettingsModal(true));
 bindClick('btn-close-settings', closeSettingsModal);
 bindClick('btn-resume-settings', closeSettingsModal);
-document.getElementById('chk-music').onchange = e => { state.settings.musicEnabled = e.target.checked; saveGame(); };
-document.getElementById('rng-music').oninput = e => { state.settings.musicVolume = Number(e.target.value); saveGame(); };
+document.getElementById('chk-music').onchange = e => { state.settings.musicEnabled = e.target.checked; saveGame(); audioEngine.syncMusicVolume(); };
+document.getElementById('rng-music').oninput = e => { state.settings.musicVolume = Number(e.target.value); saveGame(); audioEngine.syncMusicVolume(); };
+
 document.getElementById('chk-sfx').onchange = e => { state.settings.sfxEnabled = e.target.checked; saveGame(); };
 document.getElementById('rng-sfx').oninput = e => { state.settings.sfxVolume = Number(e.target.value); audioEngine.sfxClick(); saveGame(); };
 
