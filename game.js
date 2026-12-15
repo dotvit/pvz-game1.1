@@ -288,7 +288,8 @@ const audioEngine = {
 
   syncMusicVolume() {
     if (!this.bgmAudio) return;
-    const shouldPause = !state.settings.musicEnabled || (isPaused && this.currentMode !== 'menu');
+    const shouldPause = !state.settings.musicEnabled || (isPaused const shouldPause = !state.settings.musicEnabled || Boolean(activeStory) || (isPaused && this.currentMode !== 'menu');
+&& this.currentMode !== 'menu');
     if (shouldPause) {
       this.bgmAudio.pause();
     } else {
