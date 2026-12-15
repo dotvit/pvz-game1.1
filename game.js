@@ -180,27 +180,29 @@ function getCurrentPowerOrderValue(pvzLvl = 1) {
 function generateQuest(questNumber = 1, pvzLvl = 1) {
   const maxAllowed = getMaxAllowedItemLvl(pvzLvl);
   const powerVal = getCurrentPowerOrderValue(pvzLvl);
+  const questScale = 1 + (questNumber - 1) * 0.07;
   const types = ['serve_any', 'merge', 'serve_item'];
   if (questNumber >= 3 && pvzLvl >= 2) types.push('vip');
   const type = types[(questNumber - 1) % types.length];
 
   if (type === 'merge') {
     const target = Math.min(45, Math.max(8, Math.round(7 + questNumber * 1.6)));
-    return { num: questNumber, type, target, progress: 0, titleRu: 'Сделать слияний: ' + target, titleEn: 'Make merges: ' + target, rewardCoins: Math.round(powerVal * 2.5), rewardXp: 0 };
+    return { num: questNumber, type, target, progress: 0, titleRu: 'Сделать слияний: ' + target, titleEn: 'Make merges: ' + target, rewardCoins: Math.round(powerVal * 2.5 * questScale), rewardXp: 0 };
   }
   if (type === 'vip') {
     const target = Math.min(5, Math.max(1, Math.floor(questNumber / 4) + 1));
-    return { num: questNumber, type, target, progress: 0, titleRu: 'Обслужить VIP-клиентов: ' + target, titleEn: 'Serve VIP clients: ' + target, rewardCoins: Math.round(powerVal * 4.2), rewardXp: 0 };
+    return { num: questNumber, type, target, progress: 0, titleRu: 'Обслужить VIP-клиентов: ' + target, titleEn: 'Serve VIP clients: ' + target, rewardCoins: Math.round(powerVal * 4.2 * questScale), rewardXp: 0 };
   }
   if (type === 'serve_item') {
     const reqLvl = Math.min(maxAllowed, Math.max(1, 1 + (questNumber % maxAllowed)));
     const cfg = ITEMS_CONFIG[reqLvl];
     const target = Math.max(3, Math.round(6 - reqLvl * 0.35 + questNumber * 0.35));
-    return { num: questNumber, type, reqLvl, target, progress: 0, titleRu: 'Выдать ' + cfg.name + ': ' + target + ' шт.', titleEn: 'Deliver ' + cfg.nameEn + ': ' + target, rewardCoins: Math.round(powerVal * 3.0), rewardXp: 0 };
+    return { num: questNumber, type, reqLvl, target, progress: 0, titleRu: 'Выдать ' + cfg.name + ': ' + target + ' шт.', titleEn: 'Deliver ' + cfg.nameEn + ': ' + target, rewardCoins: Math.round(powerVal * 3.0 * questScale), rewardXp: 0 };
   }
   const target = Math.min(35, Math.max(6, Math.round(5 + questNumber * 1.4)));
-  return { num: questNumber, type: 'serve_any', target, progress: 0, titleRu: 'Выдать любых заказов: ' + target, titleEn: 'Complete orders: ' + target, rewardCoins: Math.round(powerVal * 2.6), rewardXp: 0 };
+  return { num: questNumber, type: 'serve_any', target, progress: 0, titleRu: 'Выдать любых заказов: ' + target, titleEn: 'Complete orders: ' + target, rewardCoins: Math.round(powerVal * 2.6 * questScale), rewardXp: 0 };
 }
+
 const BGM_TRACKS = {
   menu: 'bgm_menu.mp3',
   game: ['bgm_game_1.mp3', 'bgm_game_2.mp3', 'bgm_game_3.mp3']
