@@ -543,13 +543,16 @@ function openSettingsModal(inGame = false) {
 
 function closeSettingsModal() {
   document.getElementById('settings-modal').classList.remove('open');
-  saveGame();
   const homeOpen = document.getElementById('home-screen').classList.contains('open');
   const dreamOpen = document.getElementById('dream-modal').classList.contains('open');
   const lbOpen = document.getElementById('leaderboard-modal').classList.contains('open');
   const giftOpen = document.getElementById('gift-modal').classList.contains('open');
-  if (!homeOpen && !dreamOpen && !lbOpen && !giftOpen && state.storyId) setPaused(false);
+  if (!homeOpen && !dreamOpen && !lbOpen && !giftOpen && state.storyId) {
+    setPaused(false);
+    collectOfflineEarnings();
+  }
 }
+
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && !isPaused && state.storyId) openSettingsModal(true);
