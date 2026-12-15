@@ -679,6 +679,9 @@ function collectOfflineEarnings() {
   if (btn1) btn1.innerHTML = t('Забрать ', 'Claim ') + earned.toLocaleString() + ' ' + UI_ICONS.coin;
   if (btn2) btn2.innerHTML = '📺 ' + (earned * 2).toLocaleString() + ' ' + UI_ICONS.coin + ' (×2)';
 
+  bindClick('btn-offline-claim', () => finalizeOfflineClaim(1));
+  bindClick('btn-offline-x2', () => showRewardedAd(() => finalizeOfflineClaim(2)));
+
   const modal = document.getElementById('offline-modal');
   if (modal) modal.classList.add('open');
 }
