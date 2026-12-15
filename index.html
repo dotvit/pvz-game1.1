@@ -4,123 +4,160 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Симулятор ПВЗ: Merge &amp; Tycoon</title>
-  <link rel="icon" href="item_1.webp" type="image/webp" />
+  <link rel="stylesheet" href="style.css?v=66" />
   <script src="/sdk.js"></script>
-  <link rel="stylesheet" href="style.css?v=36" />
 </head>
 <body>
   <div id="bg-layer" class="bg-lvl-1"></div>
-  <div id="toast"></div>
 
   <div id="app">
     <header class="top-hud">
       <div class="coin-pill">
         <span class="coin-pill-icon"><img src="icon_coin.webp" alt="" class="ui-inline-icon" onerror="this.outerHTML='💰'" /></span>
-        <span id="coins-val" class="coin-pill-val">50</span>
-        <button id="btn-hud-plus" class="btn-plus-coin" title="+1">+</button>
+        <span class="coin-pill-val" id="coins-val">50</span>
+        <button id="btn-hud-plus" class="btn-plus-coin">+</button>
       </div>
+
       <div class="pvz-pill">
         <div class="pvz-pill-top">
           <span id="pvz-location-name">ПВЗ УР.1: ГАРАЖ</span>
-          <span id="rep-val" class="pvz-pill-rep">0/180 ⭐</span>
+          <span class="pvz-pill-rep" id="rep-val">4.80 ⭐</span>
         </div>
-        <div class="rep-bar"><div id="rep-fill" class="rep-fill"></div></div>
+        <div class="rep-bar"><div class="rep-fill" id="rep-fill"></div></div>
       </div>
-      <button id="btn-pvz-upgrade" class="btn-pvz-up" disabled>Ур.2: 750 💰</button>
+
+      <button id="btn-pvz-upgrade" class="btn-pvz-up">Ур.2: 2 400 💰</button>
       <div class="hud-actions">
         <button id="btn-hud-gift" class="hud-btn btn-hud-blue" title="Подарок"><span class="hud-btn-gloss"></span><img src="icon_gift.webp" alt="" onerror="this.outerHTML='🎁'" /></button>
         <button id="btn-hud-leaderboard" class="hud-btn btn-hud-gold" title="Рейтинг"><span class="hud-btn-gloss"></span><img src="icon_trophy.webp" alt="" onerror="this.outerHTML='🏆'" /></button>
-        <button id="btn-game-settings" class="hud-btn btn-hud-cyan" title="Настройки"><span class="hud-btn-gloss"></span><img src="icon_settings.webp" alt="" onerror="this.outerHTML='⚙️'" /></button>
+        <button id="btn-game-settings" class="hud-btn btn-hud-cyan" title="Настройки"><span class="hud-btn-gloss"></span><img src="icon_gear.webp" alt="" onerror="this.outerHTML='⚙️'" /></button>
       </div>
     </header>
 
-    <div id="quest-banner" class="quest-banner">
-      <div class="quest-badge-icon"><img src="icon_quest.webp" alt="" style="width:28px;height:28px;object-fit:contain;" onerror="this.outerHTML='📋'" /></div>
+    <div class="quest-banner" id="quest-banner">
+      <div class="quest-badge-icon"><img src="icon_clipboard.webp" alt="" onerror="this.outerHTML='📋'" /></div>
       <div class="quest-info">
-        <div style="display:flex;justify-content:space-between;gap:8px;">
-          <div id="quest-title" class="quest-title">Контракт #1</div>
-          <div id="quest-count" class="quest-count">0 / 3</div>
-        </div>
-        <div class="quest-progress-bar"><div id="quest-progress-fill" class="quest-progress-fill"></div></div>
+        <div class="quest-title" id="quest-title">Контракт #1</div>
+        <div class="quest-progress-bar"><div class="quest-progress-fill" id="quest-progress-fill"></div></div>
       </div>
-      <button id="btn-quest-claim" class="btn-quest-claim" disabled>+60 💰</button>
+      <div class="quest-count" id="quest-count">0 / 6</div>
+      <button id="btn-quest-claim" class="btn-quest-claim" disabled>+52 💰</button>
     </div>
+
     <main class="middle-stage">
-      <section id="clients-row" class="clients-col"></section>
-      <section class="board-col">
-        <div class="wooden-tray"><div id="warehouse-grid" class="grid"></div></div>
-      </section>
-      <aside class="right-col">
+      <div class="clients-col" id="clients-row"></div>
+
+      <div class="board-col">
+        <div class="wooden-tray">
+          <div class="grid" id="warehouse-grid"></div>
+        </div>
+      </div>
+      <div class="right-col">
         <div class="cream-card generator-card">
-          <div class="gen-icon-wrap"><img src="icon_box_gen.webp" alt="" onerror="this.outerHTML='📦'" /></div>
-          <div class="gen-meta">
-            <div class="gen-top-row"><span id="gen-title-label">Коробка</span><span id="combo-label" class="combo-tag">🔥 x1.0</span></div>
-            <div class="conveyor-progress"><div id="conveyor-fill" class="conveyor-fill"></div></div>
+          <div class="gen-icon-wrap">
+            <img src="box_gen.webp" alt="" class="gen-3d-img" onerror="this.outerHTML='📦'" />
           </div>
-          <button id="btn-fast-box" class="btn-green-main btn-spawn-box">+1 Коробка</button>
+          <div class="gen-top-row">
+            <span id="gen-title-label">Коробка</span>
+            <span class="combo-tag" id="combo-label">🔥 x1.0</span>
+          </div>
+          <div class="conveyor-bar"><div class="conveyor-fill" id="conveyor-fill"></div></div>
+          <button id="btn-fast-box" class="btn-spawn-box">+1 Коробка</button>
         </div>
-        <div class="cream-card">
-          <div class="card-header-label"><span id="boosts-header-label">Бусты</span><span id="boost-indicator"></span></div>
+
+        <div class="cream-card boosts-card">
+          <div class="card-header-label">
+            <span id="boosts-header-label">Бусты</span>
+            <span id="boost-indicator"></span>
+          </div>
           <div class="boosts-grid">
-            <button id="btn-ad-x2" class="boost-tile boost-yellow"><img src="icon_bolt.webp" alt="" onerror="this.outerHTML='⚡'" /><div><div>x2 Доход</div><small>60 сек</small></div></button>
-            <button id="btn-ad-drone" class="boost-tile boost-blue"><img src="icon_drone.webp" alt="" onerror="this.outerHTML='🤖'" /><div><div>Авто-дрон</div><small>30 сек</small></div></button>
+            <button id="btn-ad-x2" class="boost-tile yellow">
+              <img src="boost_x2.webp" alt="" onerror="this.outerHTML='⚡'" />
+              <span>x2 Доход<br><small>60 сек</small></span>
+            </button>
+            <button id="btn-ad-drone" class="boost-tile blue">
+              <img src="boost_drone.webp" alt="" onerror="this.outerHTML='🤖'" />
+              <span>Авто-дрон<br><small>30 сек</small></span>
+            </button>
           </div>
         </div>
-        <div id="dream-banner" class="cream-card dream-card-mini">
-          <div id="dream-side-preview" class="dream-mini-img"></div>
-          <div class="dream-mini-bottom">
-            <span id="dream-title" class="dream-mini-title">Мечта 1/12</span>
-            <button id="btn-dream-action" class="btn-gold-mini">800 💰</button>
+
+        <div class="cream-card dream-card-mini" id="dream-banner">
+          <div class="dream-mini-img" id="dream-side-preview">🚗</div>
+          <div class="dream-mini-foot">
+            <span class="dream-mini-title" id="dream-title">Мечта 0/12</span>
+            <button id="btn-dream-action" class="btn-gold-mini">400 💰</button>
           </div>
         </div>
-      </aside>
+      </div>
     </main>
 
-    <footer id="upgrades-list" class="bottom-shelf"></footer>
+    <footer class="bottom-shelf" id="upgrades-list"></footer>
   </div>
-
   <div id="home-screen" class="modal-overlay open">
     <div class="start-box">
       <div class="home-top-bar">
-        <span class="start-badge">СИМУЛЯТОР ПВЗ</span>
-        <div class="home-top-actions">
-          <button id="btn-lang-toggle" class="icon-btn" title="Язык">RU</button>
-          <button id="btn-open-leaderboard" class="icon-btn" title="Рейтинг">🏆</button>
-          <button id="btn-open-settings" class="icon-btn" title="Настройки">⚙️</button>
+        <div class="start-badge">СИМУЛЯТОР ПВЗ</div>
+        <div class="home-top-btns">
+          <button id="btn-lang-toggle" class="btn-top-icon" title="Language">RU</button>
+          <button id="btn-open-leaderboard" class="btn-top-icon" title="Рейтинг">🏆</button>
+          <button id="btn-open-settings" class="btn-top-icon" title="Настройки">⚙️</button>
         </div>
       </div>
       <h1>Твой путь к мечте</h1>
-      <p style="font-size:12px;margin:0 0 10px;color:var(--text-muted);font-weight:700;">Введи никнейм, выбери главную цель и развивай свой пункт выдачи заказов!</p>
-      <div class="nick-box">
-        <input id="input-nickname" type="text" maxlength="16" placeholder="Придумай никнейм (3-16 симв.)" />
-        <div id="nick-error" class="nick-error"></div>
+      <p>Введи никнейм, выбери главную цель и развивай свой пункт выдачи заказов!</p>
+
+      <div class="nick-input-wrap">
+        <input type="text" id="input-nickname" maxlength="16" placeholder="Придумай никнейм (3-16 симв.)" />
+        <div id="nick-error" class="nick-error" style="display:none;"></div>
       </div>
+
       <div class="story-cards">
-        <div id="pick-story-car" class="story-card selected-story"><div class="story-icon">🚗</div><div class="story-content"><strong>Ретро-машина мечты</strong><span>Восстанови классическое авто по запчастям</span></div></div>
-        <div id="pick-story-flat" class="story-card"><div class="story-icon">🏢</div><div class="story-content"><strong>Квартира мечты</strong><span>Накопи на студию и сделай дизайнерский ремонт</span></div></div>
-        <div id="pick-story-estate" class="story-card"><div class="story-icon">🏡</div><div class="story-content"><strong>Загородная усадьба</strong><span>Купи участок у леса, построй сруб и баню</span></div></div>
+        <div class="story-card selected-story" id="pick-story-car">
+          <div class="story-icon">🚗</div>
+          <div>
+            <strong>Ретро-машина мечты</strong>
+            <span>Восстанови классическое авто по запчастям</span>
+          </div>
+        </div>
+        <div class="story-card" id="pick-story-flat">
+          <div class="story-icon">🏢</div>
+          <div>
+            <strong>Квартира мечты</strong>
+            <span>Накопи на студию и сделай дизайнерский ремонт</span>
+          </div>
+        </div>
+        <div class="story-card" id="pick-story-estate">
+          <div class="story-icon">🏡</div>
+          <div>
+            <strong>Загородная усадьба</strong>
+            <span>Купи участок у леса, построй сруб и баню</span>
+          </div>
+        </div>
       </div>
-      <div class="home-btns">
-        <button id="btn-start-game" class="btn-green-main">🚀 Начать новую игру</button>
-        <button id="btn-continue-saved" class="btn-cream-sec" style="display:none;">▶ Продолжить текущую смену</button>
-      </div>
+
+      <button id="btn-start-game" class="btn-green-main">🚀 Начать новую игру</button>
+      <button id="btn-continue-saved" class="btn-secondary-main" style="display:none;">▶ Продолжить текущую смену</button>
     </div>
   </div>
   <div id="dream-modal" class="modal-overlay">
     <div class="dream-fullscreen-box">
-      <div class="modal-header"><h2 id="dream-modal-title">🚗 Мечта</h2><div id="dream-modal-coins" style="color:#fde047;font-weight:900;"></div></div>
+      <div class="dream-top-bar">
+        <h2 id="dream-modal-title">🚗 Ретро-машина мечты</h2>
+        <div class="hud-pill" id="dream-modal-coins">50 💰</div>
+      </div>
       <div class="dream-hero-layout">
         <div id="dream-visual-box"></div>
         <div class="dream-action-dock">
           <div class="dream-step-info">
-            <div id="dream-step-badge" class="dream-step-badge">ЭТАП 1 ИЗ 12</div>
-            <div id="dream-step-name" class="dream-step-name">Этап</div>
-            <div id="dream-step-bonus" class="dream-step-bonus">+0%</div>
+            <div class="dream-step-badge" id="dream-step-badge">ЭТАП 1 ИЗ 12</div>
+            <div class="dream-step-name" id="dream-step-name">1. Купить кузов</div>
+            <div class="dream-step-bonus" id="dream-step-bonus">Бонус: +8%</div>
           </div>
-          <button id="btn-dream-modal-action" class="btn-green-main" style="width:auto;padding:10px 16px;">Заказать</button>
+          <button id="btn-dream-modal-action" class="btn-green-main">400 💰</button>
         </div>
       </div>
-      <button id="btn-close-dream" class="btn-cream-sec">← Назад к игре</button>
+      <button id="btn-close-dream" class="btn-secondary-main">← Назад к игре</button>
     </div>
   </div>
 
@@ -153,9 +190,7 @@
       </div>
     </div>
   </div>
-
-
-    <div id="leaderboard-modal" class="modal-overlay">
+  <div id="leaderboard-modal" class="modal-overlay">
     <div class="modal-box shop-popup-box lb-popup-box">
       <div class="shop-ribbon"><span id="lb-ribbon-title">🏆 Рейтинг миллионеров</span></div>
       <button id="btn-close-leaderboard" class="shop-close-btn">✕</button>
@@ -164,46 +199,50 @@
     </div>
   </div>
 
-
   <div id="gift-modal" class="modal-overlay">
-    <div class="modal-box light-modal">
-      <div class="modal-header"><h2 id="gift-modal-title">🎁 Поставка от партнёра</h2><button id="btn-close-gift" class="btn-close">✕</button></div>
-      <div id="gift-modal-desc"></div>
-      <button id="btn-claim-gift" class="btn-green-main">🎁 Забрать поставку</button>
-    </div>
+    <div class="modal-box shop-popup-box"></div>
   </div>
+
   <div id="month-report-modal" class="modal-overlay">
     <div class="modal-box shop-popup-box report-popup-box">
-      <div class="shop-ribbon"><span>📊 Итоги месяца</span></div>
+      <div class="shop-ribbon"><span>📅 Итоги месяца</span></div>
       <div id="month-report-content"></div>
-      <button id="btn-close-month-report" class="btn-green-main" style="margin-top:12px;">🚀 Начать новый месяц</button>
+      <button id="btn-close-month-report" class="shop-action-btn green" style="margin-top:14px;">🚀 Начать новый месяц</button>
+    </div>
+  </div>
+
+  <div id="offline-modal" class="modal-overlay">
+    <div class="modal-box shop-popup-box offline-popup-box">
+      <div class="shop-ribbon"><span id="offline-ribbon-title">💤 Смена без вас</span></div>
+      <div id="offline-modal-content"></div>
+      <div class="offline-actions-row">
+        <button id="btn-offline-claim" class="shop-action-btn gold">Забрать</button>
+        <button id="btn-offline-x2" class="shop-action-btn green">📺 Забрать ×2</button>
+      </div>
     </div>
   </div>
 
   <div id="story-modal" class="modal-overlay">
     <div class="story-comic-box">
-      <button id="btn-skip-story" class="btn-skip-story">Пропустить ⏭</button>
-      <div class="story-comic-art">
-        <img id="story-comic-img" src="story_pvz_1.webp" alt="" />
-        <div id="story-chapter-badge" class="story-chapter-badge">ГЛАВА 1</div>
+      <div class="story-comic-top">
+        <span id="story-chapter-badge" class="story-chapter-badge">ГЛАВА 1</span>
+        <button id="btn-skip-story" class="btn-skip-story">Пропустить ✕</button>
       </div>
-      <div class="story-comic-dialog">
+      <div class="story-art-frame">
+        <img id="story-comic-img" src="story_pvz_1.webp" alt="" class="story-comic-img" onerror="this.style.display='none'" />
+      </div>
+      <div class="story-dialog-card">
         <div id="story-speaker-name" class="story-speaker-name">Степаныч</div>
-        <div id="story-dialog-text" class="story-dialog-text"></div>
-        <div class="story-comic-footer">
+        <p id="story-dialog-text" class="story-dialog-text">Добро пожаловать в гараж!</p>
+        <div class="story-dialog-foot">
           <div id="story-comic-dots" class="story-comic-dots"></div>
-          <button id="btn-story-next" class="btn-story-next">Далее ▶</button>
+          <button id="btn-story-next" class="btn-green-main btn-story-next">Далее ▶</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="rotate-hint">
-    <div style="font-size:48px;margin-bottom:10px;">📱🔄</div>
-    <h2 style="margin:0 0 6px;">Поверните устройство горизонтально</h2>
-    <p style="margin:0;font-size:13px;opacity:0.85;">Игра рассчитана на альбомную ориентацию экрана</p>
-  </div>
-
-  <script src="game.js?v=36"></script>
+  <div id="toast"></div>
+  <script src="game.js?v=66"></script>
 </body>
 </html>
