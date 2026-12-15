@@ -431,7 +431,9 @@ function closeStoryModal() {
   const modal = document.getElementById('story-modal');
   if (modal) modal.classList.remove('open');
   if (!document.getElementById('home-screen').classList.contains('open') && state.storyId) setPaused(false);
+  audioEngine.syncMusicVolume();
 }
+
 
 function advanceStory() {
   if (!activeStory) return;
