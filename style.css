@@ -1079,6 +1079,22 @@ button, input {
   gap: 10px;
 }
 
+/* Оформление стартового окна ввода имени и выбора мечты */
+#home-screen .start-box {
+  background: linear-gradient(180deg, #fffdf7 0%, #f3dec0 100%);
+  border: 3.5px solid #b87a3d;
+  border-bottom-width: 6px;
+  border-radius: 22px;
+  padding: 18px 18px 20px;
+  box-shadow: 0 18px 40px rgba(24, 15, 8, 0.65), inset 0 2px 0 #ffffff;
+}
+#home-screen .start-box > p {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
 
 
 
