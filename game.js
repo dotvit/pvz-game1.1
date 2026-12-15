@@ -1275,7 +1275,7 @@ function renderUpgrades() {
       toggleHtml +
       '<div class="upg-card-icon" style="' + (key === 'scanner' && u.lvl > 0 && !state.scannerEnabled ? 'opacity:0.45;' : '') + '"><img src="' + tr.img + '" alt="" onerror="this.outerHTML=\'<span style=\\\'font-size:22px;\\\'>' + tr.emoji + '</span>\'" /></div>' +
       '<div class="upg-card-title">' + t(tr.ru, tr.en) + '</div>' +
-      '<div class="upg-card-sub">' + u.lvl + '/' + u.max + '</div>' +
+      '<div class="upg-card-sub">' + u.lvl + '/' + u.max + (key === 'margin' ? ' (+' + Math.round((getMarginMultiplier() - 1) * 100) + '%)' : '') + '</div>' +
       '<button class="btn-upg-buy" ' + (isMax || state.coins < cost ? 'disabled' : '') + '>' + (isMax ? t('МАКС', 'MAX') : cost.toLocaleString() + ' ' + UI_ICONS.coin) + '</button>';
 
     const tBtn = card.querySelector('.btn-scanner-toggle');
