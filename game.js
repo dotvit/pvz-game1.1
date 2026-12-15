@@ -286,10 +286,9 @@ const audioEngine = {
     });
   },
 
-  syncMusicVolume() {
+   syncMusicVolume() {
     if (!this.bgmAudio) return;
-    const shouldPause = !state.settings.musicEnabled || (isPaused const shouldPause = !state.settings.musicEnabled || Boolean(activeStory) || (isPaused && this.currentMode !== 'menu');
-&& this.currentMode !== 'menu');
+    const shouldPause = !state.settings.musicEnabled || Boolean(activeStory) || (isPaused && this.currentMode !== 'menu');
     if (shouldPause) {
       this.bgmAudio.pause();
     } else {
@@ -297,6 +296,7 @@ const audioEngine = {
       if (this.bgmAudio.paused) this.bgmAudio.play().catch(() => {});
     }
   },
+
 
   playTrack(src, loopSingle = false) {
     if (this.bgmAudio) { this.bgmAudio.pause(); this.bgmAudio = null; }
