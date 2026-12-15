@@ -379,6 +379,16 @@ function loadGame() {
 }
 
 function setPaused(paused) { isPaused = paused; if (paused) saveGame(); }
+function formatPlayTime(totalSec) {
+  const sec = Math.max(0, Math.floor(totalSec || 0));
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  if (h > 0) return h + t(' ч ', 'h ') + m + t(' м', 'm');
+  if (m > 0) return m + t(' м ', 'm ') + s + t(' с', 's');
+  return s + t(' сек', 's');
+}
+
 function renderInlineStats() {
   const s = state.stats, story = getStoryConfig();
   const sumEl = document.getElementById('stats-summary'), listEl = document.getElementById('stats-items-list');
@@ -389,20 +399,21 @@ function renderInlineStats() {
     '<div class="stat-card-mini"><span>' + t('Рейтинг ПВЗ', 'Point Rating') + '</span><strong style="color:#b45309;">' + (state.rating || 4.8).toFixed(2) + ' ⭐</strong></div>' +
     '<div class="stat-card-mini"><span>' + t('Заработано', 'Total Earned') + '</span><strong>' + s.totalCoinsEarned.toLocaleString() + ' ' + UI_ICONS.coin + '</strong></div>' +
     '<div class="stat-card-mini"><span>' + t('Заказов выдано', 'Orders Served') + '</span><strong>' + s.totalServed + '</strong></div>' +
-    '<div class="stat-card-mini"><span>VIP</span><strong>' + s.vipServed + ' 👑</strong></div>' +
+    '<div class="stat-card-mini"><span>' + t('Время в игре', 'Time Played') + '</span><strong>⏱️ ' + formatPlayTime(s.playTimeSec) + '</strong></div>' +
     '<div class="stat-card-mini"><span>' + storyName(story) + '</span><strong>' + state.dreamStage + ' / ' + story.stages.length + '</strong></div>';
 
   let itemsHtml = '';
   for (let lvl = 1; lvl <= 8; lvl++) {
     itemsHtml +=
       '<div class="stat-item-tile">' +
-        '<div style="width:38px;height:38px;display:flex;align-items:center;justify-content:center;">' + getItemSvgHtml(lvl, false) + '</div>' +
+        '<div style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;">' + getItemSvgHtml(lvl, false) + '</div>' +
         '<div class="stat-item-tile-name">' + itemName(ITEMS_CONFIG[lvl]) + '</div>' +
         '<div class="stat-item-tile-val">' + (s.itemsDelivered[lvl] || 0) + ' ' + t('шт.', 'pcs') + '</div>' +
       '</div>';
   }
   listEl.innerHTML = itemsHtml;
 }
+
 
 function openSettingsModal(inGame = false) {
   if (inGame) setPaused(true);
