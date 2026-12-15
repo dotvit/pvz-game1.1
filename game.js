@@ -639,19 +639,72 @@ function getScannerMaxItemLvl() {
 function getMarginMultiplier() { const lvl = state.upgrades.margin.lvl; return (1 + (lvl - 1) * 0.18) * Math.pow(1.45, Math.floor((lvl - 1) / 10)); }
 function getOfflineCoinsPerMin() {
   const offLvl = state.upgrades.offline ? state.upgrades.offline.lvl : 0;
-  return offLvl <= 0 ? 0 : Math.round(offLvl * 18 * Math.pow(1.06, offLvl - 1) * (1 + getCurrentPvzTier().bonus) * (1 + getDreamBonus()));
+  return offLvl <= 0 ? 0 : Math.round(offLvl * 35 * Math.pow(1.06, offLvl - 1) * (1 + getCurrentPvzTier().bonus) * (1 + getDreamBonus()));
 }
+
+let pendingOfflineCoins = 0;
+
 function collectOfflineEarnings() {
   if (!state.storyId || !state.lastSeenTime) return;
   const perMin = getOfflineCoinsPerMin();
   if (perMin <= 0) return;
   const awaySec = Math.min(8 * 3600, Math.max(0, (Date.now() - state.lastSeenTime) / 1000));
-  if (awaySec < 30) return;
+  if (awaySec < 45) return;
   const earned = Math.floor((awaySec / 60) * perMin);
-  if (earned > 0) {
-    state.coins += earned; state.stats.totalCoinsEarned += earned; state.lastSeenTime = Date.now();
-    submitScoreToLeaderboard(); saveGame();
-    showToast(t('💤 Оффлайн-доход ПВЗ: +', '💤 Offline PVZ income: +') + earned.toLocaleString() + ' 💰');
+  if (earned <= 0) return;
+
+  pendingOfflineCoins = earned;
+  state.lastSeenTime = Date.now();
+  setPaused(true);
+
+  const ribbon = document.getElementById('offline-ribbon-title');
+  if (ribbon) ribbon.textContent = t('💤 Смена без вас', '💤 While You Were Away');
+
+  const contentEl = document.getElementById('offline-modal-content');
+  if (contentEl) {
+    contentEl.innerHTML =
+      '<div class="offline-away-time">' + t('ПВЗ работал автономно: ', 'Point worked autonomously: ') + '<strong>' + formatPlayTime(awaySec) + '</strong></div>' +
+      '<div class="offline-amount-hero">' +
+        '<div class="offline-amount-label">' + t('Накопленная выручка', 'Accumulated Earnings') + '</div>' +
+        '<div class="offline-amount-val">+' + earned.toLocaleString() + ' ' + UI_ICONS.coin + '</div>' +
+        '<div class="offline-rate-sub">' + perMin.toLocaleString() + ' ' + UI_ICONS.coin + t(' / мин', ' / min') + '</div>' +
+      '</div>';
+  }
+
+  const btn1 = document.getElementById('btn-offline-claim');
+  const btn2 = document.getElementById('btn-offline-x2');
+  if (btn1) btn1.innerHTML = t('Забрать ', 'Claim ') + earned.toLocaleString() + ' ' + UI_ICONS.coin;
+  if (btn2) btn2.innerHTML = '📺 ' + (earned * 2).toLocaleString() + ' ' + UI_ICONS.coin + ' (×2)';
+
+  const modal = document.getElementById('offline-modal');
+  if (modal) modal.classList.add('open');
+}
+
+function finalizeOfflineClaim(mult = 1) {
+  const modalBox = document.querySelector('#offline-modal .modal-box');
+  const rect = modalBox ? modalBox.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+  const total = Math.round(pendingOfflineCoins * mult);
+  pendingOfflineCoins = 0;
+
+  if (total > 0) {
+    state.coins += total;
+    state.stats.totalCoinsEarned += total;
+    state.monthStats.coins += total;
+    submitScoreToLeaderboard();
+    saveGame();
+  }
+
+  document.getElementById('offline-modal').classList.remove('open');
+  setPaused(false);
+  renderClients(); renderGrid(); renderUpgrades();
+
+  if (total > 0) {
+    flyCoinsToWallet(rect.left + rect.width / 2, rect.top + rect.height / 2, mult > 1 ? 7 : 4, () => {
+      audioEngine.sfxCoin();
+      renderHeader();
+    });
+  } else {
+    renderHeader();
   }
 }
 function getItemReward(lvl, isVip = false) {
@@ -1055,6 +1108,9 @@ function openGiftModal() {
         '<button id="btn-pack-3" class="shop-action-btn ' + (pack3Unlocked ? 'green' : 'gray') + '" ' + (pack3Unlocked ? '' : 'disabled') + '>' + (pack3Unlocked ? '📺 ' + t('Забрать', 'Claim') : '🔒 ' + t('ПВЗ Ур. 4', 'Point Lv. 4')) + '</button>' +
       '</div></div>';
   bindClick('btn-close-gift', () => { document.getElementById('gift-modal').classList.remove('open'); setPaused(false); });
+  bindClick('btn-offline-claim', () => finalizeOfflineClaim(1));
+  bindClick('btn-offline-x2', () => showRewardedAd(() => finalizeOfflineClaim(2)));
+
   bindClick('btn-pack-1', () => isReady ? grantSupplierGift(1, 2, 0) : showRewardedAd(() => grantSupplierGift(1, 2, 0)));
   if (pack2Unlocked) bindClick('btn-pack-2', () => showRewardedAd(() => grantSupplierGift(2.5, 3, 25)));
   if (pack3Unlocked) bindClick('btn-pack-3', () => showRewardedAd(() => grantSupplierGift(5.5, 4, 60)));
