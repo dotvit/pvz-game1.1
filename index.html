@@ -125,26 +125,35 @@
   </div>
 
   <div id="settings-modal" class="modal-overlay">
-    <div class="modal-box light-modal settings-wide-modal">
-      <div class="modal-header"><h2 id="settings-modal-title">⚙️ Настройки</h2><button id="btn-close-settings" class="btn-close">✕</button></div>
-      <p id="pause-hint-text" style="font-size:11px;color:var(--text-muted);margin:0 0 8px;">Игра на паузе.</p>
+    <div class="modal-box shop-popup-box settings-popup-box">
+      <div class="shop-ribbon"><span id="settings-modal-title">⚙️ Настройки и Статистика</span></div>
+      <button id="btn-close-settings" class="shop-close-btn">✕</button>
+      <div id="pause-hint-text" class="settings-pause-pill" style="display:none;">Игра на паузе. Таймеры остановлены, прогресс сохранён.</div>
+
       <div class="settings-list">
-        <div class="setting-row"><label><input id="chk-music" type="checkbox" checked /> 🎵 Фоновая музыка</label><input id="rng-music" type="range" min="0" max="100" value="50" /></div>
-        <div class="setting-row"><label><input id="chk-sfx" type="checkbox" checked /> 🔊 Звуковые эффекты</label><input id="rng-sfx" type="range" min="0" max="100" value="80" /></div>
+        <div class="setting-row">
+          <label><input type="checkbox" id="chk-music" checked /> 🎵 Фоновая музыка</label>
+          <input type="range" id="rng-music" min="0" max="100" value="50" />
+        </div>
+        <div class="setting-row">
+          <label><input type="checkbox" id="chk-sfx" checked /> 🔊 Звуковые эффекты</label>
+          <input type="range" id="rng-sfx" min="0" max="100" value="80" />
+        </div>
       </div>
 
       <div id="inline-stats-section" style="display:none; margin-top:12px;">
         <div id="stats-summary" class="stats-summary"></div>
-        <div id="stats-items-heading" style="font-size:11px;font-weight:900;color:var(--text-muted);margin:10px 0 6px;text-align:left;">ВЫДАНО ПО ТОВАРАМ</div>
+        <div id="stats-items-heading" class="settings-sec-title">ВЫДАНО ПО ТОВАРАМ</div>
         <div id="stats-items-list" class="stats-items-grid-large"></div>
       </div>
 
-      <div id="ingame-settings-actions" style="display:none; flex-direction:column; gap:8px; margin-top:12px;">
-        <button id="btn-resume-settings" class="btn-green-main">▶ Продолжить смену</button>
+      <div id="ingame-settings-actions" style="display:none; flex-direction:column; gap:8px; margin-top:14px;">
+        <button id="btn-resume-settings" class="shop-action-btn green">▶ Продолжить смену</button>
         <button id="btn-new-game" class="btn-danger-soft">🏠 На главную / Сменить мечту</button>
       </div>
     </div>
   </div>
+
 
     <div id="leaderboard-modal" class="modal-overlay">
     <div class="modal-box shop-popup-box lb-popup-box">
