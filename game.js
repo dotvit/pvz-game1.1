@@ -428,18 +428,31 @@ function renderStorySlide() {
   const txtEl = document.getElementById('story-dialog-text');
   const dotsEl = document.getElementById('story-comic-dots');
   const nextBtn = document.getElementById('btn-story-next');
-  if (imgEl) imgEl.src = activeStory.img;
-  if (badgeEl) badgeEl.textContent = currentLang === 'en' ? activeStory.chapterEn : activeStory.chapterRu;
-  if (spkEl) spkEl.textContent = currentLang === 'en' ? slide.speakerEn : slide.speakerRu;
-    if (txtEl) {
-    if (slide.dreamHook) {
-      const hookPool = (DREAM_STORY_LINES[state.storyId] || DREAM_STORY_LINES.car)[slide.dreamHook];
-      txtEl.textContent = hookPool ? (currentLang === 'en' ? hookPool.en : hookPool.ru) : '';
+
+  const storyKey = state.storyId || 'car';
+  const hookPool = slide.dreamHook ? (DREAM_STORY_LINES[storyKey] || DREAM_STORY_LINES.car)[slide.dreamHook] : null;
+
+  if (imgEl) {
+    imgEl.style.display = 'block';
+    if (hookPool) {
+      const visualStage = Math.min(12, Math.max(hookPool.stageHint, state.dreamStage || 1));
+      imgEl.src = storyKey + '_' + visualStage + '.webp';
     } else {
-      txtEl.textContent = currentLang === 'en' ? slide.textEn : slide.textRu;
+      imgEl.src = activeStory.img;
     }
   }
-
+  if (badgeEl) {
+    const chTitle = currentLang === 'en' ? activeStory.chapterEn : activeStory.chapterRu;
+    badgeEl.textContent = hookPool ? (getStoryConfig().icon + ' ' + storyName(getStoryConfig()).toUpperCase()) : chTitle;
+  }
+  if (spkEl) spkEl.textContent = currentLang === 'en' ? slide.speakerEn : slide.speakerRu;
+  if (txtEl) txtEl.textContent = hookPool ? (currentLang === 'en' ? hookPool.en : hookPool.ru) : (currentLang === 'en' ? slide.textEn : slide.textRu);
+  if (nextBtn) {
+    const isLast = activeSlideIdx >= activeStory.slides.length - 1;
+    nextBtn.textContent = isLast ? t('В работу! 🚀', 'Let’s Work! 🚀') : t('Далее ▶', 'Next ▶');
+  }
+  if (dotsEl) dotsEl.innerHTML = activeStory.slides.map((_, idx) => '<span class="story-dot' + (idx === activeSlideIdx ? ' active' : '') + '"></span>').join('');
+}
 
 function playPvzStory(pvzLvl) {
   const st = PVZ_STORIES[pvzLvl];
