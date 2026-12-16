@@ -1552,7 +1552,7 @@ function startStoryGame(storyId, customNick = null) {
   state.settings = savedSettings;
   spawnBox(); spawnBox(); spawnClient();
   document.getElementById('home-screen').classList.remove('open');
-  audioEngine.init(); audioEngine.startMusic();
+  audioEngine.init(); audioEngine.setMusicMode('game');
   setPaused(false); saveGame(); renderAll();
   showToast('🎯 ' + nickToUse + ' — ' + storyName(STORIES[storyId]));
   playPvzStory(1);
@@ -1578,7 +1578,7 @@ bindClick('btn-start-game', () => {
 });
 bindClick('btn-continue-saved', () => {
   document.getElementById('home-screen').classList.remove('open');
-  audioEngine.init(); audioEngine.startMusic(); setPaused(false);
+  audioEngine.init(); audioEngine.setMusicMode('game'); setPaused(false);
   collectOfflineEarnings(); renderAll();
 });
 
@@ -1639,9 +1639,10 @@ if (loadGame()) { renderAll(); openHomeScreen(true); } else { openHomeScreen(fal
 requestAnimationFrame(gameLoop);
 window.addEventListener('pointerdown', () => {
   audioEngine.init();
-  if (!audioEngine.currentMode) audioEngine.setMusicMode(document.getElementById('home-screen').classList.contains('open') ? 'menu' : 'game');
-  else audioEngine.syncMusicVolume();
+  const inMenu = document.getElementById('home-screen').classList.contains('open');
+  audioEngine.setMusicMode(inMenu ? 'menu' : 'game');
 }, { once: true });
+
 
 
 
