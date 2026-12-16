@@ -109,25 +109,63 @@ const DREAM_STORY_LINES = {
 };
 
 const PVZ_STORIES = {
+ function getMentorName(mood = '') {
+  const names = { ru: 'Степаныч', en: 'Uncle Gus', de: 'Onkel Hannes', pt: 'Seu Chico', fr: 'Tonton Marcel' };
+  const base = names[currentLang] || names.ru;
+  return mood ? base + ' ' + mood : base;
+}
+
+const DREAM_STORY_LINES = {
+  car: {
+    1: { stageHint: 1, ru: 'Видел во дворе твой будущий ретро-спорткар! Знаешь, я ведь в молодости тоже мечтал собрать такую ласточку... Да всё чужие посылки разгребал. Хоть за тебя порадуюсь!', en: 'Saw your future retro car outside! Truth is, I dreamed of restoring one when I was young... but spent my life sorting other people’s parcels. Let me live that dream through you!' },
+    2: { stageHint: 3, ru: 'Держи термос с чаем, напарник. С выручкой нашего подвала мотор V6 скоро задышит! Главное — не откладывай жизнь на потом, как это делал я.', en: 'Here, brought you hot tea, partner. With basement profits, that V6 will roar soon! Just don’t put life on hold like I did.' },
+    3: { stageHint: 5, ru: 'В этой суете у метро легко забыть, зачем мы вообще бежим. Вспомни про свою мечту — каждый закрученный болт делает тебя свободнее.', en: 'In this subway rush, it’s easy to forget why we run. Remember your dream — every bolt you tighten brings real freedom.' },
+    4: { stageHint: 7, ru: 'Я сегодня без рабочей куртки — спина совсем сдаёт. Смотрю на блеск твоей машины и понимаю: ученик давно превзошёл старого мастера.', en: 'No work jacket today — my back is finally giving up. Looking at your car shine, I know the student has far surpassed the old master.' },
+    5: { stageHint: 9, ru: 'Когда я открывал тот сырой гараж тридцать лет назад, я и мечтать не мог, что моё скромное дело вырастет в такой дворец. Спасибо, что не подвёл.', en: 'When I opened that damp garage thirty years ago, I never dared dream it would grow into a palace like this. Thank you for making me proud.' },
+    6: { stageHint: 12, ru: 'Постой... Что это за ключи от старого катера в моём конверте?.. Ты... ты запомнил мой рассказ? Я думал, это я учу тебя жить, а ты научил меня снова верить в чудеса...', en: 'Wait... What are these boat keys in my envelope?.. You... you remembered my story? I thought I was teaching you how to work, yet you taught me to believe in miracles again...' }
+  },
+  flat: {
+    1: { stageHint: 1, ru: 'Копишь на свой угол с панорамными окнами? Правильно... Мы с моей старушкой полжизни по съёмным углам мыкались. Пусть у тебя всё сложится иначе!', en: 'Saving for your own place with panoramic windows? Good... My wife and I spent half our lives in cramped rentals. Make sure your story goes differently!' },
+    2: { stageHint: 3, ru: 'Заварил тебе чаю с чабрецом. В подвале дело пошло — скоро хватит и на стяжку, и на светлые окна. Не откладывай счастье на потом, как делал я.', en: 'Brewed some thyme tea for you. Basement orders are booming — soon enough for bright windows. Never postpone happiness like I did.' },
+    3: { stageHint: 5, ru: 'У метро поток бешеный, не выгори в этой гонке. Помни: ты собираешь не просто монеты, ты строишь место, куда всегда захочется возвращаться.', en: 'Subway traffic is wild — don’t burn out. Remember: you’re not just stacking coins, you’re building a home you’ll always love coming back to.' },
+    4: { stageHint: 7, ru: 'Пришёл сегодня просто проведать, с тросточкой. Смотрю, как растёт твой дом — и на душе так тепло, будто это моя собственная квартира.', en: 'Just stopped by with my cane today. Watching your home take shape warms my heart as if it were my very own.' },
+    5: { stageHint: 9, ru: 'Тридцать лет я выдавал людям чужие радости в тесном гараже. А глядя на тебя в этом торговом центре, я впервые чувствую, что прожил жизнь не зря.', en: 'For thirty years I handed out other people’s joy in a cramped garage. Watching you here, I finally feel my life’s work meant something.' },
+    6: { stageHint: 12, ru: 'Погоди... Что это за путёвка на море для нас с женой в конверте?.. Ты запомнил?.. Я думал, это я передал тебе дело, а ты подарил мне вторую молодость...', en: 'Hold on... Are these seaside tickets for me and my wife?.. You remembered?.. I thought I passed a business to you, yet you gave me a second youth...' }
+  },
+  estate: {
+    1: { stageHint: 1, ru: 'Свой дом у соснового леса... Знаешь, я ведь тоже всю жизнь мечтал о тихой веранде у воды, да всё некогда было. Хоть за тебя душой порадуюсь!', en: 'A house by the pine forest... Truth is, I always dreamed of a quiet porch by the water, never found the time. Let me rejoice in your dream!' },
+    2: { stageHint: 3, ru: 'Захватил тебе горячего чаю. В подвале заказы пошли — скоро и фундамент зальём. Не откладывай мечту в долгий ящик, как это делал старый Степаныч.', en: 'Brought you hot tea. Basement business is rolling — soon we’ll pour that foundation. Don’t lock your dream away like old Uncle Gus did.' },
+    3: { stageHint: 5, ru: 'В этой суете у метро легко потерять себя. Остановись на секунду, вдохни — ты строишь родовое гнездо, которое переживёт всех нас.', en: 'It’s easy to lose yourself in this subway rush. Take a breath — you are building a family sanctuary that will outlive us all.' },
+    4: { stageHint: 7, ru: 'Спина совсем не пускает за прилавок, зашёл просто обнять. Какой же светлый дом у тебя выходит — словно из моей старой тетрадки с набросками.', en: 'My back won’t let me behind the counter anymore, just came for a hug. What a bright home you’re building — straight out of my old sketchbook.' },
+    5: { stageHint: 9, ru: 'Смотрю на эту золотую вывеску в торговом центре и не верю глазам. Из моего ржавого гаража выросла целая империя. Горжусь тобой до слёз.', en: 'Looking at this golden sign in the mall, I can barely believe my eyes. A whole empire grew from my rusty garage. Proud of you beyond words.' },
+    6: { stageHint: 12, ru: 'Что это за ключи от домика у озера в этом конверте?.. Ты... ты построил его для нас?.. Я думал, это я учил тебя работать, а ты научил меня верить в добро...', en: 'What are these lake-cabin keys in this envelope?.. You... you built it for us?.. I thought I taught you how to work, yet you taught me to believe in kindness...' }
+  }
+};
+
+const PVZ_STORIES = {
   1: { img: 'story_pvz_1.webp', chapterRu: 'ГЛАВА 1 • СТАРЫЙ ГАРАЖ', chapterEn: 'CHAPTER 1 • OLD GARAGE', slides: [
-    { speakerRu: 'Степаныч (наставник)', speakerEn: 'Stepanich (Mentor)', textRu: 'Ну что, напарник, принимай хозяйство! Гараж старенький, зато аренда копейки. Объединяй посылки и выдавай гостям без задержек!', textEn: 'Welcome aboard, partner! The garage is old, but rent is cheap. Merge parcels and serve guests fast!' },
-    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', dreamHook: 1 }
+    { moodRu: '(наставник)', moodEn: '(Mentor)', textRu: 'Вот ключи от моего старого гаража. Тридцать лет я тут посылки выдавал, да спина совсем сдала. Принимай хозяйство, напарник — не дай огоньку погаснуть!', textEn: 'Here are the keys to my old garage. Thirty years I handed out parcels here, till my back gave out. Take the reins, partner — don’t let the spark fade!' },
+    { dreamHook: 1 }
   ]},
   2: { img: 'story_pvz_2.webp', chapterRu: 'ГЛАВА 2 • УЮТНЫЙ ПОДВАЛ', chapterEn: 'CHAPTER 2 • COZY BASEMENT', slides: [
-    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'Ого, да у нас теперь сухой подвал в жилом доме! Поставили стеллажи, повесили вывеску — теперь и бытовую технику к нам возят.', textEn: 'Look at us now — a dry basement right under an apartment building! Shelves are up, and home appliances are arriving.' }
+    { textRu: 'Светло-то как стало! А я ведь в этом подвале когда-то от дождя прятался. У тебя талант превращать старые стены в место, куда людям приятно зайти.', textEn: 'Look how bright it is! I used to shelter from the rain in this very basement. You have a gift for turning old walls into a warm home.' },
+    { dreamHook: 2 }
   ]},
   3: { img: 'story_pvz_3.webp', chapterRu: 'ГЛАВА 3 • ПАВИЛЬОН У МЕТРО', chapterEn: 'CHAPTER 3 • SUBWAY HUB', slides: [
-    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'Вышли на красную линию у самого метро! Поток людей бешеный, зато теперь оформляем мониторы и крупную электронику.', textEn: 'Right next to the subway exit! Huge foot traffic, and now we handle monitors and larger electronics.' },
-    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', dreamHook: 3 }
+    { textRu: 'Красная линия у метро — тут характер закаляется! Только пообещай старику: за цифрами и выручкой не забывай улыбаться каждому, кто заходит в дверь.', textEn: 'Subway rush — this is where character is forged! Just promise an old man: behind all the numbers, never forget to smile at everyone who walks in.' },
+    { dreamHook: 3 }
   ]},
   4: { img: 'story_pvz_4.webp', chapterRu: 'ГЛАВА 4 • ТОЧКА В НОВОМ ЖК', chapterEn: 'CHAPTER 4 • CITY POINT', slides: [
-    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'Панорамные окна, новый ЖК! Местный постамат напротив уже нервно мигает — люди идут именно к нам за живым сервисом и улыбкой.', textEn: 'Panoramic windows in a brand-new complex! The automated locker across the street is jealous of our warm service.' }
+    { textRu: 'Видел, как бабушка из третьего подъезда тебя благодарила? Вот ради таких минут я и любил эту работу. Теперь это полностью твоя история.', textEn: 'Saw how that elderly neighbor thanked you? Moments like that are why I loved this job. Now this story is completely yours.' },
+    { dreamHook: 4 }
   ]},
   5: { img: 'story_pvz_5.webp', chapterRu: 'ГЛАВА 5 • ФЛАГМАН В ТЦ', chapterEn: 'CHAPTER 5 • MALL FLAGSHIP', slides: [
-    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'Мы в главном торговом центре города! Сюда заезжают на электросамокатах и забирают дорогие VIP-заказы. У тебя просто золотые руки!', textEn: 'We made it to the city’s flagship mall! Customers ride in on e-scooters for high-end VIP deliveries. You have golden hands!' }
+    { textRu: 'Пора мне на покой, напарник. Смотрю на этот зал в торговом центре — и сердце поёт. Ты сделал то, на что у меня за всю жизнь смелости не хватило.', textEn: 'Time for me to retire, partner. Looking at this mall flagship makes my heart sing. You achieved what I never had the courage to try.' },
+    { dreamHook: 5 }
   ]},
   6: { img: 'story_pvz_6.webp', chapterRu: 'ГЛАВА 6 • ЛОГИСТИЧЕСКИЙ МЕГА-ХАБ', chapterEn: 'CHAPTER 6 • MEGA HUB', slides: [
-    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', dreamHook: 6 }
+    { textRu: 'Пришёл попрощаться перед отъездом... Из старого гаража вырос главный хаб страны. Береги себя и своё большое сердце, легенда.', textEn: 'Came to say goodbye before leaving... The country’s greatest hub grew from one old garage. Take care of yourself and that big heart, legend.' },
+    { moodRu: '(со слезами)', moodEn: '(teary-eyed)', dreamHook: 6 }
   ]}
 };
 
@@ -445,7 +483,10 @@ function renderStorySlide() {
     const chTitle = currentLang === 'en' ? activeStory.chapterEn : activeStory.chapterRu;
     badgeEl.textContent = hookPool ? (getStoryConfig().icon + ' ' + storyName(getStoryConfig()).toUpperCase()) : chTitle;
   }
-  if (spkEl) spkEl.textContent = currentLang === 'en' ? slide.speakerEn : slide.speakerRu;
+  if (spkEl) {
+    const mood = currentLang === 'en' ? (slide.moodEn || '') : (slide.moodRu || '');
+    spkEl.textContent = getMentorName(mood);
+  }
   if (txtEl) txtEl.textContent = hookPool ? (currentLang === 'en' ? hookPool.en : hookPool.ru) : (currentLang === 'en' ? slide.textEn : slide.textRu);
   if (nextBtn) {
     const isLast = activeSlideIdx >= activeStory.slides.length - 1;
@@ -453,6 +494,7 @@ function renderStorySlide() {
   }
   if (dotsEl) dotsEl.innerHTML = activeStory.slides.map((_, idx) => '<span class="story-dot' + (idx === activeSlideIdx ? ' active' : '') + '"></span>').join('');
 }
+
 
 function playPvzStory(pvzLvl) {
   const st = PVZ_STORIES[pvzLvl];
