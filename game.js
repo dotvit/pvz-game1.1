@@ -90,25 +90,6 @@ const PVZ_TIERS = [
 ];
 
 
-const DREAM_STORY_LINES = {
-  car: {
-    1: { ru: 'Слышал про твою задумку с ретро-спорткаром! С такого гаража и начинаются легенды на колёсах — главное, не сбавляй обороты!', en: 'Heard about your classic sports car dream! Legends on wheels start in garages just like this — keep up the pace!' },
-    3: { ru: 'С такой выручкой у метро скоро не только кузов заблестит, но и мотор V6 зарычит как новенький!', en: 'With subway-level profits, that V6 engine will be roaring like brand new in no time!' },
-    6: { ru: 'От старого гаража до Мега-хаба! Твой ретро-кабриолет уже ждёт выезда на солнечное побережье — ты настоящий магнат!', en: 'From an old garage to a Mega Hub! Your retro convertible is practically ready for the coastal highway!' }
-  },
-  flat: {
-    1: { ru: 'Говорят, копишь на собственную квартиру? Отличная цель! Каждая выданная посылка — это кирпичик в твои будущие панорамные окна.', en: 'Saving up for your own apartment? Awesome goal! Every delivered parcel is another brick toward those panoramic windows.' },
-    3: { ru: 'Поток у метро мощный — такими темпами скоро будем выбирать дубовый паркет и дизайнерский диван в гостиную!', en: 'Subway foot traffic is huge — at this rate we will soon be picking out oak parquet and a designer sofa!' },
-    6: { ru: 'Из старого гаража в главный хаб страны! С таким размахом новоселье с видом на город станет лучшим праздником года!', en: 'From an old garage to the premier hub! Your city-view housewarming is going to be legendary!' }
-  },
-  estate: {
-    1: { ru: 'Мечтаешь о своей усадьбе у соснового леса? Дело благородное! Начнём с малого здесь, а закончим баней и террасой на свежем воздухе.', en: 'Dreaming of a country estate by the pine forest? Noble goal! We start small here and end with a timber house and sauna!' },
-    3: { ru: 'Вот это размах у метро! С такими заказами сруб из клеёного бруса и каминный зал вырастут как на дрожжах!', en: 'Now that is subway-scale hustle! With orders like these, your timber walls and fireplace hall will rise fast!' },
-    6: { ru: 'От тесного гаража до логистического гиганта! Твоя загородная усадьба с бассейном и соснами — настоящая награда за золотые руки!', en: 'From a cramped garage to a logistics giant! Your country estate with a pool and pines is a true reward for golden hands!' }
-  }
-};
-
-const PVZ_STORIES = {
  function getMentorName(mood = '') {
   const names = { ru: 'Степаныч', en: 'Uncle Gus', de: 'Onkel Hannes', pt: 'Seu Chico', fr: 'Tonton Marcel' };
   const base = names[currentLang] || names.ru;
