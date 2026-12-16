@@ -90,27 +90,47 @@ const PVZ_TIERS = [
 ];
 
 
+const DREAM_STORY_LINES = {
+  car: {
+    1: { ru: 'Слышал про твою задумку с ретро-спорткаром! С такого гаража и начинаются легенды на колёсах — главное, не сбавляй обороты!', en: 'Heard about your classic sports car dream! Legends on wheels start in garages just like this — keep up the pace!' },
+    3: { ru: 'С такой выручкой у метро скоро не только кузов заблестит, но и мотор V6 зарычит как новенький!', en: 'With subway-level profits, that V6 engine will be roaring like brand new in no time!' },
+    6: { ru: 'От старого гаража до Мега-хаба! Твой ретро-кабриолет уже ждёт выезда на солнечное побережье — ты настоящий магнат!', en: 'From an old garage to a Mega Hub! Your retro convertible is practically ready for the coastal highway!' }
+  },
+  flat: {
+    1: { ru: 'Говорят, копишь на собственную квартиру? Отличная цель! Каждая выданная посылка — это кирпичик в твои будущие панорамные окна.', en: 'Saving up for your own apartment? Awesome goal! Every delivered parcel is another brick toward those panoramic windows.' },
+    3: { ru: 'Поток у метро мощный — такими темпами скоро будем выбирать дубовый паркет и дизайнерский диван в гостиную!', en: 'Subway foot traffic is huge — at this rate we will soon be picking out oak parquet and a designer sofa!' },
+    6: { ru: 'Из старого гаража в главный хаб страны! С таким размахом новоселье с видом на город станет лучшим праздником года!', en: 'From an old garage to the premier hub! Your city-view housewarming is going to be legendary!' }
+  },
+  estate: {
+    1: { ru: 'Мечтаешь о своей усадьбе у соснового леса? Дело благородное! Начнём с малого здесь, а закончим баней и террасой на свежем воздухе.', en: 'Dreaming of a country estate by the pine forest? Noble goal! We start small here and end with a timber house and sauna!' },
+    3: { ru: 'Вот это размах у метро! С такими заказами сруб из клеёного бруса и каминный зал вырастут как на дрожжах!', en: 'Now that is subway-scale hustle! With orders like these, your timber walls and fireplace hall will rise fast!' },
+    6: { ru: 'От тесного гаража до логистического гиганта! Твоя загородная усадьба с бассейном и соснами — настоящая награда за золотые руки!', en: 'From a cramped garage to a logistics giant! Your country estate with a pool and pines is a true reward for golden hands!' }
+  }
+};
+
 const PVZ_STORIES = {
   1: { img: 'story_pvz_1.webp', chapterRu: 'ГЛАВА 1 • СТАРЫЙ ГАРАЖ', chapterEn: 'CHAPTER 1 • OLD GARAGE', slides: [
-    { speakerRu: 'Степаныч (наставник)', speakerEn: 'Stepanich (Mentor)', textRu: 'Ну что, племяш, принимай хозяйство! Гараж старенький, зато аренда копейки. Объединяй посылки и выдавай людям без задержек!', textEn: 'Welcome aboard, kid! The garage is old, but rent is cheap. Merge parcels and serve customers fast!' },
-    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'Следи за рейтингом ПВЗ и не заставляй гостей ждать у двери. Накопишь капитал — переедем в место поприличнее!', textEn: 'Watch your pickup point rating and keep guests happy. Save enough cash and we will move to a better spot!' }
+    { speakerRu: 'Степаныч (наставник)', speakerEn: 'Stepanich (Mentor)', textRu: 'Ну что, напарник, принимай хозяйство! Гараж старенький, зато аренда копейки. Объединяй посылки и выдавай гостям без задержек!', textEn: 'Welcome aboard, partner! The garage is old, but rent is cheap. Merge parcels and serve guests fast!' },
+    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', dreamHook: 1 }
   ]},
   2: { img: 'story_pvz_2.webp', chapterRu: 'ГЛАВА 2 • УЮТНЫЙ ПОДВАЛ', chapterEn: 'CHAPTER 2 • COZY BASEMENT', slides: [
-    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'Ого, да у нас теперь сухой подвал в жилом доме! Поставили стеллажи, повесили вывеску — и технику к нам повезли.', textEn: 'Look at us now — a dry basement right under an apartment building! Shelves are up, and electronics are arriving.' }
+    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'Ого, да у нас теперь сухой подвал в жилом доме! Поставили стеллажи, повесили вывеску — теперь и бытовую технику к нам возят.', textEn: 'Look at us now — a dry basement right under an apartment building! Shelves are up, and home appliances are arriving.' }
   ]},
   3: { img: 'story_pvz_3.webp', chapterRu: 'ГЛАВА 3 • ПАВИЛЬОН У МЕТРО', chapterEn: 'CHAPTER 3 • SUBWAY HUB', slides: [
-    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'Вышли на красную линию у самого метро! Поток людей бешеный, зато теперь возят мониторы и крупную электронику.', textEn: 'Right next to the subway exit! Huge foot traffic, and now we handle monitors and larger electronics.' }
+    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'Вышли на красную линию у самого метро! Поток людей бешеный, зато теперь оформляем мониторы и крупную электронику.', textEn: 'Right next to the subway exit! Huge foot traffic, and now we handle monitors and larger electronics.' },
+    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', dreamHook: 3 }
   ]},
   4: { img: 'story_pvz_4.webp', chapterRu: 'ГЛАВА 4 • ТОЧКА В НОВОМ ЖК', chapterEn: 'CHAPTER 4 • CITY POINT', slides: [
-    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'Панорамные окна, новый ЖК! Местный постамат напротив уже нервно мигает — люди идут к нам за живым сервисом.', textEn: 'Panoramic windows in a brand-new complex! The automated locker across the street is jealous of our service.' }
+    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'Панорамные окна, новый ЖК! Местный постамат напротив уже нервно мигает — люди идут именно к нам за живым сервисом и улыбкой.', textEn: 'Panoramic windows in a brand-new complex! The automated locker across the street is jealous of our warm service.' }
   ]},
   5: { img: 'story_pvz_5.webp', chapterRu: 'ГЛАВА 5 • ФЛАГМАН В ТЦ', chapterEn: 'CHAPTER 5 • MALL FLAGSHIP', slides: [
-    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'Мы в главном торговом центре города! Сюда заезжают на электросамокатах и забирают дорогие VIP-заказы.', textEn: 'We made it to the city’s flagship mall! Customers ride in on e-scooters for high-end VIP deliveries.' }
+    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'Мы в главном торговом центре города! Сюда заезжают на электросамокатах и забирают дорогие VIP-заказы. У тебя просто золотые руки!', textEn: 'We made it to the city’s flagship mall! Customers ride in on e-scooters for high-end VIP deliveries. You have golden hands!' }
   ]},
   6: { img: 'story_pvz_6.webp', chapterRu: 'ГЛАВА 6 • ЛОГИСТИЧЕСКИЙ МЕГА-ХАБ', chapterEn: 'CHAPTER 6 • MEGA HUB', slides: [
-    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', textRu: 'От старого гаража до главного логистического центра страны! Весь каталог открыт — ты настоящий магнат ПВЗ!', textEn: 'From an old garage to the country’s premier logistics hub! The entire catalog is unlocked — you are a true tycoon!' }
+    { speakerRu: 'Степаныч', speakerEn: 'Stepanich', dreamHook: 6 }
   ]}
 };
+
 const STORIES = {
   car: { id: 'car', name: 'Ретро-машина мечты', nameEn: 'Dream Retro Car', icon: '🚗', stages: [
     { title: '1. Купить кузов под восстановление', titleEn: '1. Buy Classic Body Shell', cost: 400, waitSec: 15, bonus: 0.08 },
@@ -180,27 +200,29 @@ function getCurrentPowerOrderValue(pvzLvl = 1) {
 function generateQuest(questNumber = 1, pvzLvl = 1) {
   const maxAllowed = getMaxAllowedItemLvl(pvzLvl);
   const powerVal = getCurrentPowerOrderValue(pvzLvl);
+  const questScale = 1 + (questNumber - 1) * 0.07;
   const types = ['serve_any', 'merge', 'serve_item'];
   if (questNumber >= 3 && pvzLvl >= 2) types.push('vip');
   const type = types[(questNumber - 1) % types.length];
 
   if (type === 'merge') {
     const target = Math.min(45, Math.max(8, Math.round(7 + questNumber * 1.6)));
-    return { num: questNumber, type, target, progress: 0, titleRu: 'Сделать слияний: ' + target, titleEn: 'Make merges: ' + target, rewardCoins: Math.round(powerVal * 2.5), rewardXp: 0 };
+    return { num: questNumber, type, target, progress: 0, titleRu: 'Сделать слияний: ' + target, titleEn: 'Make merges: ' + target, rewardCoins: Math.round(powerVal * 2.5 * questScale), rewardXp: 0 };
   }
   if (type === 'vip') {
     const target = Math.min(5, Math.max(1, Math.floor(questNumber / 4) + 1));
-    return { num: questNumber, type, target, progress: 0, titleRu: 'Обслужить VIP-клиентов: ' + target, titleEn: 'Serve VIP clients: ' + target, rewardCoins: Math.round(powerVal * 4.2), rewardXp: 0 };
+    return { num: questNumber, type, target, progress: 0, titleRu: 'Обслужить VIP-клиентов: ' + target, titleEn: 'Serve VIP clients: ' + target, rewardCoins: Math.round(powerVal * 4.2 * questScale), rewardXp: 0 };
   }
   if (type === 'serve_item') {
     const reqLvl = Math.min(maxAllowed, Math.max(1, 1 + (questNumber % maxAllowed)));
     const cfg = ITEMS_CONFIG[reqLvl];
     const target = Math.max(3, Math.round(6 - reqLvl * 0.35 + questNumber * 0.35));
-    return { num: questNumber, type, reqLvl, target, progress: 0, titleRu: 'Выдать ' + cfg.name + ': ' + target + ' шт.', titleEn: 'Deliver ' + cfg.nameEn + ': ' + target, rewardCoins: Math.round(powerVal * 3.0), rewardXp: 0 };
+    return { num: questNumber, type, reqLvl, target, progress: 0, titleRu: 'Выдать ' + cfg.name + ': ' + target + ' шт.', titleEn: 'Deliver ' + cfg.nameEn + ': ' + target, rewardCoins: Math.round(powerVal * 3.0 * questScale), rewardXp: 0 };
   }
   const target = Math.min(35, Math.max(6, Math.round(5 + questNumber * 1.4)));
-  return { num: questNumber, type: 'serve_any', target, progress: 0, titleRu: 'Выдать любых заказов: ' + target, titleEn: 'Complete orders: ' + target, rewardCoins: Math.round(powerVal * 2.6), rewardXp: 0 };
+  return { num: questNumber, type: 'serve_any', target, progress: 0, titleRu: 'Выдать любых заказов: ' + target, titleEn: 'Complete orders: ' + target, rewardCoins: Math.round(powerVal * 2.6 * questScale), rewardXp: 0 };
 }
+
 const BGM_TRACKS = {
   menu: 'bgm_menu.mp3',
   game: ['bgm_game_1.mp3', 'bgm_game_2.mp3', 'bgm_game_3.mp3']
@@ -286,9 +308,9 @@ const audioEngine = {
     });
   },
 
-  syncMusicVolume() {
+   syncMusicVolume() {
     if (!this.bgmAudio) return;
-    const shouldPause = !state.settings.musicEnabled || (isPaused && this.currentMode !== 'menu');
+    const shouldPause = !state.settings.musicEnabled || Boolean(activeStory) || (isPaused && this.currentMode !== 'menu');
     if (shouldPause) {
       this.bgmAudio.pause();
     } else {
@@ -296,6 +318,7 @@ const audioEngine = {
       if (this.bgmAudio.paused) this.bgmAudio.play().catch(() => {});
     }
   },
+
 
   playTrack(src, loopSingle = false) {
     if (this.bgmAudio) { this.bgmAudio.pause(); this.bgmAudio = null; }
@@ -405,10 +428,25 @@ function renderStorySlide() {
   const txtEl = document.getElementById('story-dialog-text');
   const dotsEl = document.getElementById('story-comic-dots');
   const nextBtn = document.getElementById('btn-story-next');
-  if (imgEl) imgEl.src = activeStory.img;
-  if (badgeEl) badgeEl.textContent = currentLang === 'en' ? activeStory.chapterEn : activeStory.chapterRu;
+
+  const storyKey = state.storyId || 'car';
+  const hookPool = slide.dreamHook ? (DREAM_STORY_LINES[storyKey] || DREAM_STORY_LINES.car)[slide.dreamHook] : null;
+
+  if (imgEl) {
+    imgEl.style.display = 'block';
+    if (hookPool) {
+      const visualStage = Math.min(12, Math.max(hookPool.stageHint, state.dreamStage || 1));
+      imgEl.src = storyKey + '_' + visualStage + '.webp';
+    } else {
+      imgEl.src = activeStory.img;
+    }
+  }
+  if (badgeEl) {
+    const chTitle = currentLang === 'en' ? activeStory.chapterEn : activeStory.chapterRu;
+    badgeEl.textContent = hookPool ? (getStoryConfig().icon + ' ' + storyName(getStoryConfig()).toUpperCase()) : chTitle;
+  }
   if (spkEl) spkEl.textContent = currentLang === 'en' ? slide.speakerEn : slide.speakerRu;
-  if (txtEl) txtEl.textContent = currentLang === 'en' ? slide.textEn : slide.textRu;
+  if (txtEl) txtEl.textContent = hookPool ? (currentLang === 'en' ? hookPool.en : hookPool.ru) : (currentLang === 'en' ? slide.textEn : slide.textRu);
   if (nextBtn) {
     const isLast = activeSlideIdx >= activeStory.slides.length - 1;
     nextBtn.textContent = isLast ? t('В работу! 🚀', 'Let’s Work! 🚀') : t('Далее ▶', 'Next ▶');
@@ -430,7 +468,9 @@ function closeStoryModal() {
   const modal = document.getElementById('story-modal');
   if (modal) modal.classList.remove('open');
   if (!document.getElementById('home-screen').classList.contains('open') && state.storyId) setPaused(false);
+  audioEngine.syncMusicVolume();
 }
+
 
 function advanceStory() {
   if (!activeStory) return;
@@ -538,13 +578,16 @@ function openSettingsModal(inGame = false) {
 
 function closeSettingsModal() {
   document.getElementById('settings-modal').classList.remove('open');
-  saveGame();
   const homeOpen = document.getElementById('home-screen').classList.contains('open');
   const dreamOpen = document.getElementById('dream-modal').classList.contains('open');
   const lbOpen = document.getElementById('leaderboard-modal').classList.contains('open');
   const giftOpen = document.getElementById('gift-modal').classList.contains('open');
-  if (!homeOpen && !dreamOpen && !lbOpen && !giftOpen && state.storyId) setPaused(false);
+  if (!homeOpen && !dreamOpen && !lbOpen && !giftOpen && state.storyId) {
+    setPaused(false);
+    collectOfflineEarnings();
+  }
 }
+
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && !isPaused && state.storyId) openSettingsModal(true);
@@ -634,19 +677,75 @@ function getScannerMaxItemLvl() {
 function getMarginMultiplier() { const lvl = state.upgrades.margin.lvl; return (1 + (lvl - 1) * 0.18) * Math.pow(1.45, Math.floor((lvl - 1) / 10)); }
 function getOfflineCoinsPerMin() {
   const offLvl = state.upgrades.offline ? state.upgrades.offline.lvl : 0;
-  return offLvl <= 0 ? 0 : Math.round(offLvl * 18 * Math.pow(1.06, offLvl - 1) * (1 + getCurrentPvzTier().bonus) * (1 + getDreamBonus()));
+  return offLvl <= 0 ? 0 : Math.round(offLvl * 35 * Math.pow(1.06, offLvl - 1) * (1 + getCurrentPvzTier().bonus) * (1 + getDreamBonus()));
 }
+
+let pendingOfflineCoins = 0;
+
 function collectOfflineEarnings() {
   if (!state.storyId || !state.lastSeenTime) return;
   const perMin = getOfflineCoinsPerMin();
   if (perMin <= 0) return;
   const awaySec = Math.min(8 * 3600, Math.max(0, (Date.now() - state.lastSeenTime) / 1000));
-  if (awaySec < 30) return;
+  if (awaySec < 45) return;
   const earned = Math.floor((awaySec / 60) * perMin);
-  if (earned > 0) {
-    state.coins += earned; state.stats.totalCoinsEarned += earned; state.lastSeenTime = Date.now();
-    submitScoreToLeaderboard(); saveGame();
-    showToast(t('💤 Оффлайн-доход ПВЗ: +', '💤 Offline PVZ income: +') + earned.toLocaleString() + ' 💰');
+  if (earned <= 0) return;
+
+  pendingOfflineCoins = earned;
+  state.lastSeenTime = Date.now();
+  setPaused(true);
+
+  const ribbon = document.getElementById('offline-ribbon-title');
+  if (ribbon) ribbon.textContent = t('💤 Смена без вас', '💤 While You Were Away');
+
+  const contentEl = document.getElementById('offline-modal-content');
+  if (contentEl) {
+    contentEl.innerHTML =
+      '<div class="offline-away-time">' + t('ПВЗ работал автономно: ', 'Point worked autonomously: ') + '<strong>' + formatPlayTime(awaySec) + '</strong></div>' +
+      '<div class="offline-amount-hero">' +
+        '<div class="offline-amount-label">' + t('Накопленная выручка', 'Accumulated Earnings') + '</div>' +
+        '<div class="offline-amount-val">+' + earned.toLocaleString() + ' ' + UI_ICONS.coin + '</div>' +
+        '<div class="offline-rate-sub">' + perMin.toLocaleString() + ' ' + UI_ICONS.coin + t(' / мин', ' / min') + '</div>' +
+      '</div>';
+  }
+
+  const btn1 = document.getElementById('btn-offline-claim');
+  const btn2 = document.getElementById('btn-offline-x2');
+  if (btn1) btn1.innerHTML = t('Забрать ', 'Claim ') + earned.toLocaleString() + ' ' + UI_ICONS.coin;
+  if (btn2) btn2.innerHTML = '📺 ' + (earned * 2).toLocaleString() + ' ' + UI_ICONS.coin + ' (×2)';
+
+  bindClick('btn-offline-claim', () => finalizeOfflineClaim(1));
+  bindClick('btn-offline-x2', () => showRewardedAd(() => finalizeOfflineClaim(2)));
+
+  const modal = document.getElementById('offline-modal');
+  if (modal) modal.classList.add('open');
+}
+
+function finalizeOfflineClaim(mult = 1) {
+  const modalBox = document.querySelector('#offline-modal .modal-box');
+  const rect = modalBox ? modalBox.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+  const total = Math.round(pendingOfflineCoins * mult);
+  pendingOfflineCoins = 0;
+
+  if (total > 0) {
+    state.coins += total;
+    state.stats.totalCoinsEarned += total;
+    state.monthStats.coins += total;
+    submitScoreToLeaderboard();
+    saveGame();
+  }
+
+  document.getElementById('offline-modal').classList.remove('open');
+  setPaused(false);
+  renderClients(); renderGrid(); renderUpgrades();
+
+  if (total > 0) {
+    flyCoinsToWallet(rect.left + rect.width / 2, rect.top + rect.height / 2, mult > 1 ? 7 : 4, () => {
+      audioEngine.sfxCoin();
+      renderHeader();
+    });
+  } else {
+    renderHeader();
   }
 }
 function getItemReward(lvl, isVip = false) {
@@ -1050,6 +1149,9 @@ function openGiftModal() {
         '<button id="btn-pack-3" class="shop-action-btn ' + (pack3Unlocked ? 'green' : 'gray') + '" ' + (pack3Unlocked ? '' : 'disabled') + '>' + (pack3Unlocked ? '📺 ' + t('Забрать', 'Claim') : '🔒 ' + t('ПВЗ Ур. 4', 'Point Lv. 4')) + '</button>' +
       '</div></div>';
   bindClick('btn-close-gift', () => { document.getElementById('gift-modal').classList.remove('open'); setPaused(false); });
+  bindClick('btn-offline-claim', () => finalizeOfflineClaim(1));
+  bindClick('btn-offline-x2', () => showRewardedAd(() => finalizeOfflineClaim(2)));
+
   bindClick('btn-pack-1', () => isReady ? grantSupplierGift(1, 2, 0) : showRewardedAd(() => grantSupplierGift(1, 2, 0)));
   if (pack2Unlocked) bindClick('btn-pack-2', () => showRewardedAd(() => grantSupplierGift(2.5, 3, 25)));
   if (pack3Unlocked) bindClick('btn-pack-3', () => showRewardedAd(() => grantSupplierGift(5.5, 4, 60)));
@@ -1272,7 +1374,7 @@ function renderUpgrades() {
       toggleHtml +
       '<div class="upg-card-icon" style="' + (key === 'scanner' && u.lvl > 0 && !state.scannerEnabled ? 'opacity:0.45;' : '') + '"><img src="' + tr.img + '" alt="" onerror="this.outerHTML=\'<span style=\\\'font-size:22px;\\\'>' + tr.emoji + '</span>\'" /></div>' +
       '<div class="upg-card-title">' + t(tr.ru, tr.en) + '</div>' +
-      '<div class="upg-card-sub">' + u.lvl + '/' + u.max + '</div>' +
+      '<div class="upg-card-sub">' + u.lvl + '/' + u.max + (key === 'margin' ? ' (+' + Math.round((getMarginMultiplier() - 1) * 100) + '%)' : '') + '</div>' +
       '<button class="btn-upg-buy" ' + (isMax || state.coins < cost ? 'disabled' : '') + '>' + (isMax ? t('МАКС', 'MAX') : cost.toLocaleString() + ' ' + UI_ICONS.coin) + '</button>';
 
     const tBtn = card.querySelector('.btn-scanner-toggle');
